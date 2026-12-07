@@ -214,13 +214,40 @@
       "indice": "Drag to rotate",
       "manipuler": "Use the left and right arrow keys to rotate."
     },
+    "mur": {
+      "titre": "From block to wall",
+      "chapitres": [
+        {
+          "titre": "One block.",
+          "texte": "As it leaves the Daloa press. Its dimensions, weight and price are those of the catalogue, not of a brochure."
+        },
+        {
+          "titre": "One course, then the next.",
+          "texte": "15 mm joints. Every other course starts with a half block: the joints cross, and the wall holds."
+        },
+        {
+          "titre": "Ten blocks. One square metre.",
+          "texte": "Joints included, a 450 × 200 block covers a tenth of a square metre. Ten blocks make the metre: the one figure a mason asks for."
+        }
+      ],
+      "agglosPoses": "blocks laid",
+      "m2Mur": "m² of wall",
+      "ctaCalcul": "Count my blocks",
+      "ctaDevis": "Request a quote",
+      "cotes": {
+        "longueur": "L",
+        "hauteur": "H",
+        "epaisseur": "th."
+      },
+      "defiler": "Scroll to build the wall"
+    },
     "heroTag": "Industrial plant · Daloa"
   },
   "catalogue": {
     "heroBadge": "Daloa Plant • Precast Concrete",
-    "heroSub": "Certified 2CGC CHEICKNA range",
+    "heroSub": "2CGC CHEICKNA range",
     "title": "Catalogue",
-    "desc24": "certified references with exact dimensions and weights.",
+    "desc24": "references with exact dimensions and unit weights.",
     "telechargerPdf": "Download PDF (2 MB)",
     "ouvrirPdf": "Open",
     "toutesCategories": "All",

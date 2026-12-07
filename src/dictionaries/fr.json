@@ -214,13 +214,40 @@
       "indice": "Glissez pour tourner",
       "manipuler": "Utilisez les flèches gauche et droite pour faire tourner."
     },
+    "mur": {
+      "titre": "Du bloc au mur",
+      "chapitres": [
+        {
+          "titre": "Un agglo.",
+          "texte": "Tel qu'il sort de la presse de Daloa. Ses cotes, son poids et son prix sont ceux du catalogue, pas d'une brochure."
+        },
+        {
+          "titre": "Un rang, puis l'autre.",
+          "texte": "Joints de 15 mm. Un rang sur deux commence par un demi-bloc : les joints se croisent, et le mur tient."
+        },
+        {
+          "titre": "Dix agglos. Un mètre carré.",
+          "texte": "Joints compris, un agglo de 450 × 200 couvre un dixième de mètre carré. Dix agglos font le mètre : le seul chiffre qu'un maçon demande."
+        }
+      ],
+      "agglosPoses": "agglos posés",
+      "m2Mur": "m² de mur",
+      "ctaCalcul": "Calculer mes agglos",
+      "ctaDevis": "Demander un devis",
+      "cotes": {
+        "longueur": "L",
+        "hauteur": "H",
+        "epaisseur": "ép."
+      },
+      "defiler": "Défilez pour monter le mur"
+    },
     "heroTag": "Usine industrielle · Daloa"
   },
   "catalogue": {
     "heroBadge": "Usine de Daloa • Préfabriqués Béton",
-    "heroSub": "Gamme certifiée 2CGC CHEICKNA",
+    "heroSub": "Gamme 2CGC CHEICKNA",
     "title": "Catalogue",
-    "desc24": "références certifiées avec dimensions et poids conformes.",
+    "desc24": "références avec dimensions exactes et poids unitaires.",
     "telechargerPdf": "Télécharger PDF (2 Mo)",
     "ouvrirPdf": "Ouvrir",
     "toutesCategories": "Tout",

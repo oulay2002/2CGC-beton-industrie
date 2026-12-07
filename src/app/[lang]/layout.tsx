@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { AuthProvider } from "@/lib/auth-context";
 import ChatBot from "@/components/ChatBot";
 import Navigation from "@/components/Navigation";
@@ -10,6 +11,7 @@ import SyncLang from "@/components/SyncLang";
 import JsonLd from "@/components/JsonLd";
 import IntroSplash from "@/components/IntroSplash";
 import ReviewPrompt from "@/components/ReviewPrompt";
+import Revelateur from "@/components/Revelateur";
 import { locales, type Locale, getDictionary, hasLocale } from "@/lib/dictionaries";
 
 export async function generateMetadata({
@@ -156,8 +158,13 @@ export default async function LangLayout({
       <JsonLd lang={locale} />
       <SyncLang lang={locale} />
       <Navigation lang={locale} dict={dict.nav} entrepriseLinks={dict.entrepriseLinks} />
+      <Revelateur />
       <div className="pt-20 pb-16 md:pb-0 min-h-screen flex flex-col justify-between">
-        <div>{children}</div>
+        {/* D'une page a l'autre, le contenu se fond ; la barre de navigation
+            et le pied de page, eux, ne bougent pas. */}
+        <ViewTransition default="vt-page">
+          <div>{children}</div>
+        </ViewTransition>
         <Footer lang={locale} dict={dict.footer} />
       </div>
       <ChatBot />

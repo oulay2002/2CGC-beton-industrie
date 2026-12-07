@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { ZONES } from "@/lib/zones-data";
 import CarrouselAgglos from "@/components/CarrouselAgglos";
+import MurAuMetre from "@/components/MurAuMetre";
+import Inclinable from "@/components/Inclinable";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -90,37 +92,40 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
 
   const ENGAGEMENT_ICONS = [ShieldCheck, Truck, Award];
 
-  const PRODUITS_COLORS = [
+  // Trois familles, trois photos du catalogue, et pour chacune ce que le
+  // catalogue sait : les formats. Les images de synthese qui vivaient ici
+  // montraient une usine et des marques qui ne sont pas les notres.
+  const PRODUITS_VISUELS = [
     {
-      color: "from-blue-600 to-blue-800",
-      accent: "#2563EB",
-      tagColor: "bg-[#FFD700] text-[#002B5B]",
-      spec: "Rc ≥ 4.0 MPa",
+      src: "/images/produits-detoures/agglo-27.webp",
+      cadre: "detoure" as const,
+      spec: "10 · 12 · 15 · 20 cm",
     },
     {
-      color: "from-emerald-600 to-emerald-800",
-      accent: "#059669",
-      tagColor: "bg-emerald-600 text-white",
-      spec: "Allègement plancher -35%",
+      src: "/images/produits/page_1_img_15.jpeg",
+      cadre: "fond-blanc" as const,
+      spec: "12 · 15 · 16 · 20 cm",
     },
     {
-      color: "from-amber-500 to-amber-700",
-      accent: "#D97706",
-      tagColor: "bg-[#002B5B] text-white",
-      spec: "Haute résistance carrossable",
+      src: "/images/produits/page_3_img_3.jpeg",
+      cadre: "plein" as const,
+      spec: "Z-7 · Z-13 · Z-14 · Z-6-s",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-[#F5F5F0] overflow-x-hidden">
+    // Pas d'`overflow-x-hidden` ici : un ancetre qui coupe le debordement
+    // devient le conteneur de defilement des elements colles, et la section
+    // du mur ne collerait plus. Le html et le body coupent deja en largeur.
+    <main className="min-h-screen bg-[#F5F5F0]">
       {/* ========== HERO INDUSTRIEL PREMIUM ========== */}
-      <section className="relative bg-[#001D3D] text-white pt-28 pb-16 md:pt-32 md:pb-24 px-4 md:px-6 overflow-hidden min-h-[92vh] flex items-center">
+      <section className="grain relative bg-[#001D3D] text-white pt-28 pb-16 md:pt-32 md:pb-24 px-4 md:px-6 overflow-hidden min-h-[92vh] flex items-center">
         {/* Un seul fond, tres assombri. Le diaporama d'usine, ses halos et sa
             grille se battaient avec les produits : l'anneau se lit sur du
             calme, et l'usine reste la, en arriere-plan, sans parler plus
             fort que ce qu'elle fabrique. */}
         <div
-          className="absolute inset-0 bg-cover bg-no-repeat opacity-25"
+          className="hero-fond absolute inset-0 bg-cover bg-no-repeat opacity-25"
           style={{ backgroundImage: "url('/images/hero-bg.jpg')", backgroundPosition: "center 62%" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#001D3D] via-[#001D3D]/85 to-[#002B5B]/55" />
@@ -131,7 +136,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
               droite, ou il n'y avait jusqu'ici que du fond. Sous `lg`, le bloc
               passe sous les boutons : on lit d'abord, on examine ensuite. */}
           <div className="grid items-center gap-12 lg:min-h-[calc(92vh-14rem)] lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-16">
-            <div className="max-w-3xl lg:max-w-none">
+            <div className="hero-texte max-w-3xl lg:max-w-none">
             {/* Trust Pill & Certification */}
             <div className="flex flex-wrap items-center gap-2.5 mb-7 animate-fade-in-up">
               <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
@@ -194,6 +199,9 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
           </div>
         </div>
 
+        <a href="#du-bloc-au-mur" className="indice-defiler hidden lg:flex">
+          {dict.heroScrollLabel}
+        </a>
       </section>
 
       {/* ========== TICKER DE RÉASSURANCE INDUSTRIELLE ========== */}
@@ -215,10 +223,13 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
         </div>
       </section>
 
+      {/* ========== DU BLOC AU MUR ========== */}
+      <MurAuMetre lang={lang} labels={{ ...dict.mur, prixUnite: dict.hero360.prixUnite }} />
+
       {/* ========== NOS ENGAGEMENTS QUALITÉ ========== */}
       <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-14" data-reveal="titre">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] mb-4 tracking-tight">
               {dict.engagementsTitle}
             </h2>
@@ -227,13 +238,14 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
             {dict.engagements.map((item, i) => {
               const IconComponent = ENGAGEMENT_ICONS[i];
               return (
                 <Link
                   key={i}
                   href={ENGAGEMENTS_HREFS[i]}
+                  data-reveal
                   className="card-hover bg-white rounded-2xl p-8 relative overflow-hidden group border border-slate-200/80 block transition-all duration-300 hover:-translate-y-1 cursor-pointer shadow-sm hover:shadow-xl"
                 >
                   <div className="w-13 h-13 rounded-2xl bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#002B5B]/20 group-hover:border-[#002B5B]/30 backdrop-blur-sm text-[#002B5B] flex items-center justify-center p-3 mb-6 transition-all duration-300 shadow-sm">
@@ -268,7 +280,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       <section className="py-20 md:py-28 px-4 md:px-6 bg-white relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#002B5B] via-[#FFD700] to-[#002B5B]" />
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-14 gap-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-14 gap-4" data-reveal="titre">
             <div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] tracking-tight">
                 {dict.produitsTitle}
@@ -283,23 +295,45 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
             {dict.produits.map((p, i) => {
-              const images = ["/images/briques.jpg", "/images/hourdis.jpg", "/images/paves.jpg"];
-              const c = PRODUITS_COLORS[i];
+              const v = PRODUITS_VISUELS[i];
               return (
+                <Inclinable key={i} reveal="poser" className="h-full">
                 <div
-                  key={i}
-                  className="card-hover group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                  className="group relative h-full bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col"
                 >
-                  <div className="relative h-56 overflow-hidden bg-slate-50">
+                  <span className="reflet" aria-hidden="true" />
+                  <div
+                    className={`relative h-56 overflow-hidden ${
+                      v.cadre === "detoure"
+                        ? "flex items-end justify-center bg-gradient-to-b from-[#E9E6DD] to-[#CFCABF] pb-5"
+                        : v.cadre === "fond-blanc"
+                          ? "flex items-center justify-center bg-white p-6"
+                          : "bg-slate-50"
+                    }`}
+                  >
+                    {v.cadre === "detoure" && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-1/2 bottom-3 h-7 w-[70%] -translate-x-1/2 rounded-full bg-[#1b2a3a]/35 blur-md"
+                      />
+                    )}
                     <img
-                      src={images[i]}
+                      src={v.src}
                       alt={p.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      loading="lazy"
+                      decoding="async"
+                      className={
+                        v.cadre === "plein"
+                          ? "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          : v.cadre === "detoure"
+                            ? "relative h-[78%] w-auto max-w-[88%] object-contain drop-shadow-[0_18px_18px_rgba(0,10,30,0.45)] group-hover:scale-[1.04] transition-transform duration-700"
+                            : "h-full w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-700"
+                      }
                     />
-                    <span className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-md text-white text-[10px] px-2.5 py-1 rounded-md font-mono">
-                      {c.spec}
+                    <span className="absolute bottom-3 right-3 bg-[#001D3D]/80 backdrop-blur-md text-white text-[10px] px-2.5 py-1 rounded-md font-mono">
+                      {v.spec}
                     </span>
                   </div>
 
@@ -334,12 +368,13 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                     </Link>
                   </div>
                 </div>
+                </Inclinable>
               );
             })}
           </div>
 
           {/* Bannière PDF Officiel */}
-          <div className="mt-12 bg-[#001D3D] rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-2xl border border-white/10">
+          <div className="grain mt-12 bg-[#001D3D] rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-2xl border border-white/10" data-reveal="poser">
             <div className="absolute right-0 top-0 w-80 h-80 bg-[#FFD700]/10 rounded-full blur-3xl pointer-events-none" />
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-5">
@@ -385,23 +420,24 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       </section>
 
       {/* ========== STATISTIQUES ANIMÉES ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
+      <section className="grain py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-pattern opacity-15" />
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-3xl -mr-64 -mt-64 pointer-events-none" />
         <div className="max-w-7xl mx-auto relative z-10" ref={statsRef}>
-          <div className="text-center mb-14">
+          <div className="text-center mb-14" data-reveal="titre">
             <h2 className="text-3xl sm:text-4xl font-black mb-2 tracking-tight">
               {dict.statsTitle}
             </h2>
             <p className="text-white/60 text-sm max-w-md mx-auto">{dict.statsDesc}</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" data-reveal-groupe>
             {STATS_DATA.map((s, i) => {
               const IconComponent = s.icon;
               return (
                 <div
                   key={i}
+                  data-reveal
                   className="glass rounded-2xl p-6 md:p-8 text-center card-hover border border-white/10"
                 >
                   <div className="w-10 h-10 mx-auto mb-3 rounded-xl bg-white/10 flex items-center justify-center text-[#FFD700]">
@@ -428,7 +464,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       {/* ========== CALCULATEURS & OUTILS DE CHANTIER ========== */}
       <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-14" data-reveal="titre">
             <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
               <Calculator className="w-3.5 h-3.5 text-[#002B5B]" />
               <span>{dict.calcBadge}</span>
@@ -441,7 +477,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+          <div className="grid md:grid-cols-2 gap-6 md:gap-8" data-reveal-groupe>
             {dict.outils.map((tool, i) => {
               const hrefs = [
                 `/${lang}/calculateurs/blocs-m2`,
@@ -452,6 +488,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                 <Link
                   key={i}
                   href={hrefs[i]}
+                  data-reveal
                   className="card-hover group relative bg-white rounded-2xl p-8 md:p-10 overflow-hidden border border-slate-200/80 hover:border-[#002B5B] transition-all block shadow-sm hover:shadow-xl"
                 >
                   <div className="w-14 h-14 bg-[#002B5B]/5 group-hover:bg-[#002B5B] text-[#002B5B] group-hover:text-[#FFD700] rounded-2xl flex items-center justify-center p-3 mb-6 transition-all duration-300 shadow-sm">
@@ -473,14 +510,14 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       </section>
 
       {/* ========== ESPACE CLIENT B2B PLATFORM ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
+      <section className="grain py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
         <div className="absolute inset-0 grid-pattern opacity-15" />
         <div className="absolute top-10 right-10 w-96 h-96 bg-[#FFD700]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 left-10 w-72 h-72 bg-blue-400/8 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div>
+            <div data-reveal>
               <div className="inline-flex items-center gap-2 bg-[#FFD700]/15 border border-[#FFD700]/25 text-[#FFD700] px-4 py-2 rounded-full text-xs font-bold mb-7 uppercase tracking-widest">
                 <Sparkles className="w-3.5 h-3.5 text-[#FFD700]" />
                 <span>{dict.b2bBadge}</span>
@@ -514,7 +551,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </div>
 
             {/* Dashboard Mockup moderne */}
-            <div className="relative">
+            <div className="relative" data-reveal="poser">
               <div className="absolute inset-0 bg-[#FFD700]/15 rounded-2xl blur-3xl" />
               <div className="relative glass rounded-2xl p-6 border border-white/20 space-y-4 shadow-2xl">
                 <div className="flex items-center justify-between pb-4 border-b border-white/10">
@@ -592,7 +629,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       {/* ========== TÉMOIGNAGES CLIENTS VÉRIFIÉS ========== */}
       <section className="py-20 md:py-28 px-4 md:px-6 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-14" data-reveal="titre">
             <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
               <Star className="w-3.5 h-3.5 text-[#002B5B]" />
               <span>{dict.temoignagesBadge}</span>
@@ -602,10 +639,11 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
             {dict.temoignages.map((t, i) => (
               <div
                 key={i}
+                data-reveal
                 className="card-hover bg-[#F5F5F0] rounded-2xl p-7 relative group border border-slate-200/80 flex flex-col justify-between"
               >
                 <div>
@@ -639,7 +677,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       {/* ========== ZONES DESSERVIES & MAILLAGE LOCAL ========== */}
       <section id="zones" className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0] border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14">
+          <div className="text-center mb-14" data-reveal="titre">
             <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
               <MapPin className="w-3.5 h-3.5 text-[#002B5B]" />
               <span>{lang === "fr" ? "Couverture Régionale & Logistique" : "Regional Coverage & Logistics"}</span>
@@ -654,11 +692,12 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-reveal-groupe>
             {ZONES.map((zone) => (
               <Link
                 key={zone.slug}
                 href={`/${lang}/zones/${zone.slug}`}
+                data-reveal
                 className="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-xl hover:border-[#002B5B]/20 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
@@ -702,7 +741,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       {/* ========== CTA FINAL ========== */}
       <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
         <div className="max-w-4xl mx-auto">
-          <div className="relative bg-brand-gradient rounded-2xl p-10 md:p-16 text-white text-center overflow-hidden shadow-2xl border border-white/10">
+          <div className="grain relative bg-brand-gradient rounded-2xl p-10 md:p-16 text-white text-center overflow-hidden shadow-2xl border border-white/10" data-reveal="poser">
             <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFD700]/15 rounded-full blur-3xl -mr-48 -mt-48 pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-400/15 rounded-full blur-3xl -ml-36 -mb-36 pointer-events-none" />
             <div className="absolute inset-0 grid-pattern opacity-10" />

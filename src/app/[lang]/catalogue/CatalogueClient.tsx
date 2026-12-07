@@ -25,22 +25,22 @@ const CATEGORIES_FR = [
     id: "agglos",
     nom: "Briques & Agglomérés",
     icon: Boxes,
-    description: "Blocs de béton pleins et creux certifiés",
-    image: "/images/briques.jpg",
+    description: "Blocs de béton pleins, creux et double alvéoles",
+    image: "/images/produits/photos-site/bloc-10.jpg",
   },
   {
     id: "hourdis",
     nom: "Hourdis de Plancher",
     icon: Layers,
     description: "Éléments d'allègement de plancher en béton",
-    image: "/images/hourdis.jpg",
+    image: "/images/produits/page_1_img_15.jpeg",
   },
   {
     id: "paves",
     nom: "Pavés Décoratifs",
     icon: Grid,
     description: "Pavés autobloquants et carrossables",
-    image: "/images/paves.jpg",
+    image: "/images/produits/page_3_img_3.jpeg",
   },
 ];
 
@@ -49,22 +49,22 @@ const CATEGORIES_EN = [
     id: "agglos",
     nom: "Blocks & Aggregates",
     icon: Boxes,
-    description: "Certified solid and hollow concrete blocks",
-    image: "/images/briques.jpg",
+    description: "Solid, hollow and double-cell concrete blocks",
+    image: "/images/produits/photos-site/bloc-10.jpg",
   },
   {
     id: "hourdis",
     nom: "Floor Beams",
     icon: Layers,
     description: "Concrete floor lightening elements",
-    image: "/images/hourdis.jpg",
+    image: "/images/produits/page_1_img_15.jpeg",
   },
   {
     id: "paves",
     nom: "Interlocking Pavers",
     icon: Grid,
     description: "Traffic-resistant paving stones",
-    image: "/images/paves.jpg",
+    image: "/images/produits/page_3_img_3.jpeg",
   },
 ];
 
@@ -158,11 +158,11 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
 
   const t = {
     heroBadge: isFr ? "Usine de Daloa • Préfabriqués Béton" : "Daloa Plant • Precast Concrete",
-    heroSub: isFr ? "Gamme certifiée 2CGC CHEICKNA" : "Certified 2CGC CHEICKNA range",
+    heroSub: isFr ? "Gamme 2CGC CHEICKNA" : "2CGC CHEICKNA range",
     title: "Catalogue Officiel 2CGC",
     desc: isFr
-      ? `${produits.length} références certifiées avec dimensions exactes, poids unitaires et résistance conforme aux normes UEMOA.`
-      : `${produits.length} certified references with exact dimensions, unit weights and compliance with UEMOA standards.`,
+      ? `${produits.length} références avec dimensions exactes, poids unitaires et résistance conforme aux normes UEMOA.`
+      : `${produits.length} references with exact dimensions, unit weights and compliance with UEMOA standards.`,
     telecharger: isFr ? "Télécharger PDF (2 Mo)" : "Download PDF (2 MB)",
     consulter: isFr ? "Consulter en ligne" : "View online",
     bannerText: isFr
@@ -354,13 +354,14 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
             {t.prodAffiches}
           </p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" data-reveal-groupe>
             {produitsFiltres.map((produit) => {
               const cat = categories.find((c) => c.id === produit.categorie);
               const CatIcon = cat?.icon || Boxes;
               return (
                 <div
                   key={produit.id}
+                  data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
                 >
                   <div className="h-44 overflow-hidden bg-slate-50 p-4 flex items-center justify-center relative">
