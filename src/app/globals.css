@@ -635,105 +635,111 @@ time {
 
 .mur-cadre {
   position: relative;
-  width: min(100%, calc(30svh * var(--ratio, 0.86)));
+  width: min(100%, calc(34svh * var(--ratio, 0.86)));
   aspect-ratio: var(--ratio, 0.86);
   margin-bottom: 1rem;
+  container-type: inline-size;
 }
 @media (min-width: 1024px) {
   .mur-cadre { width: min(100%, calc(66svh * var(--ratio, 0.86))); margin-bottom: 0; }
 }
-.mur-statique .mur-cadre { width: min(100%, 420px); }
+.mur-statique .mur-cadre { width: min(100%, 440px); }
 
-/* Le panneau : du mortier, et les pieces par-dessus. */
-/* Avant la pose, le panneau est une epure : un cadre, et les pieces a venir
-   tracees en pointille. Entre les pieces posees, ce fond sombre fait le
-   joint, en creux. */
-.mur-panneau {
+/* Le mur est dessine en millimetres : le cadre en fait 1150 de large, et
+   `--u` vaut un millimetre. La camera regarde de face et d'un peu haut ; le
+   composant la tourne au defilement. */
+.mur-camera {
+  --u: calc(100cqw / 1150);
   position: absolute;
   inset: 0;
-  background: rgba(60, 56, 50, 0.55);
-  outline: 1px solid rgba(255, 215, 0, 0.35);
-  outline-offset: 6px;
-  opacity: 0;
-  transition: opacity 0.5s;
-  box-shadow: 0 40px 70px -24px rgba(0, 0, 0, 0.7);
+  perspective: calc(var(--u) * 3400);
+  perspective-origin: 50% 42%;
 }
-.mur-panneau.visible { opacity: 1; }
-.mur-piece {
-  position: absolute;
-  --face: var(--teinte, #cfcabd);
-}
-/* La face du bloc, posee par-dessus le pointille. */
-.mur-piece-face {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--face) 88%, white) 0%,
-    var(--face) 45%,
-    color-mix(in srgb, var(--face) 80%, black) 100%
-  );
-  filter: brightness(calc(100% + var(--nuance, 0%)));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.16),
-    0 4px 8px -3px rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  translate: 0 -45%;
-  transition:
-    opacity 0.3s ease-out,
-    translate 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-}
-/* La piece a venir : son contour, en pointille. */
-.mur-piece::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px dashed rgba(255, 215, 0, 0.4);
-  opacity: 1;
-  transition: opacity 0.3s;
-}
-.mur-piece-face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 120px 120px;
-}
-.mur-piece.posee .mur-piece-face {
-  opacity: 1;
-  translate: none;
-}
-.mur-piece.posee::before { opacity: 0; }
-.mur-statique .mur-piece-face,
-.mur-statique .mur-piece::before { transition: none; }
-
-/* L'agglo seul, avec ses cotes. */
-.mur-bloc {
+.mur-monde {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 84%;
-  margin: 0;
-  translate: -50% -50%;
-  opacity: 0;
-  scale: 0.9;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.mur-pose,
+.mur-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+/* La piece descend d'une hauteur de bloc et se pose ; `--t` va de 0 a 1. */
+.mur-piece {
+  transform: translate3d(0, calc(var(--u) * (1 - var(--t, 1)) * -180), 0);
+}
+/* Les trois faces visibles, redressees depuis la photo d'un bloc de la cour :
+   le dessus avec ses alveoles, la face longue, le bout. Les faces tournees
+   autour d'une arete se voient par l'envers, et les textures sont prises
+   dans ce sens : pas de face cachee. */
+.mur-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-color: #b9b8b1;
+  opacity: calc(min(1, var(--t, 1) * 2.5));
+}
+/* Trois nuances du meme beton, cuites dans les fichiers : deux blocs sortis
+   de la meme presse n'ont jamais tout a fait la meme teinte, et un filtre
+   par face coutait des images entieres au defilement. */
+.nuance-0 .mur-face-avant { background-image: url("/images/produits-detoures/faces/agglo-27-avant-0.webp"); }
+.nuance-0 .mur-face-dessus { background-image: url("/images/produits-detoures/faces/agglo-27-dessus-0.webp"); }
+.nuance-0 .mur-face-bout { background-image: url("/images/produits-detoures/faces/agglo-27-bout-0.webp"); }
+.nuance-1 .mur-face-avant { background-image: url("/images/produits-detoures/faces/agglo-27-avant-1.webp"); }
+.nuance-1 .mur-face-dessus { background-image: url("/images/produits-detoures/faces/agglo-27-dessus-1.webp"); }
+.nuance-1 .mur-face-bout { background-image: url("/images/produits-detoures/faces/agglo-27-bout-1.webp"); }
+.nuance-2 .mur-face-avant { background-image: url("/images/produits-detoures/faces/agglo-27-avant-2.webp"); }
+.nuance-2 .mur-face-dessus { background-image: url("/images/produits-detoures/faces/agglo-27-dessus-2.webp"); }
+.nuance-2 .mur-face-bout { background-image: url("/images/produits-detoures/faces/agglo-27-bout-2.webp"); }
+/* Le demi-bloc montre la moitie du bloc, celle dont le bout reste propre. */
+.mur-face.demi-gauche { background-size: 200% 100%; background-position: 0 0; }
+.mur-face.demi-droite { background-size: 200% 100%; background-position: 100% 0; }
+
+/* Le mortier, en retrait de la face, gris de ciment, grenu. Il est etale
+   juste avant que la piece n'arrive. */
+.mur-mortier {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 40px 40px,
+    linear-gradient(180deg, #8f897e 0%, #7b756b 55%, #6a655c 100%);
+  opacity: calc(min(1, var(--t, 1) * 3));
+}
+
+/* Le sol, couche a plat sous le mur, et l'ombre que le mur y porte. */
+.mur-ombre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* Un halo de terre eclairee, et l'ombre portee au pied du mur. */
+  background:
+    radial-gradient(ellipse 36% 22% at 50% 42%, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%),
+    radial-gradient(ellipse 50% 46% at 50% 46%, rgba(176, 150, 118, 0.62) 0%, rgba(176, 150, 118, 0.3) 50%, transparent 100%);
+}
+
+/* Les cotes du premier chapitre, posees sur les aretes du bloc. Elles
+   s'effacent avec le recul de la camera. */
+.mur-cote3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: rgba(255, 215, 0, 0.7);
+  opacity: var(--recul, 0);
   pointer-events: none;
-  transition:
-    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.mur-bloc.visible {
-  opacity: 1;
-  scale: 1;
-}
-.mur-bloc img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 30px 28px rgba(0, 0, 0, 0.6));
 }
 .mur-cote {
   position: absolute;
@@ -749,22 +755,9 @@ time {
   background: rgba(7, 22, 43, 0.72);
   backdrop-filter: blur(4px);
 }
-.mur-cote-l { left: 50%; bottom: 4%; translate: -50% 0; }
-.mur-cote-h { right: -3%; top: 46%; }
-.mur-cote-e { left: 4%; top: 6%; }
-
-.mur-sol {
-  position: absolute;
-  left: 50%;
-  bottom: -7%;
-  width: 125%;
-  height: 16%;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%);
-  filter: blur(12px);
-  z-index: -1;
-}
+.cote-sous { left: 50%; top: 10px; translate: -50% 0; }
+.cote-droite { left: 10px; top: 50%; translate: 0 -50%; }
+.cote-gauche { right: 0; top: 0; translate: 0 -50%; }
 
 .mur-defiler {
   position: absolute;

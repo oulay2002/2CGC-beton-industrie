@@ -3,27 +3,36 @@
 // src/components/MurAuMetre.tsx — Dix agglos, un metre carre, au defilement.
 //
 // Sous le hero, la page se colle a l'ecran le temps de monter un pan de mur.
-// On voit d'abord l'agglo seul, photographie, avec ses cotes. Puis, a mesure
-// que le visiteur defile, les pieces se posent du bas vers le haut, a joints
-// croises, et le compte avance : tant d'agglos, tant de metres carres. A la
-// derniere piece, le chiffre est la : dix agglos font un metre carre.
+// On voit d'abord un agglo seul, de pres et de trois quarts, avec ses cotes.
+// Puis la camera recule et, a mesure que le visiteur defile, les autres
+// pieces descendent se poser sur leur lit de mortier, du bas vers le haut, a
+// joints croises ; le compte avance : tant d'agglos, tant de metres carres.
+// A la derniere piece, la camera se redresse face au mur et le chiffre est
+// la : dix agglos font un metre carre.
 //
-// L'appareil vient de `mur-agglos`, le format du catalogue, le decoupage du
-// defilement de `chantier-scroll` ; ce composant ne fait que les montrer.
-// Sans script, ou si le visiteur a demande moins d'animation, le mur est
-// livre monte, et les trois temps se lisent a la suite.
+// Chaque piece est un vrai volume CSS, en millimetres, habille des trois
+// faces redressees depuis la photo d'un bloc de la cour (scripts/
+// redresser-faces.py). L'appareil vient de `mur-agglos`, le format du
+// catalogue, le decoupage du defilement et la camera de `chantier-scroll` ;
+// ce composant ne fait que les montrer. Le defilement est lisse image par
+// image, pour que la pose suive la molette sans a-coups. Sans script, ou si
+// le visiteur a demande moins d'animation, le mur est livre monte, et les
+// trois temps se lisent a la suite.
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { ArrowRight, Calculator } from "lucide-react";
-import { AGGLOS_3D } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, JOINT_MM } from "@/lib/catalogue-agglos";
 import { monterLeMur } from "@/lib/mur-agglos";
 import {
   avancement,
+  avancementPiece,
+  cadrage,
   chapitre as chapitreA,
   compte,
   ordreDePose,
   piecesPosees,
+  type Cadrage,
   type Chapitre,
 } from "@/lib/chantier-scroll";
 import type { Locale } from "@/lib/dictionaries";
@@ -37,6 +46,43 @@ const RATIO = PANNEAU.largeurMm / PANNEAU.hauteurMm;
 /** Hauteur de la section en fenetres : l'excedent est la course du defilement. */
 const COURSE_VH = 280;
 const CHAPITRES: Chapitre[] = ["bloc", "rangs", "metre"];
+
+const L = FORMAT.longueurMm;
+const H = FORMAT.hauteurMm;
+const EP = FORMAT.epaisseurMm;
+const J = JOINT_MM;
+const W = PANNEAU.largeurMm;
+const HP = PANNEAU.hauteurMm;
+/** Le joint est tire en retrait de la face du bloc, comme au fer a joint. */
+const RETRAIT_JOINT = 10;
+/** Ecart entre une arete et sa ligne de cote. */
+const ECART_COTE = 34;
+
+/** Une longueur en millimetres de mur, dans l'unite du cadre. */
+const mm = (n: number) => `calc(var(--u) * ${Number(n.toFixed(2))})`;
+
+/** Centre de la premiere piece, celle que la camera regarde au depart. */
+const PREMIERE = ORDRE[0];
+const CENTRE = {
+  x: PREMIERE.x + PREMIERE.longueurMm / 2 - W / 2,
+  y: PREMIERE.y + H / 2 - HP / 2,
+  z: EP / 2,
+};
+
+/** Sur un ecran etroit, le cadre est petit : on grossit moins l'agglo seul. */
+const ZOOM_ETROIT = 1.4;
+const MQ_ETROIT = "(max-width: 1023px)";
+
+function transformMonde(c: Cadrage): string {
+  const k = -c.recul;
+  return (
+    `scale(${c.zoom.toFixed(4)}) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) ` +
+    `translate3d(${mm(CENTRE.x * k)}, ${mm(CENTRE.y * k)}, ${mm(CENTRE.z * k)})`
+  );
+}
+
+const MONDE_FINAL = transformMonde(cadrage(1));
+const sortie = (t: number) => 1 - (1 - t) ** 3;
 
 const MQ_REDUIT = "(prefers-reduced-motion: reduce)";
 const abonnerReduit = (cb: () => void) => {
@@ -61,8 +107,174 @@ interface MurAuMetreProps {
   };
 }
 
+/**
+ * Le mur en volume. Memoise : le compteur et les chapitres changent douze
+ * fois au defilement, et le mur, qui ne bouge que par ses variables CSS,
+ * n'a pas a etre reconcilie a chaque fois.
+ */
+const Mur3D = memo(function Mur3D({
+  anime,
+  cotes,
+  mondeRef,
+}: {
+  anime: boolean;
+  cotes: MurAuMetreProps["labels"]["cotes"];
+  mondeRef: RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <div
+      className="mur-cadre"
+      style={{ ["--ratio" as string]: RATIO.toFixed(4) }}
+      aria-hidden="true"
+    >
+      <div className="mur-camera">
+        <div
+          ref={mondeRef}
+          className="mur-monde"
+          style={anime ? undefined : { transform: MONDE_FINAL }}
+        >
+          {/* Le sol, et l'ombre que le mur y porte. */}
+          <div
+            className="mur-ombre"
+            style={{
+              width: mm(1700),
+              height: mm(800),
+              transform: `translate3d(${mm(-850)}, ${mm(HP / 2 + J)}, ${mm(-250)}) rotateX(90deg)`,
+            }}
+          />
+
+          {ORDRE.map((piece, i) => {
+            const lp = piece.longueurMm;
+            // Le demi-bloc garde son bout propre vers l'exterieur du
+            // mur, la coupe vers l'interieur : a gauche, c'est la
+            // moitie gauche de l'agglo, a droite la moitie droite.
+            const moitie = piece.demi ? (piece.bordGauche ? "demi-gauche" : "demi-droite") : "";
+            return (
+              <div
+                key={`${piece.rang}-${piece.x}`}
+                // Trois nuances du meme beton, en quinconce : deux blocs
+                // sortis de la meme presse n'ont jamais tout a fait la
+                // meme teinte, et un mur uniforme se verrait.
+                className={`mur-pose posee nuance-${(i * 2 + piece.rang) % 3}`}
+                style={{
+                  transform: `translate3d(${mm(piece.x - W / 2)}, ${mm(piece.y - HP / 2)}, 0)`,
+                }}
+              >
+                {/* Le mortier : un lit sous la piece, un joint a sa droite. */}
+                <div
+                  className="mur-mortier"
+                  style={{
+                    width: mm(lp + (piece.bordDroit ? 0 : J)),
+                    height: mm(J),
+                    transform: `translate3d(0, ${mm(H)}, ${mm(EP - RETRAIT_JOINT)})`,
+                  }}
+                />
+                {piece.bordGauche && (
+                  <div
+                    className="mur-mortier"
+                    style={{
+                      width: mm(EP - RETRAIT_JOINT),
+                      height: mm(J),
+                      transform: `translate3d(${mm(RETRAIT_JOINT)}, ${mm(H)}, ${mm(EP - RETRAIT_JOINT)}) rotateY(90deg)`,
+                    }}
+                  />
+                )}
+                {!piece.bordDroit && (
+                  <div
+                    className="mur-mortier"
+                    style={{
+                      width: mm(J),
+                      height: mm(H),
+                      transform: `translate3d(${mm(lp)}, 0, ${mm(EP - RETRAIT_JOINT)})`,
+                    }}
+                  />
+                )}
+
+                {/* La piece elle-meme, qui descend se poser. */}
+                <div className="mur-piece">
+                  <div
+                    className={`mur-face mur-face-avant ${moitie}`}
+                    style={{ width: mm(lp), height: mm(H), transform: `translateZ(${mm(EP)})` }}
+                  />
+                  <div
+                    className={`mur-face mur-face-dessus ${moitie}`}
+                    style={{
+                      width: mm(lp),
+                      height: mm(EP),
+                      transform: `translateZ(${mm(EP)}) rotateX(-90deg)`,
+                    }}
+                  />
+                  <div
+                    className="mur-face mur-face-bout"
+                    style={{
+                      width: mm(EP),
+                      height: mm(H),
+                      transform: `translateZ(${mm(EP)}) rotateY(90deg)`,
+                    }}
+                  />
+
+                  {/* Les cotes du premier chapitre, posees sur les aretes. */}
+                  {anime && i === 0 && (
+                    <>
+                      <div
+                        className="mur-cote3d"
+                        style={{
+                          width: mm(lp),
+                          height: "2px",
+                          transform: `translate3d(0, ${mm(H + ECART_COTE)}, ${mm(EP)})`,
+                        }}
+                      >
+                        <span className="mur-cote cote-sous">
+                          {cotes.longueur} {L} mm
+                        </span>
+                      </div>
+                      <div
+                        className="mur-cote3d"
+                        style={{
+                          width: "2px",
+                          height: mm(H),
+                          transform: `translate3d(${mm(lp + ECART_COTE)}, 0, ${mm(EP)})`,
+                        }}
+                      >
+                        <span className="mur-cote cote-droite">
+                          {cotes.hauteur} {H} mm
+                        </span>
+                      </div>
+                      <div
+                        className="mur-cote3d"
+                        style={{
+                          width: mm(EP),
+                          height: "2px",
+                          transform: `translate3d(${mm(-ECART_COTE)}, 0, ${mm(EP)}) rotateY(90deg)`,
+                        }}
+                      />
+                      <div
+                        className="mur-cote3d"
+                        style={{
+                          width: 0,
+                          height: 0,
+                          transform: `translate3d(${mm(-ECART_COTE - 8)}, ${mm(-26)}, ${mm(EP / 2)})`,
+                        }}
+                      >
+                        <span className="mur-cote cote-gauche">
+                          {cotes.epaisseur} {EP} mm
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export default function MurAuMetre({ lang, labels }: MurAuMetreProps) {
   const section = useRef<HTMLElement>(null);
+  const monde = useRef<HTMLDivElement>(null);
   // Au serveur et sans script, tout est pose et le dernier chapitre se lit.
   const [etat, setEtat] = useState<{ chap: Chapitre; posees: number }>({
     chap: "metre",
@@ -80,32 +292,67 @@ export default function MurAuMetre({ lang, labels }: MurAuMetreProps) {
   useEffect(() => {
     if (!anime) return;
     const el = section.current;
-    if (!el) return;
+    const scene = monde.current;
+    if (!el || !scene) return;
+    const poses = Array.from(el.querySelectorAll<HTMLElement>(".mur-pose"));
+    const total = poses.length;
 
+    // L'avancement vise suit la molette ; l'avancement montre le rattrape
+    // un peu a chaque image. C'est ce retard qui fait la fluidite.
+    let cible = 0;
+    let montre = -1;
     let raf = 0;
     let dernier = { chap: "" as string, posees: -1 };
-    const mesurer = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const p = avancement(r.top, r.height, window.innerHeight);
-      el.style.setProperty("--p", p.toFixed(4));
+
+    const etroit = window.matchMedia(MQ_ETROIT);
+
+    const appliquer = (p: number) => {
+      const c = cadrage(p, etroit.matches ? ZOOM_ETROIT : undefined);
+      scene.style.transform = transformMonde(c);
+      el.style.setProperty("--recul", c.recul.toFixed(3));
+      poses.forEach((pose, i) => {
+        const t = sortie(avancementPiece(p, i, total));
+        pose.style.setProperty("--t", t.toFixed(4));
+        pose.classList.toggle("posee", t >= 1);
+      });
       const chap = chapitreA(p);
-      const posees = piecesPosees(p, ORDRE.length);
+      const posees = piecesPosees(p, total);
       if (chap !== dernier.chap || posees !== dernier.posees) {
         dernier = { chap, posees };
         setEtat({ chap, posees });
       }
     };
-    const demander = () => {
-      if (!raf) raf = requestAnimationFrame(mesurer);
+
+    const boucle = () => {
+      raf = 0;
+      const ecart = cible - montre;
+      if (Math.abs(ecart) < 0.0004) {
+        montre = cible;
+        appliquer(montre);
+        return;
+      }
+      montre += ecart * 0.16;
+      appliquer(montre);
+      raf = requestAnimationFrame(boucle);
     };
-    demander();
-    window.addEventListener("scroll", demander, { passive: true });
-    window.addEventListener("resize", demander);
+
+    const mesurer = () => {
+      const r = el.getBoundingClientRect();
+      cible = avancement(r.top, r.height, window.innerHeight);
+      el.style.setProperty("--p", cible.toFixed(4));
+      // Au premier passage, pas de rattrapage : la page peut s'ouvrir au
+      // milieu de la section.
+      if (montre < 0) montre = cible;
+      if (!raf) raf = requestAnimationFrame(boucle);
+    };
+
+    mesurer();
+    window.addEventListener("scroll", mesurer, { passive: true });
+    window.addEventListener("resize", mesurer);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", demander);
-      window.removeEventListener("resize", demander);
+      window.removeEventListener("scroll", mesurer);
+      window.removeEventListener("resize", mesurer);
     };
   }, [anime]);
 
@@ -113,7 +360,6 @@ export default function MurAuMetre({ lang, labels }: MurAuMetreProps) {
   const { agglos, m2 } = compte(PANNEAU, ORDRE.slice(0, posees));
   const langue = lang === "fr" ? "fr-FR" : "en-US";
   const nom = lang === "fr" ? FORMAT.nom : FORMAT.nomEn;
-  const teinte = FORMAT.teinte;
 
   const chapitreActif = (c: Chapitre) => !anime || c === chap;
 
@@ -148,8 +394,8 @@ export default function MurAuMetre({ lang, labels }: MurAuMetreProps) {
                     </p>
                     {c === "bloc" && (
                       <p className="mt-3 font-mono text-xs text-[#FFD700] sm:text-sm lg:mt-4 lg:text-base">
-                        {nom} · {FORMAT.longueurMm} × {FORMAT.hauteurMm} × {FORMAT.epaisseurMm} mm ·{" "}
-                        {FORMAT.poidsKg} kg · {FORMAT.prixFcfa.toLocaleString(langue)} {labels.prixUnite}
+                        {nom} · {L} × {H} × {EP} mm · {FORMAT.poidsKg} kg ·{" "}
+                        {FORMAT.prixFcfa.toLocaleString(langue)} {labels.prixUnite}
                       </p>
                     )}
                     <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base lg:mt-5">
@@ -199,59 +445,9 @@ export default function MurAuMetre({ lang, labels }: MurAuMetreProps) {
             </dl>
           </div>
 
-          {/* ── Le mur ── */}
+          {/* ── Le mur, en volume ── */}
           <div className="relative flex h-full min-h-0 items-center justify-center">
-            <div
-              className="mur-cadre"
-              style={{ ["--ratio" as string]: RATIO.toFixed(4) }}
-              aria-hidden="true"
-            >
-              {/* Le panneau : le mortier derriere, les pieces devant. */}
-              <div className={`mur-panneau ${chap === "bloc" ? "" : "visible"}`}>
-                {ORDRE.map((piece, i) => (
-                  <div
-                    key={`${piece.rang}-${piece.x}`}
-                    className={`mur-piece ${i < posees ? "posee" : ""} ${piece.demi ? "demi" : ""}`}
-                    style={{
-                      left: `${(piece.x / PANNEAU.largeurMm) * 100}%`,
-                      top: `${(piece.y / PANNEAU.hauteurMm) * 100}%`,
-                      width: `${(piece.longueurMm / PANNEAU.largeurMm) * 100}%`,
-                      height: `${(FORMAT.hauteurMm / PANNEAU.hauteurMm) * 100}%`,
-                      ["--teinte" as string]: teinte.avant,
-                      // Deux blocs sortis de la meme presse n'ont jamais tout a
-                      // fait la meme teinte ; un mur uniforme se verrait.
-                      ["--nuance" as string]: `${((i * 7) % 5) - 2}%`,
-                    }}
-                  >
-                    <span className="mur-piece-face" />
-                  </div>
-                ))}
-                <div className="mur-joint-sol" />
-              </div>
-
-              {/* L'agglo seul, avec ses cotes, avant que le mur ne commence. */}
-              <figure className={`mur-bloc ${chap === "bloc" ? "visible" : ""}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/images/produits-detoures/agglo-${FORMAT.id}.webp`}
-                  alt=""
-                  decoding="async"
-                  loading="lazy"
-                  draggable={false}
-                />
-                <span className="mur-cote mur-cote-l">
-                  {labels.cotes.longueur} {FORMAT.longueurMm} mm
-                </span>
-                <span className="mur-cote mur-cote-h">
-                  {labels.cotes.hauteur} {FORMAT.hauteurMm} mm
-                </span>
-                <span className="mur-cote mur-cote-e">
-                  {labels.cotes.epaisseur} {FORMAT.epaisseurMm} mm
-                </span>
-              </figure>
-
-              <div className="mur-sol" />
-            </div>
+            <Mur3D anime={anime} cotes={labels.cotes} mondeRef={monde} />
           </div>
         </div>
 
