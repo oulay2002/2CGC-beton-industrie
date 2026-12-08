@@ -57,3 +57,6 @@ docs-captures/
 # Configuration locale d'editeur et d'agent : propre a chaque poste.
 .claude/
 .vscode/
+
+# Impeccable : etat local du detecteur
+.impeccable/hook.cache.json

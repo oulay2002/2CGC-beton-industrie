@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T13:01:42+00:00",
+  "title": "Design System: 2CGC — Cheickna Construction & Génie Civil",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Marine 2CGC",
+        "canonical": "#002B5B",
+        "tonalRamp": [
+          "#10253c",
+          "#134174",
+          "#0e5cb3",
+          "#0177fa",
+          "#4496f2",
+          "#84b5ec",
+          "#bcd4ee",
+          "#ecf2f8"
+        ]
+      },
+      "navy-deep": {
+        "role": "primary",
+        "displayName": "Marine profond",
+        "canonical": "#001D3D",
+        "tonalRamp": [
+          "#10253c",
+          "#134174",
+          "#0e5cb3",
+          "#0178fa",
+          "#4497f2",
+          "#84b5ec",
+          "#bcd4ee",
+          "#ecf2f8"
+        ]
+      },
+      "navy-night": {
+        "role": "primary",
+        "displayName": "Nuit de la cour",
+        "canonical": "#07162B",
+        "tonalRamp": [
+          "#162436",
+          "#213e66",
+          "#25579c",
+          "#246fd7",
+          "#5c90da",
+          "#92b2de",
+          "#c3d2e7",
+          "#eef2f6"
+        ]
+      },
+      "navy-light": {
+        "role": "primary",
+        "displayName": "Marine éclairé",
+        "canonical": "#003D80",
+        "tonalRamp": [
+          "#10253c",
+          "#134174",
+          "#0e5db3",
+          "#0178fa",
+          "#4497f2",
+          "#84b6ec",
+          "#bcd4ee",
+          "#ecf2f8"
+        ]
+      },
+      "navy-abyss": {
+        "role": "primary",
+        "displayName": "Abysse",
+        "canonical": "#000F24",
+        "tonalRamp": [
+          "#10233c",
+          "#133b74",
+          "#0e53b3",
+          "#0169fa",
+          "#448cf2",
+          "#84afec",
+          "#bcd1ee",
+          "#ecf1f8"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Or 2CGC",
+        "canonical": "#FFD700",
+        "tonalRamp": [
+          "#3c3510",
+          "#746513",
+          "#b3990e",
+          "#fad301",
+          "#f2d744",
+          "#ecdc84",
+          "#eee6bc",
+          "#f8f6ec"
+        ]
+      },
+      "gold-dark": {
+        "role": "secondary",
+        "displayName": "Or sombre",
+        "canonical": "#E6C200",
+        "tonalRamp": [
+          "#3c3510",
+          "#746513",
+          "#b3990e",
+          "#fad301",
+          "#f2d744",
+          "#ecdc84",
+          "#eee6bc",
+          "#f8f6ec"
+        ]
+      },
+      "gold-deep": {
+        "role": "secondary",
+        "displayName": "Or patiné",
+        "canonical": "#D4AF37",
+        "tonalRamp": [
+          "#352e18",
+          "#635424",
+          "#967d2b",
+          "#cea82d",
+          "#d3b962",
+          "#daca96",
+          "#e5dec5",
+          "#f6f4ee"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Ambre",
+        "canonical": "#F59E0B",
+        "tonalRamp": [
+          "#3b2b12",
+          "#704f17",
+          "#ad7415",
+          "#f09b0b",
+          "#ebaf4a",
+          "#e8c488",
+          "#ecdbbe",
+          "#f8f4ed"
+        ]
+      },
+      "amber-text": {
+        "role": "secondary",
+        "displayName": "Ambre texte",
+        "canonical": "#D97706",
+        "tonalRamp": [
+          "#3b2811",
+          "#714716",
+          "#af6613",
+          "#f48608",
+          "#eda148",
+          "#e9bb87",
+          "#edd7bd",
+          "#f8f3ed"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Crème",
+        "canonical": "#F5F5F0",
+        "tonalRamp": [
+          "#2b2b22",
+          "#4d4d3a",
+          "#717150",
+          "#979765",
+          "#acac89",
+          "#c2c2ae",
+          "#dadad0",
+          "#f3f3f1"
+        ]
+      },
+      "cream-light": {
+        "role": "neutral",
+        "displayName": "Crème clair",
+        "canonical": "#FAF9F6",
+        "tonalRamp": [
+          "#2d2920",
+          "#514a36",
+          "#786c49",
+          "#a18f5a",
+          "#b4a782",
+          "#c7bfa9",
+          "#dcd9ce",
+          "#f4f3f1"
+        ]
+      },
+      "slate-light": {
+        "role": "neutral",
+        "displayName": "Ardoise claire",
+        "canonical": "#F8FAFC",
+        "tonalRamp": [
+          "#1d262f",
+          "#304357",
+          "#406182",
+          "#4c7eb0",
+          "#789bbe",
+          "#a3b8cd",
+          "#cbd5df",
+          "#f0f2f5"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Bordure",
+        "canonical": "#E2E8F0",
+        "tonalRamp": [
+          "#1f252d",
+          "#344153",
+          "#465d7b",
+          "#5678a5",
+          "#7f97b7",
+          "#a7b6c9",
+          "#cdd4dd",
+          "#f0f2f4"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Texte atténué",
+        "canonical": "#4B5563",
+        "tonalRamp": [
+          "#232629",
+          "#3d424a",
+          "#555f6c",
+          "#6c7b8f",
+          "#8f99a7",
+          "#b1b7bf",
+          "#d2d5d9",
+          "#f1f2f3"
+        ]
+      },
+      "whatsapp": {
+        "role": "neutral",
+        "displayName": "WhatsApp",
+        "canonical": "#25D366",
+        "tonalRamp": [
+          "#173622",
+          "#21653b",
+          "#279a52",
+          "#26d568",
+          "#5ed88b",
+          "#93ddaf",
+          "#c4e7d1",
+          "#eef6f1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titre du hero et nom du format en place, deux lignes au plus."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titres de section sur fond clair."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titres de carte et de produit."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphes, 65 à 75 caractères par ligne."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Surtitres, chips, navigation, boutons : capitales espacées."
+      },
+      "data": {
+        "displayName": "Data (mono)",
+        "purpose": "Cotes, prix, poids, compteurs : toujours en chasse fixe."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 4px 20px -2px rgba(0,43,91,0.08), 0 2px 6px -1px rgba(0,43,91,0.04)",
+        "purpose": "Carte au repos sur fond clair."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 24px 50px -12px rgba(0,43,91,0.22), 0 8px 24px -4px rgba(0,43,91,0.12)",
+        "purpose": "Carte cliquable survolée, avec translateY(-5px)."
+      },
+      {
+        "name": "gold-glow",
+        "value": "0 0 35px -5px rgba(255,215,0,0.5)",
+        "purpose": "Bouton principal au survol, uniquement."
+      },
+      {
+        "name": "navy-glow",
+        "value": "0 20px 40px -10px rgba(0,43,91,0.4)",
+        "purpose": "Panneaux sombres flottants."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-smooth",
+        "value": "cubic-bezier(0.16, 1, 0.2, 1)",
+        "purpose": "Entrées et survols, 0,35 s."
+      },
+      {
+        "name": "ease-fast",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Changements d'état, 0,2 s."
+      },
+      {
+        "name": "lerp-product",
+        "value": "0.16 par image",
+        "purpose": "Rattrapage lisse du produit en volume ; jamais par paliers."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal (or)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "L'action principale : devis, catalogue, envoi. Un seul par section visible.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg>Demander un devis</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;background:#FFD700;color:#002B5B;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:900;border:none;border-radius:16px;cursor:pointer;transition:box-shadow .3s} .ds-btn-primary:hover{box-shadow:0 20px 25px -5px rgba(255,215,0,.3),0 8px 10px -6px rgba(255,215,0,.3)} .ds-btn-primary:focus-visible{outline:2px solid #FFD700;outline-offset:3px}"
+    },
+    {
+      "name": "Bouton marine",
+      "kind": "button",
+      "refersTo": "button-navy",
+      "description": "Action secondaire sur fond clair.",
+      "html": "<button class=\"ds-btn-navy\">Voir le catalogue</button>",
+      "css": ".ds-btn-navy{display:inline-flex;align-items:center;min-height:40px;padding:10px 24px;background:#002B5B;color:#fff;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;transition:background .2s} .ds-btn-navy:hover{background:#001D3D} .ds-btn-navy:focus-visible{outline:2px solid #FFD700;outline-offset:3px}"
+    },
+    {
+      "name": "Bouton contour sur sombre",
+      "kind": "button",
+      "refersTo": "button-outline-dark",
+      "description": "La seconde action a cote du bouton or sur une scene de nuit.",
+      "html": "<div class=\"ds-dark-pad\"><button class=\"ds-btn-outline\">Demander un devis <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></div>",
+      "css": ".ds-dark-pad{display:inline-block;padding:16px;background:#07162B;border-radius:16px} .ds-btn-outline{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;background:transparent;color:#fff;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:700;border:2px solid rgba(255,255,255,.25);border-radius:16px;cursor:pointer;transition:border-color .2s,background .2s} .ds-btn-outline:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.1)} .ds-btn-outline:focus-visible{outline:2px solid #FFD700;outline-offset:3px}"
+    },
+    {
+      "name": "Chip libellé",
+      "kind": "chip",
+      "refersTo": "chip-label",
+      "description": "Surtitre ou categorie sur fond clair ; la puce de format active passe en or.",
+      "html": "<span class=\"ds-chip\">Qualité</span> <span class=\"ds-chip ds-chip-active\">20 <small>creux</small></span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;background:rgba(0,43,91,.05);border:1px solid rgba(0,43,91,.1);color:#002B5B;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;border-radius:9999px} .ds-chip small{font-size:10px;font-weight:700;letter-spacing:.06em} .ds-chip-active{background:#FFD700;border-color:#FFD700;color:#002B5B}"
+    },
+    {
+      "name": "Carte produit",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Carte blanche sur page creme : produit detoure sur blanc, titre 900, prix en mono.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"><span class=\"ds-cote\">10 · 12 · 15 · 20 cm</span></div><div class=\"ds-card-body\"><h3>Briques creuses</h3><p>Cloisons et murs d'élévation, quatre épaisseurs.</p><div class=\"ds-card-prix\">à partir de <b>330 F CFA</b></div></div></article>",
+      "css": ".ds-card{width:300px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px -2px rgba(0,43,91,.08),0 2px 6px -1px rgba(0,43,91,.04);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s} .ds-card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -12px rgba(0,43,91,.22),0 8px 24px -4px rgba(0,43,91,.12)} .ds-card-media{position:relative;height:140px;background:#fff;border-bottom:1px solid #F1F5F9} .ds-cote{position:absolute;right:12px;bottom:12px;padding:4px 10px;background:rgba(0,29,61,.8);color:#fff;font-family:'Geist Mono', ui-monospace, monospace;font-size:10px;border-radius:6px} .ds-card-body{padding:24px;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#002B5B} .ds-card-body h3{margin:0 0 8px;font-size:18px;font-weight:900} .ds-card-body p{margin:0 0 16px;font-size:13px;line-height:1.6;color:#4B5563} .ds-card-prix{font-size:12px;color:#4B5563} .ds-card-prix b{font-family:'Geist Mono', ui-monospace, monospace;font-size:16px;color:#002B5B}"
+    },
+    {
+      "name": "Champ de formulaire",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filet 2 px gris, coins 12 px, focus or sans contour supplementaire.",
+      "html": "<label class=\"ds-field\"><span>Téléphone</span><input class=\"ds-input\" placeholder=\"+225 07 00 00 00 00\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;width:280px;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;color:#002B5B} .ds-field span{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase} .ds-input{min-height:44px;padding:12px 16px;background:#fff;border:2px solid #D1D5DB;border-radius:12px;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;color:#002B5B;transition:border-color .2s} .ds-input::placeholder{color:#9CA3AF} .ds-input:focus{outline:none;border-color:#FFD700}"
+    },
+    {
+      "name": "Navigation (barre marine)",
+      "kind": "nav",
+      "refersTo": "button-outline-dark",
+      "description": "Liens en capitales sur barre marine, filet or en bas, espace client en bouton or reduit.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-logo\">2CGC</span><a class=\"ds-nav-link ds-nav-link-active\" href=\"#\">Catalogue</a><a class=\"ds-nav-link\" href=\"#\">Devis</a><a class=\"ds-nav-link\" href=\"#\">Contact</a><span class=\"ds-nav-lang\">FR / EN</span><a class=\"ds-nav-cta\" href=\"#\">Espace client</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(0,43,91,.95);border-bottom:1px solid #FFD700;font-family:Geist, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif} .ds-nav-logo{margin-right:8px;padding:8px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;color:#fff;font-weight:900;font-size:14px} .ds-nav-link{padding:8px 14px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:background .2s} .ds-nav-link:hover,.ds-nav-link-active{background:rgba(255,255,255,.1)} .ds-nav-lang{margin-left:auto;padding:4px 8px;background:rgba(255,215,0,.2);border:1px solid rgba(255,215,0,.3);border-radius:12px;color:#FFD700;font-family:'Geist Mono', ui-monospace, monospace;font-size:10px;font-weight:700} .ds-nav-cta{min-height:38px;display:inline-flex;align-items:center;padding:8px 14px;background:#FFD700;border-radius:12px;color:#002B5B;font-size:12px;font-weight:700;text-decoration:none;transition:box-shadow .2s} .ds-nav-cta:hover{box-shadow:0 10px 15px -3px rgba(255,215,0,.3)}"
+    },
+    {
+      "name": "Cote (étiquette de mesure)",
+      "kind": "custom",
+      "refersTo": "cote",
+      "description": "La mesure au bout de son trait or : mono, or sur marine profond.",
+      "html": "<div class=\"ds-cote-scene\"><span class=\"ds-cote-trait\"></span><span class=\"ds-cote-pill\">L 450 mm</span></div>",
+      "css": ".ds-cote-scene{display:inline-flex;align-items:center;gap:0;padding:20px 24px;background:#07162B;border-radius:16px} .ds-cote-trait{display:block;width:120px;height:1px;background:#FFD700;opacity:.9} .ds-cote-pill{margin-left:-2px;padding:4px 10px;background:rgba(0,29,61,.85);border:1px solid rgba(255,215,0,.35);border-radius:8px;color:#FFD700;font-family:'Geist Mono', ui-monospace, monospace;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La cour de l'usine à l'heure bleue",
+    "overview": "Le site montre du béton réel, comme on le voit dans la cour de Daloa en fin de journée : la nuit bleu marine tombe sur la terre et le gravier, et une lumière or, celle des projecteurs de chantier, vient frapper le produit. Tout ce qui est produit est vrai, photographié ou reconstruit à partir de photographies, et tout ce qui est information, prix, cotes, poids, se lit comme sur un bon de livraison : en chiffres nets, en capitales serrées, sur des étiquettes sombres.\n\nLe système a deux registres qui alternent de section en section. Les scènes sombres, en bleu marine profond avec un grain de béton, portent le produit, le hero et les grands moments ; l'or y est rare et net, réservé aux chiffres, aux actions et aux cotes. Les pages claires, en crème et blanc, portent la lecture et les formulaires : cartes blanches, bordures fines, ombres bleutées très légères. Les titres sont lourds, en graisse noire, courts, souvent coupés sur deux lignes ; les libellés sont en capitales espacées ; les données sont en chasse fixe.\n\nLa densité est généreuse sur ordinateur et compacte sur téléphone, où vit le visiteur type. Le mouvement est continu et lent, jamais par paliers, et se fige entièrement quand le visiteur demande moins d'animation.",
+    "keyCharacteristics": [
+      "Deux voix seulement : bleu marine et or. Le reste est blanc, crème et gris de bordure.",
+      "Le produit est photographique : vraies faces de bloc, vraie cour, pas d'image de synthèse ni de pictogramme à la place d'un produit.",
+      "Hiérarchie par la graisse : titres en 900, libellés en 700 capitales espacées, jamais de dégradé sur le texte.",
+      "Données en chasse fixe sur étiquette sombre : cotes, prix, poids, compteurs.",
+      "Coins généreux et constants : 0,75 rem pour les contrôles, 1 rem pour les cartes et les gros boutons, pilules pour les étiquettes.",
+      "Verre et grain sur le sombre, ombres bleutées discrètes sur le clair."
+    ],
+    "rules": [
+      {
+        "name": "The Two Voices Rule",
+        "body": "Le marine parle, l'or ponctue. Sur n'importe quel écran, l'or couvre moins de dix pour cent de la surface : boutons, chiffres, cotes, un filet. Dès qu'il devient fond, il n'est plus un signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Night Veil Rule",
+        "body": "Une photo de la cour ne s'affiche jamais nue derrière du texte : elle passe sous un dégradé de nuit (#07162B opaque en haut, 70 à 80 % en bas) qui garde la lecture et laisse voir le sol.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Brand Rule",
+        "body": "Pas de dégradé sur les glyphes, pas de dégradé or sur les boutons. Le relief vient de la graisse, de l'ombre et de la photo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight-Not-Color Rule",
+        "body": "L'emphase passe par la graisse et la taille, jamais par une seconde couleur de texte ni un dégradé. L'or sur du texte est réservé aux données et aux surtitres.",
+        "section": "typography"
+      },
+      {
+        "name": "The Monospace Number Rule",
+        "body": "Toute mesure, tout prix et tout compteur s'écrivent en Geist Mono ; un nombre en police de texte est un nombre qu'on ne veut pas que le lecteur compare.",
+        "section": "typography"
+      },
+      {
+        "name": "The Blue Shadow Rule",
+        "body": "Aucune ombre grise neutre : toute ombre sur fond clair est teintée du marine de la marque, à moins de 25 % d'opacité.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Les surfaces sont plates au repos ; l'élévation est une réponse (survol, focus, menu ouvert), jamais un état permanent, sauf la carte au repos à 8 %.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do montrer le produit en vraie photo ou en volume reconstruit à partir d'une vraie photo ; un pictogramme n'est jamais un produit.",
+      "Do mettre chaque chiffre (prix, cote, poids, compteur) en Geist Mono, or sur sombre et marine sur clair.",
+      "Do réserver l'or au bouton principal, aux données et aux surtitres ; une section n'a jamais plus d'un bouton or visible à la fois.",
+      "Do passer toute photo de fond sous le voile de nuit avant d'y poser du texte blanc.",
+      "Do garder 44 px de haut sur les actions et prévoir la barre basse mobile (safe-area) en bas des sections.",
+      "Do piloter le mouvement en continu (lerp, fondu) et le figer complètement sous `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't mettre de dégradé sur du texte ni de dégradé or sur un bouton ; les deux ont été retirés du système.",
+      "Don't utiliser les images de synthèse d'usine, d'agglos ou de pavés avec filigrane ou marque étrangère ; elles ne sont pas des preuves.",
+      "Don't afficher un chiffre, une norme ou un témoignage sans pièce qui l'appuie ; le produit se vend par ce qui est vrai.",
+      "Don't poser une empreinte, une silhouette ou un halo dérivé du produit en fond ; une photo entière de la cour, ou rien.",
+      "Don't introduire une troisième couleur de marque ; le vert WhatsApp est fonctionnel et reste sur ce canal.",
+      "Don't faire avancer une animation par paliers ou par états discrets ; tout mouvement du produit est lisse image par image."
+    ]
+  }
+}
