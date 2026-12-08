@@ -301,18 +301,12 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                   <div
                     className={`relative h-56 overflow-hidden ${
                       v.cadre === "detoure"
-                        ? "flex items-end justify-center bg-gradient-to-b from-[#E9E6DD] to-[#CFCABF] pb-5"
+                        ? "flex items-center justify-center bg-white p-6"
                         : v.cadre === "fond-blanc"
                           ? "flex items-center justify-center bg-white p-6"
                           : "bg-slate-50"
                     }`}
                   >
-                    {v.cadre === "detoure" && (
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 bottom-3 h-7 w-[70%] -translate-x-1/2 rounded-full bg-[#1b2a3a]/35 blur-md"
-                      />
-                    )}
                     <img
                       src={v.src}
                       alt={p.title}
@@ -322,7 +316,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                         v.cadre === "plein"
                           ? "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           : v.cadre === "detoure"
-                            ? "relative h-[78%] w-auto max-w-[88%] object-contain drop-shadow-[0_18px_18px_rgba(0,10,30,0.45)] group-hover:scale-[1.04] transition-transform duration-700"
+                            ? "h-[86%] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_12px_rgba(0,10,30,0.18)] group-hover:scale-[1.04] transition-transform duration-700"
                             : "h-full w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-700"
                       }
                     />
