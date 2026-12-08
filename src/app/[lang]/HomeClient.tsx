@@ -24,8 +24,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { ZONES } from "@/lib/zones-data";
-import CarrouselAgglos from "@/components/CarrouselAgglos";
-import MurAuMetre from "@/components/MurAuMetre";
+import DefileFormats from "@/components/DefileFormats";
 import Inclinable from "@/components/Inclinable";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -120,10 +119,8 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
     <main className="min-h-screen bg-[#F5F5F0]">
       {/* ========== HERO INDUSTRIEL PREMIUM ========== */}
       <section className="grain relative bg-[#001D3D] text-white pt-28 pb-16 md:pt-32 md:pb-24 px-4 md:px-6 overflow-hidden min-h-[92vh] flex items-center">
-        {/* Un seul fond, tres assombri. Le diaporama d'usine, ses halos et sa
-            grille se battaient avec les produits : l'anneau se lit sur du
-            calme, et l'usine reste la, en arriere-plan, sans parler plus
-            fort que ce qu'elle fabrique. */}
+        {/* Un seul fond, tres assombri : l'usine reste la, en arriere-plan,
+            sans parler plus fort que le discours. */}
         <div
           className="hero-fond absolute inset-0 bg-cover bg-no-repeat opacity-25"
           style={{ backgroundImage: "url('/images/hero-bg.jpg')", backgroundPosition: "center 62%" }}
@@ -132,11 +129,10 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#001D3D] via-transparent to-[#001D3D]/40" />
 
         <div className="max-w-7xl mx-auto relative z-10 w-full">
-          {/* Le discours tient la colonne de gauche ; le produit, celle de
-              droite, ou il n'y avait jusqu'ici que du fond. Sous `lg`, le bloc
-              passe sous les boutons : on lit d'abord, on examine ensuite. */}
-          <div className="grid items-center gap-12 lg:min-h-[calc(92vh-14rem)] lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-16">
-            <div className="hero-texte max-w-3xl lg:max-w-none">
+          {/* Le hero ne dit que le discours : les produits ont leur propre
+              section, juste dessous, ou ils defilent en volume. */}
+          <div className="grid items-center lg:min-h-[calc(92vh-14rem)]">
+            <div className="hero-texte max-w-3xl">
             {/* Trust Pill & Certification */}
             <div className="flex flex-wrap items-center gap-2.5 mb-7 animate-fade-in-up">
               <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
@@ -194,12 +190,10 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             </div>
 
             </div>
-
-            <CarrouselAgglos lang={lang} labels={dict.hero360} />
           </div>
         </div>
 
-        <a href="#du-bloc-au-mur" className="indice-defiler hidden lg:flex">
+        <a href="#nos-formats" className="indice-defiler hidden lg:flex">
           {dict.heroScrollLabel}
         </a>
       </section>
@@ -223,8 +217,8 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
         </div>
       </section>
 
-      {/* ========== DU BLOC AU MUR ========== */}
-      <MurAuMetre lang={lang} labels={{ ...dict.mur, prixUnite: dict.hero360.prixUnite }} />
+      {/* ========== LES FORMATS, EN VOLUME ========== */}
+      <DefileFormats lang={lang} labels={dict.formats} />
 
       {/* ========== NOS ENGAGEMENTS QUALITÉ ========== */}
       <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">

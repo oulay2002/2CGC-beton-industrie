@@ -209,37 +209,24 @@
     "ctaDesc": "Get your personalised quote in a few minutes, directly online.",
     "ctaDevis": "Create my quote now",
     "ctaCatalogue": "Browse catalogue",
-    "hero360": {
-      "prixUnite": "F CFA / unit",
-      "indice": "Drag to rotate",
-      "manipuler": "Use the left and right arrow keys to rotate."
-    },
-    "mur": {
-      "titre": "From block to wall",
-      "chapitres": [
-        {
-          "titre": "One block.",
-          "texte": "As it leaves the Daloa press. Its dimensions, weight and price are those of the catalogue, not of a brochure."
-        },
-        {
-          "titre": "One course, then the next.",
-          "texte": "15 mm joints. Every other course starts with a half block: the joints cross, and the wall holds."
-        },
-        {
-          "titre": "Ten blocks. One square metre.",
-          "texte": "Joints included, a 450 × 200 block covers a tenth of a square metre. Ten blocks make the metre: the one figure a mason asks for."
-        }
-      ],
-      "agglosPoses": "blocks laid",
-      "m2Mur": "m² of wall",
-      "ctaCalcul": "Count my blocks",
-      "ctaDevis": "Request a quote",
+    "formats": {
+      "surtitre": "Ten formats, one press",
+      "titre": "2CGC block formats",
+      "types": {
+        "creux": "Hollow",
+        "double": "Double-cell",
+        "plein": "Solid"
+      },
       "cotes": {
         "longueur": "L",
         "hauteur": "H",
         "epaisseur": "th."
       },
-      "defiler": "Scroll to build the wall"
+      "prixUnite": "F CFA / unit",
+      "defiler": "Scroll to the next format",
+      "aller": "Show format",
+      "ctaCatalogue": "See the catalogue",
+      "ctaDevis": "Request a quote"
     },
     "heroTag": "Industrial plant · Daloa"
   },
