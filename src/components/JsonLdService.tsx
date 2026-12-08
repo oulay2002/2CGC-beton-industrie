@@ -27,8 +27,8 @@ const SERVICES = {
       en: "Free Online Quote — 2CGC",
     },
     description: {
-      fr: "Configurateur de devis proforma avec calcul automatique HT/TTC, TVA 18%, et export PDF. Réponse immédiate.",
-      en: "Proforma quote configurator with automatic pre-tax/total calculation, 18% VAT, and PDF export. Instant response.",
+      fr: "Demande de devis en ligne pour agglos, hourdis et pavés : produits, quantités et lieu de livraison, réponse de 2CGC avec prix ferme et transport.",
+      en: "Online quote request for blocks, floor blocks and pavers: products, quantities and delivery place, with 2CGC replying with a firm price and transport.",
     },
     serviceType: {
       fr: "Devis et facturation béton",

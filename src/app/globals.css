@@ -319,6 +319,14 @@ time {
   font-feature-settings: 'tnum' 1;
 }
 
+/* Un chiffre qui compte (prix, cote, poids, reference) s'ecrit en Geist
+   Mono : le lecteur peut le comparer d'une ligne a l'autre. */
+.chiffre {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
 /* Grilles Footer */
 .footer-quality-grid {
   display: grid;

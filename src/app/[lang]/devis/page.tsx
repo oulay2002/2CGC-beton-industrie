@@ -14,11 +14,11 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://2cgc-industrie.com";
 
   const title = isFr
-    ? "Devis Gratuit en Ligne | Calculateur Prix Briques & Béton — 2CGC"
-    : "Free Online Quote | Concrete Blocks & Pavers Estimator — 2CGC";
+    ? "Demande de devis en ligne | Agglos, hourdis, pavés — 2CGC"
+    : "Online quote request | Blocks, floor blocks, pavers — 2CGC";
   const description = isFr
-    ? "Générez votre devis proforma en ligne pour briques, agglos, hourdis et pavés. Calcul automatique HT/TTC, TVA 18%, export PDF immédiat et envoi WhatsApp direct."
-    : "Generate your online proforma quote for concrete blocks, floor beams and pavers. Automatic calculation, 18% VAT, instant PDF export, direct WhatsApp contact.";
+    ? "Choisissez vos agglos, hourdis et pavés, vos quantités et votre lieu de livraison : 2CGC vous répond avec un prix ferme et le transport."
+    : "Choose your blocks, floor blocks and pavers, your quantities and delivery place: 2CGC gets back to you with a firm price and transport.";
 
   return {
     title,

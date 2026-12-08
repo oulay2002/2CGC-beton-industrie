@@ -101,7 +101,8 @@ export function genererPDF(data: DevisData) {
     format: 'a4',
   });
 
-  const typeTitre = data.typeDoc === 'devis' ? 'DEVIS ESTIMATIF' : 'FACTURE PROFORMA';
+  const estDevis = data.typeDoc === 'devis';
+  const typeTitre = estDevis ? 'DEVIS ESTIMATIF' : 'FACTURE PROFORMA';
   const prefixRef = data.reference.startsWith('DEV-') || data.reference.startsWith('PRO-') 
     ? data.reference 
     : `PRO-${data.reference}`;
@@ -307,11 +308,20 @@ export function genererPDF(data: DevisData) {
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  doc.text('• Modalité : Acompte 50% à la commande, solde avant déchargement.', 16, finalY + 12);
-  doc.text('• Domiciliation : BSIC Daloa — RIB : CI154 08521 029041500015 04', 16, finalY + 17);
-  doc.text('• CC N° : 8104005 C • Régime : RÉEL SIMPLIFIÉ Daloa 2', 16, finalY + 22);
-  doc.text('• Délai de livraison : 24h à 72h ouvrées selon ordre de passage.', 16, finalY + 27);
-  doc.text('• Manutention : Camion-grue 2CGC sur chantier accessible.', 16, finalY + 32);
+  if (estDevis) {
+    // Recapitulatif d'une demande : rien n'y engage encore 2CGC.
+    doc.text('• Montants aux prix catalogue HT, TVA 18 % incluse dans le total TTC.', 16, finalY + 12);
+    doc.text('• Le devis définitif, le transport et le délai sont confirmés par 2CGC.', 16, finalY + 17);
+    doc.text(`• Livraison : ${data.conditions?.delaiLivraison || 'à préciser'}.`, 16, finalY + 22);
+    doc.text('• CC N° : 8104005 C • Régime : RÉEL SIMPLIFIÉ Daloa 2', 16, finalY + 27);
+    doc.text('• Manutention : Camion-grue 2CGC sur chantier accessible.', 16, finalY + 32);
+  } else {
+    doc.text('• Modalité : Acompte 50% à la commande, solde avant déchargement.', 16, finalY + 12);
+    doc.text('• Domiciliation : BSIC Daloa — RIB : CI154 08521 029041500015 04', 16, finalY + 17);
+    doc.text('• CC N° : 8104005 C • Régime : RÉEL SIMPLIFIÉ Daloa 2', 16, finalY + 22);
+    doc.text('• Délai de livraison : 24h à 72h ouvrées selon ordre de passage.', 16, finalY + 27);
+    doc.text('• Manutention : Camion-grue 2CGC sur chantier accessible.', 16, finalY + 32);
+  }
 
   if (data.recap.totalCO2) {
     doc.setTextColor(22, 101, 52);
@@ -379,7 +389,13 @@ export function genererPDF(data: DevisData) {
   doc.setFont('helvetica', 'italic');
   doc.setTextColor(15, 23, 42);
   const montantLettres = nombreEnLettres(data.recap.totalTTC);
-  doc.text(`« Arrêtée la présente facture proforma à la somme de : ${montantLettres} Francs CFA TTC. »`, 16, yLettres + 8.5);
+  doc.text(
+    estDevis
+      ? `« Arrêté le présent devis estimatif à la somme de : ${montantLettres} Francs CFA TTC. »`
+      : `« Arrêtée la présente facture proforma à la somme de : ${montantLettres} Francs CFA TTC. »`,
+    16,
+    yLettres + 8.5,
+  );
 
   // =============================================
   // 5. CACHET OFFICIEL & SIGNATURE DIRECTION
@@ -453,7 +469,7 @@ export function genererPDF(data: DevisData) {
   }
 
   // Sauvegarde automatique du PDF
-  const nomFichier = `2CGC_Proforma_${prefixRef.replace(/\s+/g, '_')}.pdf`;
+  const nomFichier = `2CGC_${estDevis ? 'Devis' : 'Proforma'}_${prefixRef.replace(/\s+/g, '_')}.pdf`;
   doc.save(nomFichier);
   return nomFichier;
 }
