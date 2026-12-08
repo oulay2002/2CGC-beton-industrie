@@ -2,19 +2,21 @@
 
 // src/components/DefileFormats.tsx — Les formats du catalogue, l'un apres l'autre.
 //
-// Sous le hero, la page se colle a l'ecran le temps de passer en revue les
-// dix formats d'agglos. Un seul bloc en volume, au centre : a mesure que le
-// visiteur defile, il change de cotes, d'alveoles et de teinte pour devenir
-// le format suivant, et sa fiche change avec lui — nom, cotes, poids, prix,
-// usage. Un rail liste les formats et permet d'y aller d'un clic.
+// Sous le hero, un seul bloc en volume, au centre, passe en revue les dix
+// formats d'agglos de lui-meme : toutes les quelques secondes, il change de
+// cotes, d'alveoles et de teinte pour devenir le suivant, et sa fiche change
+// avec lui — nom, cotes, poids, prix, usage. Derriere lui, en filigrane, la
+// photo de catalogue du format en place, fondue dans la suivante au passage.
+// Un rail liste les formats et permet d'y aller d'un clic ; le defile
+// reprend ensuite tout seul.
 //
 // Le bloc est un volume CSS en millimetres, habille de faces tirees d'une
 // photo reelle de la cour (scripts/redresser-faces.py) et teintees de la
-// couleur relevee sur chaque reference. L'ordre des formats, le decoupage du
-// defilement et la camera viennent de `defile-formats` ; ce composant ne fait
-// que les montrer. Le defilement est lisse image par image. Sans script, ou
-// si le visiteur a demande moins d'animation, la section ne colle pas : le
-// rail choisit le format, et le bloc se pose sans bouger.
+// couleur relevee sur chaque reference. L'ordre des formats, le rythme du
+// defile et la camera viennent de `defile-formats` ; ce composant ne fait
+// que les montrer, image par image, et seulement quand la section est a
+// l'ecran. Sans script, ou si le visiteur a demande moins d'animation, rien
+// ne bouge : le rail choisit le format, et le bloc se pose.
 
 import Link from "next/link";
 import {
@@ -30,24 +32,25 @@ import {
 import { ArrowRight, Boxes } from "lucide-react";
 import { AGGLOS_3D, type GeometrieAgglo, type TeinteBeton } from "@/lib/catalogue-agglos";
 import {
-  avancementVers,
   cadrage,
   etape,
   formatAffiche,
   interpolerCotes,
   melangerCouleur,
   ordonnerFormats,
+  positionSur,
+  trajetFini,
+  trajetVers,
+  DUREE_TENUE_MS,
+  REPIT_APRES_CHOIX_MS,
   type Cadrage,
   type Cotes,
+  type Trajet,
 } from "@/lib/defile-formats";
 import type { Locale } from "@/lib/dictionaries";
 
 const FORMATS = ordonnerFormats(AGGLOS_3D);
 const N = FORMATS.length;
-/** Course de defilement par format, en fenetres ; la section fait une
- *  fenetre de plus, celle qui reste collee. */
-const COURSE_PAR_FORMAT_VH = 46;
-const HAUTEUR_SECTION_SVH = 100 + N * COURSE_PAR_FORMAT_VH;
 const FACES = "/images/produits-detoures/faces";
 /** La camera quand rien ne bouge. */
 const CAMERA_FIXE: Cadrage = { rx: -15, ry: 24 };
@@ -64,6 +67,8 @@ function textureDessus(f: GeometrieAgglo): string {
         : `dessus-creux-${f.epaisseurMm}`;
   return `url("${FACES}/agglo-${nom}.webp")`;
 }
+
+const photo = (f: GeometrieAgglo) => `url("${f.photo}")`;
 
 /** Les variables CSS qui dessinent un bloc : ses cotes et ses teintes. */
 function variables(c: Cotes, teinte: TeinteBeton): CSSProperties {
@@ -99,7 +104,6 @@ interface Labels {
   types: Record<GeometrieAgglo["type"], string>;
   cotes: { longueur: string; hauteur: string; epaisseur: string };
   prixUnite: string;
-  defiler: string;
   aller: string;
   ctaCatalogue: string;
   ctaDevis: string;
@@ -112,8 +116,8 @@ interface DefileFormatsProps {
 
 /**
  * Le bloc en volume. Memoise : il ne change que par ses variables CSS, que
- * la boucle de defilement ecrit directement ; seules ses cotes ecrites, et
- * la texture du dessus en mode statique, suivent le format affiche.
+ * la boucle du defile ecrit directement ; seules ses cotes ecrites, et la
+ * texture du dessus en mode statique, suivent le format affiche.
  */
 const Bloc3D = memo(function Bloc3D({
   format,
@@ -178,6 +182,12 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   const monde = useRef<HTMLDivElement>(null);
   const dessus = useRef<HTMLDivElement>(null);
   const suivant = useRef<HTMLDivElement>(null);
+  const fondA = useRef<HTMLDivElement>(null);
+  const fondB = useRef<HTMLDivElement>(null);
+  /** Le trajet en cours, partage avec le rail, qui en donne de nouveaux. */
+  const trajet = useRef<Trajet>({ depart: 0, arrivee: 0, debutMs: 0, dureeMs: 0 });
+  /** Avant cet instant, le defile automatique n'avance pas : on a choisi. */
+  const repitJusqua = useRef(0);
   const [affiche, setAffiche] = useState(0);
 
   const montee = useSyncExternalStore(abonnerRien, () => true, () => false);
@@ -194,18 +204,19 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
     const scene = monde.current;
     const faceA = dessus.current;
     const faceB = suivant.current;
-    if (!el || !scene || !faceA || !faceB) return;
+    const photoA = fondA.current;
+    const photoB = fondB.current;
+    if (!el || !scene || !faceA || !faceB || !photoA || !photoB) return;
 
-    // L'avancement vise suit la molette ; l'avancement montre le rattrape
-    // un peu a chaque image. C'est ce retard qui fait la fluidite.
-    let cible = 0;
-    let montre = -1;
     let raf = 0;
+    let visible = false;
     let dernierAffiche = -1;
     let texturesPosees = "";
+    /** L'instant ou le bloc s'est pose sur son format : la tenue court depuis. */
+    let poseDepuis = performance.now();
 
-    const appliquer = (p: number) => {
-      const e = etape(p, N);
+    const appliquer = (position: number, maintenant: number) => {
+      const e = etape(position, N);
       const a = FORMATS[e.index];
       const b = FORMATS[e.suivant];
       const c = interpolerCotes(a, b, e.t);
@@ -216,14 +227,17 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       }) as Record<string, string>;
       for (const [nom, valeur] of Object.entries(vars)) el.style.setProperty(nom, valeur);
       el.style.setProperty("--suivant", e.t.toFixed(3));
-      // Les textures du dessus ne changent qu'au changement de format.
+      // Les textures du dessus et les photos du fond ne changent qu'au
+      // changement de format.
       const cle = `${a.id}/${b.id}`;
       if (cle !== texturesPosees) {
         texturesPosees = cle;
         faceA.style.backgroundImage = textureDessus(a);
         faceB.style.backgroundImage = textureDessus(b);
+        photoA.style.backgroundImage = photo(a);
+        photoB.style.backgroundImage = photo(b);
       }
-      scene.style.transform = transformMonde(c, cadrage(p, N));
+      scene.style.transform = transformMonde(c, cadrage(maintenant, e.t));
       const lu = formatAffiche(e);
       if (lu !== dernierAffiche) {
         dernierAffiche = lu;
@@ -231,53 +245,64 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       }
     };
 
-    const boucle = () => {
+    const boucle = (maintenant: number) => {
       raf = 0;
-      const ecart = cible - montre;
-      if (Math.abs(ecart) < 0.0003) {
-        montre = cible;
-        appliquer(montre);
-        return;
+      if (!visible) return;
+      let t = trajet.current;
+      if (trajetFini(t, maintenant)) {
+        if (poseDepuis < t.debutMs + t.dureeMs) poseDepuis = t.debutMs + t.dureeMs;
+        // Le format a tenu assez longtemps : au suivant.
+        if (
+          maintenant - poseDepuis >= DUREE_TENUE_MS &&
+          maintenant >= repitJusqua.current
+        ) {
+          const prochain = (etape(t.arrivee, N).index + 1) % N;
+          t = trajetVers(t.arrivee, prochain, N, maintenant);
+          trajet.current = t;
+        }
       }
-      montre += ecart * 0.16;
-      appliquer(montre);
+      appliquer(positionSur(t, maintenant), maintenant);
       raf = requestAnimationFrame(boucle);
     };
 
-    const mesurer = () => {
-      const r = el.getBoundingClientRect();
-      const course = r.height - window.innerHeight;
-      cible = course > 0 ? Math.min(1, Math.max(0, -r.top / course)) : 0;
-      el.style.setProperty("--p", cible.toFixed(4));
-      // Au premier passage, pas de rattrapage : la page peut s'ouvrir au
-      // milieu de la section.
-      if (montre < 0) montre = cible;
-      if (!raf) raf = requestAnimationFrame(boucle);
+    const relancer = () => {
+      if (visible && !document.hidden) {
+        // Au retour, le format en place reprend sa tenue depuis le debut.
+        poseDepuis = performance.now();
+        if (!raf) raf = requestAnimationFrame(boucle);
+      }
     };
 
-    mesurer();
-    window.addEventListener("scroll", mesurer, { passive: true });
-    window.addEventListener("resize", mesurer);
+    // Rien ne tourne quand la section n'est pas a l'ecran, ni quand l'onglet
+    // est cache : ni calcul, ni batterie.
+    const observateur = new IntersectionObserver(
+      ([entree]) => {
+        visible = entree.isIntersecting;
+        relancer();
+      },
+      { threshold: 0.15 },
+    );
+    observateur.observe(el);
+    document.addEventListener("visibilitychange", relancer);
+    appliquer(positionSur(trajet.current, performance.now()), performance.now());
+
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", mesurer);
-      window.removeEventListener("resize", mesurer);
+      observateur.disconnect();
+      document.removeEventListener("visibilitychange", relancer);
     };
   }, [anime]);
 
   const aller = useCallback(
     (i: number) => {
-      const el = section.current;
-      if (!anime || !el) {
+      if (!anime) {
         setAffiche(i);
         return;
       }
-      const r = el.getBoundingClientRect();
-      const course = r.height - window.innerHeight;
-      window.scrollTo({
-        top: r.top + window.scrollY + course * avancementVers(i, N),
-        behavior: "smooth",
-      });
+      const maintenant = performance.now();
+      const position = positionSur(trajet.current, maintenant);
+      trajet.current = trajetVers(position, i, N, maintenant);
+      repitJusqua.current = maintenant + REPIT_APRES_CHOIX_MS;
     },
     [anime],
   );
@@ -294,14 +319,19 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       id="nos-formats"
       aria-labelledby="nos-formats-titre"
       className={`formats-section ${anime ? "formats-anime" : "formats-statique"}`}
-      style={
-        anime
-          ? { height: `${HAUTEUR_SECTION_SVH}svh` }
-          : variables(format, format.teinte)
-      }
+      style={anime ? undefined : variables(format, format.teinte)}
     >
       <div className="formats-scene grain">
-        <div className="mx-auto grid h-full w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-4 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-0">
+        {/* En filigrane, la photo de catalogue du format en place, et celle du suivant. */}
+        <div
+          ref={fondA}
+          className="formats-fond"
+          aria-hidden="true"
+          style={anime ? undefined : { backgroundImage: photo(format) }}
+        />
+        {anime && <div ref={fondB} className="formats-fond formats-fond-suivant" aria-hidden="true" />}
+
+        <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-4 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-20">
           {/* ── La fiche du format en place ── */}
           <div className="relative z-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFD700]/80">
@@ -378,18 +408,6 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
             />
           </div>
         </div>
-
-        {anime && (
-          <>
-            <p
-              className={`formats-defiler hidden md:block ${affiche > 0 ? "efface" : ""}`}
-              aria-hidden="true"
-            >
-              {labels.defiler}
-            </p>
-            <div className="formats-course" aria-hidden="true" />
-          </>
-        )}
       </div>
     </section>
   );

@@ -103,6 +103,8 @@ export interface GeometrieAgglo {
   usageEn: string;
   /** Couleur du beton de cette reference, relevee sur sa photo. */
   teinte: TeinteBeton;
+  /** La photo de la fiche catalogue. */
+  photo: string;
 }
 
 /**
@@ -194,6 +196,7 @@ export const AGGLOS_3D: GeometrieAgglo[] = AGGLOS_CATALOGUE.flatMap((p) => {
       usage: USAGES[forme.type].fr,
       usageEn: USAGES[forme.type].en,
       teinte: TEINTES[p.id] ?? TEINTE_PAR_DEFAUT,
+      photo: p.image,
     },
   ];
 }).sort((a, b) => b.epaisseurMm - a.epaisseurMm || a.type.localeCompare(b.type));

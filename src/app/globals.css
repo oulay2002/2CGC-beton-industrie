@@ -515,9 +515,8 @@ time {
   color: #fff;
 }
 .formats-scene {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: relative;
+  min-height: 92svh;
   overflow: hidden;
   background: #07162B;
   isolation: isolate;
@@ -530,14 +529,29 @@ time {
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, #07162B 0%, rgba(7, 22, 43, 0.92) 40%, rgba(7, 22, 43, 0.7) 100%),
+    linear-gradient(180deg, #07162B 0%, rgba(7, 22, 43, 0.94) 40%, rgba(7, 22, 43, 0.78) 100%),
     url("/images/produits/photos-site/bloc-10.jpg") center 100% / cover no-repeat;
 }
 .formats-scene > * { position: relative; z-index: 2; }
-.formats-statique .formats-scene {
-  position: static;
-  height: auto;
-  padding: 4rem 0;
+/* En filigrane, la photo de catalogue du format presente : passee en
+   negatif et fondue en « screen », son fond blanc disparait et il ne reste
+   qu'une empreinte claire du bloc reel, floue, derriere le bloc en volume.
+   Deux calques, pour fondre l'un dans l'autre au passage. */
+.formats-scene > .formats-fond {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: 68% 46%;
+  background-size: min(72vw, 980px) auto;
+  filter: invert(1) grayscale(1) blur(6px);
+  mix-blend-mode: screen;
+  opacity: calc(0.2 * (1 - var(--suivant, 0)));
+}
+.formats-scene > .formats-fond-suivant { opacity: calc(0.2 * var(--suivant, 0)); }
+@media (max-width: 1023px) {
+  .formats-scene > .formats-fond { background-position: 50% 78%; background-size: 110vw auto; }
 }
 
 /* La fiche entre a chaque changement de format. */
@@ -709,31 +723,6 @@ time {
 .cote-l .formats-cote { left: 50%; top: 10px; translate: -50% 0; }
 .cote-h .formats-cote { left: 10px; top: 50%; translate: 0 -50%; }
 .cote-e-etiquette .formats-cote { left: 0; bottom: 4px; }
-
-.formats-defiler {
-  position: absolute;
-  left: 50%;
-  bottom: 1.25rem;
-  translate: -50% 0;
-  margin: 0;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-  transition: opacity 0.4s;
-}
-.formats-defiler.efface { opacity: 0; }
-.formats-course {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 100%;
-  background: #FFD700;
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
-}
 
 /* ==========================================
    MOINS D'ANIMATION : tout est la, rien ne bouge

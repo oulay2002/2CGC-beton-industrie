@@ -1,17 +1,24 @@
-// src/lib/defile-formats.ts — Le defile des formats, au defilement.
+// src/lib/defile-formats.ts — Le defile des formats, au fil du temps.
 //
-// En page d'accueil, une section collee a l'ecran presente les formats
-// d'agglos du catalogue l'un apres l'autre : un seul bloc en volume, qui
-// change de cotes, d'alveoles et de teinte a mesure que le visiteur defile.
-// Tout ce qui s'y decide se decide ici, hors du DOM, pour pouvoir etre
-// verifie : dans quel ordre les formats passent, lequel tient en place a un
-// avancement donne, ou en est le passage au suivant, et comment les cotes et
-// les teintes se melangent pendant ce passage.
+// En page d'accueil, une section presente les formats d'agglos du catalogue
+// l'un apres l'autre : un seul bloc en volume, qui change de cotes,
+// d'alveoles et de teinte pour devenir le suivant, de lui-meme, a
+// intervalle regulier, ou a la demande quand on choisit un format dans le
+// rail. Tout ce qui s'y decide se decide ici, hors du DOM, pour pouvoir
+// etre verifie : dans quel ordre les formats passent, ou en est le bloc
+// entre deux formats a un instant donne, combien dure un passage, et
+// comment les cotes et les teintes se melangent pendant ce passage.
 
 import type { GeometrieAgglo, TypeAgglo } from './catalogue-agglos.ts';
 
-/** Part de chaque etape pendant laquelle le format tient en place, lisible. */
-export const PART_TENUE = 0.58;
+/** Le temps qu'un format tient en place, lisible, avant de passer au suivant. */
+export const DUREE_TENUE_MS = 3600;
+/** Le temps du passage d'un format au suivant. */
+export const DUREE_PASSAGE_MS = 1100;
+/** Chaque format saute en plus, quand on en traverse plusieurs d'un coup. */
+export const DUREE_PAR_FORMAT_TRAVERSE_MS = 220;
+/** Apres un choix dans le rail, le defile automatique attend avant de reprendre. */
+export const REPIT_APRES_CHOIX_MS = 9000;
 
 /** Les creux d'abord, les plus demandes ; puis les double alveoles ; puis les
  *  pleins. Dans chaque famille, du plus epais au plus mince. */
@@ -21,6 +28,7 @@ const borner = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Depart et arrivee en douceur, sans a-coup. */
 const lisser = (t: number) => t * t * (3 - 2 * t);
+const modulo = (v: number, n: number) => ((v % n) + n) % n;
 
 export function ordonnerFormats<T extends Pick<GeometrieAgglo, 'type' | 'epaisseurMm'>>(
   formats: T[],
@@ -31,6 +39,56 @@ export function ordonnerFormats<T extends Pick<GeometrieAgglo, 'type' | 'epaisse
   );
 }
 
+/**
+ * Un deplacement du bloc d'une position a une autre, dans le temps.
+ *
+ * La position se compte en formats : 2 est le troisieme format en place,
+ * 2,5 est a mi-chemin entre le troisieme et le quatrieme. Elle peut depasser
+ * le nombre de formats, le defile boucle.
+ */
+export interface Trajet {
+  depart: number;
+  arrivee: number;
+  debutMs: number;
+  dureeMs: number;
+}
+
+/** Le temps d'un passage : un format, ou plusieurs traverses d'un coup. */
+export function dureePassage(ecart: number): number {
+  const formats = Math.abs(ecart);
+  if (formats === 0) return 0;
+  return DUREE_PASSAGE_MS + DUREE_PAR_FORMAT_TRAVERSE_MS * Math.max(0, formats - 1);
+}
+
+/** Ou en est le bloc sur son trajet a cet instant. */
+export function positionSur(trajet: Trajet, maintenantMs: number): number {
+  if (trajet.dureeMs <= 0) return trajet.arrivee;
+  const u = borner((maintenantMs - trajet.debutMs) / trajet.dureeMs);
+  return lerp(trajet.depart, trajet.arrivee, lisser(u));
+}
+
+export function trajetFini(trajet: Trajet, maintenantMs: number): boolean {
+  return maintenantMs >= trajet.debutMs + trajet.dureeMs;
+}
+
+/**
+ * Le trajet le plus court d'une position vers un format : le defile boucle,
+ * on ne retraverse pas tout le catalogue pour revenir d'un cran en arriere.
+ */
+export function trajetVers(
+  depart: number,
+  index: number,
+  n: number,
+  maintenantMs: number,
+): Trajet {
+  if (n <= 0) return { depart, arrivee: depart, debutMs: maintenantMs, dureeMs: 0 };
+  const base = modulo(depart, n);
+  let ecart = modulo(index - base, n);
+  if (ecart > n / 2) ecart -= n;
+  const arrivee = depart + ecart;
+  return { depart, arrivee, debutMs: maintenantMs, dureeMs: dureePassage(ecart) };
+}
+
 /** Ou en est le defile : le format en place, le suivant, et le passage de l'un a l'autre. */
 export interface Etape {
   index: number;
@@ -39,30 +97,17 @@ export interface Etape {
   t: number;
 }
 
-/**
- * Chaque format recoit une part egale du defilement. Il tient en place
- * pendant `PART_TENUE` de cette part, puis se change en le suivant sur le
- * reste. Le dernier tient jusqu'au bout.
- */
-export function etape(p: number, n: number): Etape {
+export function etape(position: number, n: number): Etape {
   if (n <= 1) return { index: 0, suivant: 0, t: 0 };
-  const q = borner(p);
-  const index = Math.min(n - 1, Math.floor(q * n));
-  if (index === n - 1) return { index, suivant: index, t: 0 };
-  const u = q * n - index;
-  const t = u <= PART_TENUE ? 0 : lisser((u - PART_TENUE) / (1 - PART_TENUE));
-  return { index, suivant: index + 1, t };
+  const base = Math.floor(position);
+  const t = position - base;
+  if (t < 1e-9) return { index: modulo(base, n), suivant: modulo(base + 1, n), t: 0 };
+  return { index: modulo(base, n), suivant: modulo(base + 1, n), t };
 }
 
 /** Le format dont on lit la fiche : on bascule a mi-passage. */
 export function formatAffiche(e: Etape): number {
   return e.t < 0.5 ? e.index : e.suivant;
-}
-
-/** L'avancement qui place un format au milieu de son temps de tenue. */
-export function avancementVers(index: number, n: number): number {
-  if (n <= 1) return 0;
-  return borner((index + PART_TENUE / 2) / n);
 }
 
 export interface Cotes {
@@ -106,16 +151,19 @@ export interface Cadrage {
   ry: number;
 }
 
+/** Periode du lent va-et-vient de la camera autour du bloc. */
+const PERIODE_CAMERA_MS = 16000;
+
 /**
- * La camera tourne lentement autour du bloc sur toute la course, et marque
- * chaque passage d'un leger mouvement, comme si on tournait le bloc dans
- * ses mains pour prendre le suivant.
+ * La camera tourne lentement autour du bloc, sans jamais s'arreter, et
+ * marque chaque passage d'un leger mouvement, comme si on tournait le bloc
+ * dans ses mains pour prendre le suivant.
  */
-export function cadrage(p: number, n: number): Cadrage {
-  const q = borner(p);
-  const e = etape(q, n);
+export function cadrage(maintenantMs: number, t: number): Cadrage {
+  const k = borner(t);
+  const phase = (2 * Math.PI * maintenantMs) / PERIODE_CAMERA_MS;
   return {
-    rx: -15 - 2 * Math.sin(Math.PI * e.t),
-    ry: lerp(34, 16, q) + 5 * Math.sin(Math.PI * e.t),
+    rx: -15 + 2 * Math.sin(phase * 0.5) - 2 * Math.sin(Math.PI * k),
+    ry: 25 + 7 * Math.sin(phase) + 5 * Math.sin(Math.PI * k),
   };
 }
