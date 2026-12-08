@@ -521,38 +521,27 @@ time {
   background: #07162B;
   isolation: isolate;
 }
-/* La terre de la cour, photographiee a Daloa, sous un voile de nuit. */
-.formats-scene::after {
-  content: "";
+/* La cour de Daloa, photographiee avec un bloc reel pose au sol : la photo
+   de la famille du format en place, et celle du suivant par-dessus, qui
+   s'y fond au passage. */
+.formats-scene > .formats-fond {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, #07162B 0%, rgba(7, 22, 43, 0.94) 40%, rgba(7, 22, 43, 0.78) 100%),
-    url("/images/produits/photos-site/bloc-10.jpg") center 100% / cover no-repeat;
+  background: center 100% / cover no-repeat;
 }
-.formats-scene > * { position: relative; z-index: 2; }
-/* En filigrane, la photo de catalogue du format presente : passee en
-   negatif et fondue en « screen », son fond blanc disparait et il ne reste
-   qu'une empreinte claire du bloc reel, floue, derriere le bloc en volume.
-   Deux calques, pour fondre l'un dans l'autre au passage. */
-.formats-scene > .formats-fond {
+.formats-scene > .formats-fond-suivant { opacity: var(--suivant, 0); }
+/* Le voile de nuit, sur la cour. */
+.formats-scene::after {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-repeat: no-repeat;
-  background-position: 68% 46%;
-  background-size: min(72vw, 980px) auto;
-  filter: invert(1) grayscale(1) blur(6px);
-  mix-blend-mode: screen;
-  opacity: calc(0.2 * (1 - var(--suivant, 0)));
+  background: linear-gradient(180deg, #07162B 0%, rgba(7, 22, 43, 0.92) 40%, rgba(7, 22, 43, 0.72) 100%);
 }
-.formats-scene > .formats-fond-suivant { opacity: calc(0.2 * var(--suivant, 0)); }
-@media (max-width: 1023px) {
-  .formats-scene > .formats-fond { background-position: 50% 78%; background-size: 110vw auto; }
-}
+.formats-scene > * { position: relative; z-index: 2; }
 
 /* La fiche entre a chaque changement de format. */
 @keyframes fiche-entree {

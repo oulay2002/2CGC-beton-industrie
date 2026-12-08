@@ -5,8 +5,9 @@
 // Sous le hero, un seul bloc en volume, au centre, passe en revue les dix
 // formats d'agglos de lui-meme : toutes les quelques secondes, il change de
 // cotes, d'alveoles et de teinte pour devenir le suivant, et sa fiche change
-// avec lui — nom, cotes, poids, prix, usage. Derriere lui, en filigrane, la
-// photo de catalogue du format en place, fondue dans la suivante au passage.
+// avec lui — nom, cotes, poids, prix, usage. Derriere lui, sous un voile de
+// nuit, une photo de la cour ou un bloc reel de la meme famille est pose au
+// sol ; elle change avec le format, fondue dans la suivante au passage.
 // Un rail liste les formats et permet d'y aller d'un clic ; le defile
 // reprend ensuite tout seul.
 //
@@ -38,6 +39,7 @@ import {
   interpolerCotes,
   melangerCouleur,
   ordonnerFormats,
+  photoSol,
   positionSur,
   trajetFini,
   trajetVers,
@@ -68,7 +70,7 @@ function textureDessus(f: GeometrieAgglo): string {
   return `url("${FACES}/agglo-${nom}.webp")`;
 }
 
-const photo = (f: GeometrieAgglo) => `url("${f.photo}")`;
+const photo = (f: GeometrieAgglo) => `url("${photoSol(f)}")`;
 
 /** Les variables CSS qui dessinent un bloc : ses cotes et ses teintes. */
 function variables(c: Cotes, teinte: TeinteBeton): CSSProperties {
@@ -227,7 +229,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       }) as Record<string, string>;
       for (const [nom, valeur] of Object.entries(vars)) el.style.setProperty(nom, valeur);
       el.style.setProperty("--suivant", e.t.toFixed(3));
-      // Les textures du dessus et les photos du fond ne changent qu'au
+      // Les textures du dessus et les photos de la cour ne changent qu'au
       // changement de format.
       const cle = `${a.id}/${b.id}`;
       if (cle !== texturesPosees) {
@@ -322,7 +324,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       style={anime ? undefined : variables(format, format.teinte)}
     >
       <div className="formats-scene grain">
-        {/* En filigrane, la photo de catalogue du format en place, et celle du suivant. */}
+        {/* La cour, derriere : la photo du format en place, et celle du suivant. */}
         <div
           ref={fondA}
           className="formats-fond"

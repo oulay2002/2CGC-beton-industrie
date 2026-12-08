@@ -13,6 +13,7 @@ import {
   interpolerCotes,
   melangerCouleur,
   ordonnerFormats,
+  photoSol,
   positionSur,
   trajetFini,
   trajetVers,
@@ -36,8 +37,15 @@ describe('ordre des formats', () => {
     );
   });
 
-  test('chaque reference a sa photo de catalogue', () => {
-    for (const f of formats) assert.match(f.photo, /^\/images\/produits\//);
+  test('chaque format a une photo de la cour derriere lui, la plus ressemblante', () => {
+    assert.deepEqual(
+      formats.map((f) => photoSol(f).replace('/images/produits/photos-site/', '')),
+      [
+        'bloc-10.jpg', 'bloc-10.jpg', 'bloc-12.jpg', 'bloc-12.jpg',
+        'bloc-11.jpg', 'bloc-11.jpg', 'bloc-11.jpg',
+        'bloc-10.jpg', 'bloc-10.jpg', 'bloc-10.jpg',
+      ],
+    );
   });
 });
 
