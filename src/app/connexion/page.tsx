@@ -162,7 +162,7 @@ function ConnexionPageInner() {
                   </div>
                   <div>
                     <div className="text-white text-sm font-bold">Centrale à Béton Haute Performance</div>
-                    <div className="text-white/50 text-xs mt-0.5">Fabrication automatisée d&apos;agglos, pavés et bordures certifiés à Daloa.</div>
+                    <div className="text-white/50 text-xs mt-0.5">Fabrication automatisée d&apos;agglos, pavés et bordures à Daloa.</div>
                   </div>
                 </div>
 

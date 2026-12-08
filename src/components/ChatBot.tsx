@@ -32,7 +32,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['produit', 'catalogue', 'gamme', 'matériaux', 'matériau'],
-    reponse: "**Notre gamme complète 2CGC (27 produits certifiés) :**\n\n• **Briques & Agglomérés** (260 à 570 FCFA/unité) - Formats 10, 12, 15 et 20 (Pleines, Creuses & Double Alvéoles)\n• **Hourdis** (380 à 700 FCFA/unité) - Modèles Français (12, 15) et Américains (16, 20)\n• **Pavés Autobloquants** (6 500 à 7 500 FCFA/m²) - Modèles Z-7, Z-13, Z-14 et Z-6-s (différentes couleurs)\n\n [Consulter le catalogue en ligne](/catalogue)\n [ Télécharger le Catalogue PDF officiel](/catalogue-produits-2cgc.pdf)",
+    reponse: "**Notre gamme complète 2CGC (27 références) :**\n\n• **Briques & Agglomérés** (260 à 570 FCFA/unité) - Formats 10, 12, 15 et 20 (Pleines, Creuses & Double Alvéoles)\n• **Hourdis** (380 à 700 FCFA/unité) - Modèles Français (12, 15) et Américains (16, 20)\n• **Pavés Autobloquants** (6 500 à 7 500 FCFA/m²) - Modèles Z-7, Z-13, Z-14 et Z-6-s (différentes couleurs)\n\n [Consulter le catalogue en ligne](/catalogue)\n [ Télécharger le Catalogue PDF officiel](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['brique', 'briques', 'agglo', 'aggloméré', 'parpaing', 'bloc'],
@@ -74,7 +74,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
 
   {
     motsCles: ['qualité', 'norme', 'certification', 'iso'],
-    reponse: "**Nos garanties :**\n\n• **Normes UEMOA** - résistance minimale Rc ≥ 4.0 MPa\n• **Dosage contrôlé** - pesage électronique du ciment et des agrégats\n• **Fiches techniques** sur demande pour chaque référence\n\n **Traçabilité :**\n• Contrôle qualité à chaque étape\n• Bordereau officiel à chaque livraison\n\n Usine implantée à Daloa depuis 2013 (RCCM CI DAL 2013 B. 20779)",
+    reponse: "**Notre fabrication :**\n\n• **Presse vibrante** - dosage constant du ciment et des agrégats\n• **Séchage en usine** avant livraison\n• **Fiches techniques** sur demande pour chaque référence\n\n **Traçabilité :**\n• Bordereau officiel à chaque livraison\n\n Usine implantée à Daloa depuis 2013 (RCCM CI DAL 2013 B. 20779)",
   },
   {
     motsCles: ['merci', 'thanks', 'super', 'parfait', 'génial'],

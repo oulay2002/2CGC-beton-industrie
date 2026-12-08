@@ -161,8 +161,8 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
     heroSub: isFr ? "Gamme 2CGC CHEICKNA" : "2CGC CHEICKNA range",
     title: "Catalogue Officiel 2CGC",
     desc: isFr
-      ? `${produits.length} références avec dimensions exactes, poids unitaires et résistance conforme aux normes UEMOA.`
-      : `${produits.length} references with exact dimensions, unit weights and compliance with UEMOA standards.`,
+      ? `${produits.length} références avec dimensions exactes et poids unitaires.`
+      : `${produits.length} references with exact dimensions and unit weights.`,
     telecharger: isFr ? "Télécharger PDF (2 Mo)" : "Download PDF (2 MB)",
     consulter: isFr ? "Consulter en ligne" : "View online",
     bannerText: isFr

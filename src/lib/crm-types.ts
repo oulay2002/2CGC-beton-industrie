@@ -176,7 +176,7 @@ Je suis M. KEITA BOUBACAR, Directeur Général de 2CGC (Cheickna Construction & 
 
 Nous avons identifié vos réalisations et chantiers avec {entreprise}. En tant qu'unité industrielle de référence dans la région du Haut-Sassandra et en Côte d'Ivoire, nous souhaitons vous proposer un partenariat direct pour la fourniture de vos préfabriqués béton :
 
-🧱 Notre gamme certifiée haute résistance :
+🧱 Notre gamme :
 • Agglos pleins et creux (15x20x50, 20x20x50) vibrés à haute densité
 • Pavés autobloquants et pavés hollandais pour parkings, cours et voiries
 • Bordures de trottoir T2, caniveaux et dallettes
@@ -211,9 +211,9 @@ export const TEMPLATES_WHATSAPP: Record<string, string> = {
 
 Je suis M. KEITA de *2CGC Daloa* (Cheickna Construction & Génie Civil).
 
-Nous accompagnons les professionnels et entrepreneurs du BTP en Côte d'Ivoire dans l'approvisionnement en préfabriqués béton haute résistance :
+Nous accompagnons les professionnels et entrepreneurs du BTP en Côte d'Ivoire dans l'approvisionnement en préfabriqués béton :
 
-🧱 *Nos produits certifiés en stock :*
+🧱 *Nos produits :*
 • Agglos 15 et 20 (creux & pleins)
 • Pavés autobloquants et pavés décoratifs
 • Bordures de trottoir T2 et caniveaux

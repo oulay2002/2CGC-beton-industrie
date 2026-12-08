@@ -14,11 +14,11 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
   const atoutsTechniques = [
     {
       Icone: Gem,
-      titre: isEn ? "Mechanical strength Rc ≥ 4.0 MPa" : "Résistance mécanique Rc ≥ 4.0 MPa",
+      titre: isEn ? "Constant mix, batch after batch" : "Dosage constant, d’une gâchée à l’autre",
       description: isEn
-        ? "Our concrete products achieve certified compressive strengths up to 60 bars (Rc ≥ 4.0 MPa), ensuring the safety of load-bearing structures even for multi-story buildings."
-        : "Nos bétons atteignent des résistances à la compression certifiées jusqu'à 60 bars (Rc ≥ 4.0 MPa), garantissant la sécurité des structures porteuses même en R+3 et plus.",
-      tag: isEn ? "BTP Standard" : "Norme BTP",
+        ? "Cement and aggregates are batched the same way every time, so each block matches the last, delivery after delivery. Technical data sheets on request."
+        : "Ciment et agrégats dosés à l’identique à chaque gâchée : des agglos homogènes d’une livraison à l’autre. Fiches techniques sur demande.",
+      tag: isEn ? "Manufacturing" : "Fabrication",
     },
     {
       Icone: Cog,
@@ -64,9 +64,9 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
 
   const comparatif = [
     {
-      critere: isEn ? "Compressive strength" : "Résistance à la compression",
-      cgc: isEn ? "B50 to Rc ≥ 4.0 MPa certified in laboratory" : "B50 à Rc ≥ 4.0 MPa certifiée en laboratoire",
-      artisanal: isEn ? "Random (often < B25), high crumbling risk" : "Aléatoire (souvent < B25), risque d'effritement",
+      critere: isEn ? "Manufacturing" : "Fabrication",
+      cgc: isEn ? "Vibrating press, constant mix, dried before delivery" : "Presse vibrante, dosage constant, séchage avant livraison",
+      artisanal: isEn ? "Hand moulding, variable mix, uncertain drying" : "Moulage manuel, dosage variable, séchage incertain",
     },
     {
       critere: isEn ? "Dimensional regularity" : "Régularité des dimensions",
@@ -152,7 +152,7 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
               {isEn ? "Industrial Rigor" : "Exigence Industrielle"}
             </span>
             <h2 className="sm:text-4xl font-black text-[#002B5B] tracking-tight mt-3">
-              {isEn ? "6 Guaranteed Performance Pillars" : "6 piliers de performance garantis"}
+              {isEn ? "6 reasons to choose us" : "6 raisons de nous choisir"}
             </h2>
           </div>
 

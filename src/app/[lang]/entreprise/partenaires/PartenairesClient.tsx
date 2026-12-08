@@ -40,8 +40,8 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
     {
       titre: isEn ? "Architects & Technical Control Bureaus" : "Architectes & Bureaux de Contrôle",
       description: isEn
-        ? "Prescription of our technical data sheets, verification of compressive strengths (Rc ≥ 4.0 MPa) and compliance with Ivorian standards."
-        : "Prescription de nos fiches techniques, vérification des résistances (Rc ≥ 4.0 MPa) et respect des normes ivoiriennes.",
+        ? "Prescription of our technical data sheets and compliance with Ivorian standards."
+        : "Prescription de nos fiches techniques et respect des normes ivoiriennes.",
       Icone: Ruler,
       exemples: [
         {
@@ -61,7 +61,7 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
       ],
     },
     {
-      titre: isEn ? "Certified Raw Material Suppliers" : "Fournisseurs de Matières Premières Certifiées",
+      titre: isEn ? "Raw Material Suppliers" : "Fournisseurs de Matières Premières",
       description: isEn
         ? "A rigorous supply chain of high-performance Portland cement and washed river aggregates for permanent consistency."
         : "Une chaîne d'approvisionnement stricte en ciment haute performance et agrégats lavés pour une constance absolue.",
@@ -126,7 +126,7 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
     {
       titre: isEn ? "Technical Documentation" : "Support Technique & Fiches",
       detail: isEn
-        ? "Delivery of compliance sheets and lab test certificates for your As-Built Records (DOE)."
+        ? "Delivery of technical data sheets for your As-Built Records (DOE)."
         : "Remise des fiches de conformité pour constitution de vos dossiers d'ouvrage exécuté (DOE).",
     },
   ];

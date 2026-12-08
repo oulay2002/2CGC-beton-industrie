@@ -31,11 +31,11 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
 
   const products = [
     {
-      name: isEn ? "Solid Blocks 20x20x50 Rc ≥ 4.0 MPa" : "Briques Pleines 20x20x50 Rc ≥ 4.0 MPa",
+      name: isEn ? "Solid Blocks 20x20x50" : "Briques Pleines 20x20x50",
       desc: isEn
         ? "Heavy-duty load-bearing walls for multi-story buildings and civil foundations."
-        : "Murs porteurs haute résistance pour immeubles R+1 à R+4 et fondations génie civil.",
-      tag: "Rc ≥ 4.0 MPa Certifié",
+        : "Murs porteurs pour immeubles R+1 à R+4 et fondations génie civil.",
+      tag: isEn ? "Load-bearing" : "Porteur",
       price: "570 FCFA",
     },
     {
@@ -193,10 +193,10 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
             </div>
             <div>
               <div className="text-xl sm:text-2xl font-black text-[#002B5B]">
-                Rc ≥ 4.0 MPa Certifié
+                {isEn ? "Since 2013" : "Depuis 2013"}
               </div>
               <div className="text-xs text-gray-500 font-medium">
-                {isEn ? "60 bars compression" : "60 bars résistance"}
+                {isEn ? "Plant in Daloa" : "Usine à Daloa"}
               </div>
             </div>
           </div>
@@ -232,7 +232,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
             </div>
           </div>
 
-          {/* Carte Google Maps de la zone */}
+          {/* Carte de la zone (OpenStreetMap : la seule origine de cadre que la CSP autorise) */}
           <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-inner h-72 sm:h-80 relative bg-gray-100">
             <iframe
               title={`Carte de livraison 2CGC - ${zone.name}`}
@@ -241,7 +241,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
               style={{ border: 0 }}
               loading="lazy"
               allowFullScreen
-              src={`https://maps.google.com/maps?q=${zone.lat},${zone.lng}&z=12&output=embed`}
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${(zone.lng - 0.12).toFixed(4)}%2C${(zone.lat - 0.08).toFixed(4)}%2C${(zone.lng + 0.12).toFixed(4)}%2C${(zone.lat + 0.08).toFixed(4)}&layer=mapnik&marker=${zone.lat}%2C${zone.lng}`}
             />
             <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl text-[11px] font-semibold text-[#002B5B] shadow-md flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-red-500" />
@@ -265,8 +265,8 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-2">
             {isEn
-              ? "All our factory-tested products are available with delivery to your site."
-              : "Tous nos matériaux certifiés en usine sont éligibles à la livraison sur votre chantier."}
+              ? "All our products can be delivered to your site by crane truck."
+              : "Tous nos produits sont livrables sur votre chantier, par camion-grue."}
           </p>
         </div>
 

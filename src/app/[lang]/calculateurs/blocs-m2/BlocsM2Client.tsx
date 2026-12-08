@@ -242,7 +242,7 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                     {resultat.blocsTotaux}
                   </div>
                   <div className="text-xs text-gray-300 font-medium">
-                    {isEn ? "NF / 2CGC (Daloa) certified units" : "unités certifiées NF / 2CGC (Daloa)"}
+                    {isEn ? "2CGC (Daloa) units" : "unités 2CGC (Daloa)"}
                   </div>
                 </div>
               </div>

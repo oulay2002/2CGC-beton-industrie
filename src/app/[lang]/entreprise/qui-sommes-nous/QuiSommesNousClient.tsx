@@ -21,10 +21,10 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
     },
     {
       Icone: Microscope,
-      titre: isEn ? "Certified Formulation & Batching" : "Formulation & Dosage Certifiés",
+      titre: isEn ? "Constant Formulation & Batching" : "Formulation & Dosage Constants",
       description: isEn
-        ? "Exclusive use of high-performance CPJ cement and washed, screened aggregates ensuring flawless B50 and Rc ≥ 4.0 MPa compressive strengths."
-        : "Utilisation exclusive de ciment haute performance CPJ et d'agrégats lavés et criblés pour garantir des résistances B50 et Rc ≥ 4.0 MPa irréprochables.",
+        ? "CPJ cement and washed, screened aggregates, batched the same way every time."
+        : "Ciment CPJ et agrégats lavés et criblés, dosés à l’identique à chaque gâchée.",
     },
     {
       Icone: Truck,
@@ -62,9 +62,9 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
       detail: isEn ? "450 × 200 mm format, 15 mm joint" : "Format 450 × 200 mm, joint 15 mm",
     },
     {
-      valeur: "4.0",
-      label: isEn ? "MPa minimum strength" : "MPa de résistance minimale",
-      detail: isEn ? "UEMOA standards" : "Normes UEMOA",
+      valeur: "2013",
+      label: isEn ? "Year we set up in Daloa" : "Année d’implantation à Daloa",
+      detail: isEn ? "Commerce district" : "Quartier Commerce",
     },
   ];
 
@@ -171,12 +171,12 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
               {isEn ? (
                 <>
                   Tackling modern construction challenges — structural strength, crisp edges, durability over time —,
-                  we invested in high-pressure automated hydraulic presses ensuring optimal concrete density, controlled curing and complete batch traceability.
+                  we invested in high-pressure automated hydraulic presses for dense concrete, controlled curing and batch traceability.
                 </>
               ) : (
                 <>
                   Face aux défis des chantiers modernes — résistances structurelles, régularité des arêtes, tenue dans le temps —,
-                  nous avons investi dans un outil de production moderne garantissant une compacité optimale du béton,
+                  nous avons investi dans un outil de production moderne pour une compacité optimale du béton,
                   une cure contrôlée et une traçabilité totale sur chaque lot livré.
                 </>
               )}

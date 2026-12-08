@@ -225,7 +225,7 @@ function DevisInner({ lang }: { lang: Locale }) {
           ? isEn ? "High density compressed interlocking paver" : "Pavé autobloquant comprimé haute densité"
           : l.nom.includes("Hourdis")
           ? isEn ? "Lightweight floor beam B50" : "Hourdis de plancher allégé B50"
-          : isEn ? "Vibrated concrete block, Rc ≥ 4.0 MPa" : "Bloc béton vibré, Rc ≥ 4.0 MPa",
+          : isEn ? "Vibrated concrete block" : "Bloc béton vibré",
       })),
       ...(optionLivraison
         ? [
