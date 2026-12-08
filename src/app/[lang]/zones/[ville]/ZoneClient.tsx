@@ -43,7 +43,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
       desc: isEn
         ? "Lightweight, thermal and acoustic insulation for standard partition walls."
         : "Allègement de structure et isolation thermique pour cloisons et élévations.",
-      tag: "B50 Standard",
+      tag: isEn ? "Partitions" : "Cloisons",
       price: isEn ? "From 330 FCFA" : "Dès 330 FCFA",
     },
     {
@@ -243,7 +243,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
               allowFullScreen
               src={`https://www.openstreetmap.org/export/embed.html?bbox=${(zone.lng - 0.12).toFixed(4)}%2C${(zone.lat - 0.08).toFixed(4)}%2C${(zone.lng + 0.12).toFixed(4)}%2C${(zone.lat + 0.08).toFixed(4)}&layer=mapnik&marker=${zone.lat}%2C${zone.lng}`}
             />
-            <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl text-[11px] font-semibold text-[#002B5B] shadow-md flex items-center gap-1.5">
+            <div className="absolute top-2 left-2 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl text-[11px] font-semibold text-[#002B5B] shadow-md flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-red-500" />
               <span>Zone {zone.name} & Environs</span>
             </div>
