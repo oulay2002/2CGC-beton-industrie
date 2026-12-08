@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { Star, X, ExternalLink } from "lucide-react";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
 
@@ -17,8 +18,13 @@ export default function ReviewPrompt({
   storageKey = "2cgc_review_dismissed",
 }: ReviewPromptProps) {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+  // L'accueil a deja l'assistant en bas a droite : on n'y ajoute pas une
+  // deuxieme sollicitation.
+  const surAccueil = /^\/(fr|en)?\/?$/.test(pathname ?? "/");
 
   useEffect(() => {
+    if (surAccueil) return;
     // Ne pas afficher si déjà rejeté
     if (typeof window !== "undefined" && localStorage.getItem(storageKey)) {
       return;
@@ -29,7 +35,7 @@ export default function ReviewPrompt({
     }, delayMs);
 
     return () => clearTimeout(timer);
-  }, [delayMs, storageKey]);
+  }, [delayMs, storageKey, surAccueil]);
 
   const dismiss = () => {
     setVisible(false);

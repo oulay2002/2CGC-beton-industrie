@@ -70,7 +70,7 @@ function ChangerMotDePasseInner() {
     void fetch('/api/auth/session', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!annule && d) setDejaChange(d.doitChangerMotDePasse === false);
+        if (!annule && d?.authenticated) setDejaChange(d.doitChangerMotDePasse === false);
       })
       .catch(() => { if (!annule) setDejaChange(null); });
     return () => { annule = true; };

@@ -4,10 +4,6 @@ import { ZONES } from "@/lib/zones-data";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
 import {
   Star,
-  ShieldCheck,
-  Truck,
-  FileCheck,
-  Handshake,
   Download,
   Phone,
   Mail,
@@ -26,59 +22,6 @@ export default function Footer({ lang, dict }: FooterProps) {
     <footer className="bg-[#001D3D] text-white border-t border-white/10 relative z-10 overflow-hidden">
       {/* Ligne lumineuse supérieure */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#FFD700] to-transparent opacity-80" />
-
-      {/* Bandeau d'engagement qualité supérieur avec icônes vectorielles */}
-      <div className="border-b border-white/10 bg-[#002B5B]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 footer-quality-grid text-left">
-          <div className="flex items-center gap-3.5 group">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#FFD700] flex-shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 group-hover:text-[#FFD700] transition-all duration-300 backdrop-blur-md">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-white uppercase tracking-wider group-hover:text-[#FFD700] transition-colors">
-                {dict.normes}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">{dict.normesDesc}</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 group">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#FFD700] flex-shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 group-hover:text-[#FFD700] transition-all duration-300 backdrop-blur-md">
-              <Truck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-white uppercase tracking-wider group-hover:text-[#FFD700] transition-colors">
-                {dict.livraison48h}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">{dict.livraison48hDesc}</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 group">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#FFD700] flex-shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 group-hover:text-[#FFD700] transition-all duration-300 backdrop-blur-md">
-              <FileCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-white uppercase tracking-wider group-hover:text-[#FFD700] transition-colors">
-                {dict.facturation}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">{dict.facturationDesc}</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 group">
-            <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-[#FFD700] flex-shrink-0 shadow-md group-hover:scale-110 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 group-hover:text-[#FFD700] transition-all duration-300 backdrop-blur-md">
-              <Handshake className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-white uppercase tracking-wider group-hover:text-[#FFD700] transition-colors">
-                {dict.accompagnement}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">{dict.accompagnementDesc}</div>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Contenu principal */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-14">
@@ -387,7 +330,7 @@ export default function Footer({ lang, dict }: FooterProps) {
               <ArrowUpRight className="w-3 h-3" />
             </a>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/60">
+          <div id="villes" className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/70 scroll-mt-24">
             {ZONES.map((zone) => (
               <Link
                 key={zone.slug}

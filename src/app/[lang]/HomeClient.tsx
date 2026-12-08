@@ -1,29 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
-import {
-  ShieldCheck,
-  Truck,
-  Award,
-  ArrowRight,
-  Download,
-  Eye,
-  FileSpreadsheet,
-  Boxes,
-  Calculator,
-  Timer,
-  CheckCircle2,
-  Building2,
-  Gift,
-  Star,
-  Sparkles,
-  PhoneCall,
-  ChevronRight,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
 import { ZONES } from "@/lib/zones-data";
+import ENTREPRISE_INFO from "@/lib/entreprise-info";
 import DefileFormats from "@/components/DefileFormats";
 import Inclinable from "@/components/Inclinable";
 
@@ -34,162 +15,113 @@ interface HomePageProps {
   dict: Dictionary["home"];
 }
 
+// ─── Donnees de la page ───────────────────────────────────────────────────────
+
+// La cour de l'usine, sous le voile de nuit : la seule photo reelle que l'on
+// ait du lieu. L'ancien `hero-bg.jpg` etait une image de synthese.
+const PHOTO_COUR = "/images/produits/photos-site/bloc-10.jpg";
+
+const TEL_LIEN = `tel:${ENTREPRISE_INFO.telephone1.replace(/\s/g, "")}`;
+const WHATSAPP_LIEN =
+  "https://wa.me/2250707621799?text=Bonjour%202CGC%2C%20je%20souhaite%20obtenir%20un%20devis";
+
+// Six villes a l'accueil : Daloa, puis un chef-lieu par axe routier jusqu'a
+// Abidjan. Les vingt-et-une villes desservies restent listees au pied de page.
+const VILLES_ACCUEIL = ["daloa", "issia", "vavoua", "bouafle", "yamoussoukro", "abidjan"];
+const ZONES_ACCUEIL = VILLES_ACCUEIL.map((slug) => ZONES.find((z) => z.slug === slug)).filter(
+  (z): z is (typeof ZONES)[number] => z !== undefined,
+);
+
+// Trois familles, trois photos du catalogue, et pour chacune ce que le
+// catalogue sait : les formats.
+const PRODUITS_VISUELS = [
+  {
+    src: "/images/produits-detoures/agglo-27.webp",
+    cadre: "detoure" as const,
+    spec: "10 · 12 · 15 · 20 cm",
+  },
+  {
+    src: "/images/produits/page_1_img_15.jpeg",
+    cadre: "fond-blanc" as const,
+    spec: "12 · 15 · 16 · 20 cm",
+  },
+  {
+    src: "/images/produits/page_3_img_3.jpeg",
+    cadre: "plein" as const,
+    spec: "Z-7 · Z-13 · Z-14 · Z-6-s",
+  },
+];
+
 // ─── Composant client ─────────────────────────────────────────────────────────
 
 export default function HomeClient({ lang, dict }: HomePageProps) {
-  // Compteurs animés avec IntersectionObserver
-  const statsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const counters = entry.target.querySelectorAll<HTMLElement>("[data-count]");
-            counters.forEach((el) => {
-              const target = parseInt(el.dataset.count || "0", 10);
-              const duration = 1800;
-              const step = target / (duration / 16);
-              let current = 0;
-              const timer = setInterval(() => {
-                current = Math.min(current + step, target);
-                el.textContent =
-                  Math.floor(current).toLocaleString(lang === "fr" ? "fr-FR" : "en-US") +
-                  (el.dataset.suffix || "");
-                if (current >= target) clearInterval(timer);
-              }, 16);
-            });
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-    if (statsRef.current) observer.observe(statsRef.current);
-    return () => observer.disconnect();
-  }, [lang]);
-
-  // Chaque chiffre a une source : le catalogue (27 references, trois
-  // familles, format 450 mm) et le calcul au joint de 15 mm (10 agglos/m2).
-  // Les « 15 ans », « 500 chantiers » et « 128 avis » qui vivaient ici
-  // n'en avaient aucune ; un visiteur qui verifie Google ne les y trouvait
-  // pas, et c'est tout le site qu'il cessait de croire.
-  const STATS_ICONS = [Boxes, Calculator, Building2, ShieldCheck];
-
-  const STATS_DATA = [
-    { value: 27, suffix: "", ...dict.stats[0], icon: STATS_ICONS[0] },
-    { value: 10, suffix: "", ...dict.stats[1], icon: STATS_ICONS[1] },
-    { value: 3, suffix: "", ...dict.stats[2], icon: STATS_ICONS[2] },
-    { value: 450, suffix: "", ...dict.stats[3], icon: STATS_ICONS[3] },
-  ];
-
   const ENGAGEMENTS_HREFS = [
     `/${lang}/entreprise/pourquoi-nous-choisir`,
-    `/${lang}/devis`,
     `/${lang}/catalogue`,
+    `/${lang}/devis`,
   ];
-
-  const ENGAGEMENT_ICONS = [ShieldCheck, Truck, Award];
-
-  // Trois familles, trois photos du catalogue, et pour chacune ce que le
-  // catalogue sait : les formats. Les images de synthese qui vivaient ici
-  // montraient une usine et des marques qui ne sont pas les notres.
-  const PRODUITS_VISUELS = [
-    {
-      src: "/images/produits-detoures/agglo-27.webp",
-      cadre: "detoure" as const,
-      spec: "10 · 12 · 15 · 20 cm",
-    },
-    {
-      src: "/images/produits/page_1_img_15.jpeg",
-      cadre: "fond-blanc" as const,
-      spec: "12 · 15 · 16 · 20 cm",
-    },
-    {
-      src: "/images/produits/page_3_img_3.jpeg",
-      cadre: "plein" as const,
-      spec: "Z-7 · Z-13 · Z-14 · Z-6-s",
-    },
-  ];
+  const OUTILS_HREFS = [`/${lang}/calculateurs/blocs-m2`, `/${lang}/calculateurs/temps-chantier`];
 
   return (
     // Pas d'`overflow-x-hidden` ici : un ancetre qui coupe le debordement
     // devient le conteneur de defilement des elements colles, et la section
     // du mur ne collerait plus. Le html et le body coupent deja en largeur.
     <main className="min-h-screen bg-[#F5F5F0]">
-      {/* ========== HERO INDUSTRIEL PREMIUM ========== */}
-      <section className="grain relative bg-[#001D3D] text-white pt-28 pb-16 md:pt-32 md:pb-24 px-4 md:px-6 overflow-hidden min-h-[92vh] flex items-center">
-        {/* Un seul fond, tres assombri : l'usine reste la, en arriere-plan,
-            sans parler plus fort que le discours. */}
+      {/* ========== HERO : LA COUR, A L'HEURE BLEUE ========== */}
+      <section className="grain relative flex min-h-[92svh] items-center overflow-hidden bg-[#07162B] px-4 pb-16 pt-28 text-white md:px-6 md:pb-24 md:pt-32">
         <div
-          className="hero-fond absolute inset-0 bg-cover bg-no-repeat opacity-25"
-          style={{ backgroundImage: "url('/images/hero-bg.jpg')", backgroundPosition: "center 62%" }}
+          className="hero-fond absolute inset-0 bg-cover bg-no-repeat"
+          style={{ backgroundImage: `url('${PHOTO_COUR}')`, backgroundPosition: "center 70%" }}
+          aria-hidden="true"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#001D3D] via-[#001D3D]/85 to-[#002B5B]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#001D3D] via-transparent to-[#001D3D]/40" />
+        {/* Le voile de nuit : opaque en haut, la cour reparait vers le bas. */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#07162B_0%,rgba(7,22,43,0.88)_45%,rgba(7,22,43,0.6)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07162B]/90 via-[#07162B]/45 to-transparent" />
 
-        <div className="max-w-7xl mx-auto relative z-10 w-full">
-          {/* Le hero ne dit que le discours : les produits ont leur propre
-              section, juste dessous, ou ils defilent en volume. */}
-          <div className="grid items-center lg:min-h-[calc(92vh-14rem)]">
-            <div className="hero-texte max-w-3xl">
-            {/* Trust Pill & Certification */}
-            <div className="flex flex-wrap items-center gap-2.5 mb-7 animate-fade-in-up">
-              <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-                <img
-                  src="/logo-2cgc.png"
-                  alt="Logo 2CGC"
-                  className="h-12 w-auto object-contain filter drop-shadow-[0_2px_10px_rgba(255,215,0,0.25)]"
-                />
-              </div>
-
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-[#FFD700] tracking-wide">
-                <span>{dict.heroTag}</span>
-              </div>
-
-              <div className="hidden sm:inline-flex items-center gap-1.5 bg-[#FFD700]/15 border border-[#FFD700]/30 text-white/90 text-xs px-3 py-1.5 rounded-full font-mono font-medium backdrop-blur-sm">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#FFD700]" />
-                <span>Normes UEMOA &bull; Rc &ge; 4.0 MPa</span>
-              </div>
-            </div>
-
-            {/* H1 Principal */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[1.04] mb-6 tracking-tight">
+        <div className="relative z-10 mx-auto w-full max-w-7xl">
+          <div className="max-w-3xl">
+            <h1 className="text-balance text-4xl font-black leading-[1.04] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
               {dict.heroH1Line1}
-              <span className="block text-[#FFD700] mt-1">{dict.heroH1Line2}</span>
-              <span className="block text-lg sm:text-2xl md:text-3xl font-normal text-white/70 mt-3 tracking-normal">
-                {dict.heroH1Line3}
-              </span>
+              <span className="mt-1 block text-[#FFD700]">{dict.heroH1Line2}</span>
             </h1>
 
-            {/* Description */}
-            <p className="text-sm sm:text-base md:text-lg text-white/75 mb-9 leading-relaxed max-w-2xl font-normal">
+            <p className="mt-5 text-lg font-semibold text-white/85 sm:text-xl md:text-2xl">
+              {dict.heroH1Line3}
+            </p>
+
+            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base md:text-lg">
               {dict.heroDesc}
             </p>
 
-            {/* Action Buttons - alignés sur une seule ligne */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:flex-nowrap gap-3">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={`/${lang}/devis`}
-                className="group relative bg-brand-gold text-[#002B5B] px-5 sm:px-6 py-3.5 rounded-2xl font-black text-sm sm:text-base hover:shadow-2xl hover:shadow-[#FFD700]/40 transition-all duration-300 flex items-center justify-center gap-2 overflow-hidden min-h-[50px] whitespace-nowrap shrink-0"
+                className="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-gold px-6 py-3.5 text-sm font-black text-[#002B5B] transition-shadow duration-300 hover:shadow-2xl hover:shadow-[#FFD700]/40 sm:text-base"
               >
-                <FileSpreadsheet className="w-4 h-4 text-[#002B5B] transition-transform group-hover:scale-110 shrink-0" />
-                <span className="relative z-10 whitespace-nowrap">{dict.heroCTA1}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 shrink-0" />
+                <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                <span>{dict.heroCTA1}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
 
               <Link
                 href={`/${lang}/catalogue`}
-                className="group border-2 border-white/20 text-white px-4 sm:px-5 py-3.5 rounded-2xl font-bold text-sm sm:text-base hover:bg-white/10 hover:border-white/50 transition-all duration-300 flex items-center justify-center gap-2 backdrop-blur-sm min-h-[50px] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-white/25 px-5 py-3.5 text-sm font-bold text-white transition-colors duration-300 hover:border-white/60 hover:bg-white/10 sm:text-base"
               >
-                <Boxes className="w-4 h-4 text-[#FFD700] opacity-80 shrink-0" />
-                <span className="whitespace-nowrap">{dict.heroCTA2}</span>
-                <ChevronRight className="w-4 h-4 text-white/60 group-hover:translate-x-1 transition-transform shrink-0" />
+                <span>{dict.heroCTA2}</span>
               </Link>
-
             </div>
 
-            </div>
+            {/* La reassurance : ce que l'on peut tenir, et le telephone. */}
+            <p className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/75">
+              <span>{dict.heroReassurance}</span>
+              <a
+                href={TEL_LIEN}
+                className="inline-flex min-h-[44px] items-center gap-2 font-mono font-bold text-white transition-colors hover:text-[#FFD700]"
+              >
+                <Phone className="h-4 w-4 text-[#FFD700]" />
+                <span className="tabulaire">{ENTREPRISE_INFO.telephone1}</span>
+              </a>
+            </p>
           </div>
         </div>
 
@@ -198,578 +130,283 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
         </a>
       </section>
 
-      {/* ========== TICKER DE RÉASSURANCE INDUSTRIELLE ========== */}
-      <section className="bg-white border-y border-slate-200/80 py-4 overflow-hidden shadow-sm">
-        <div className="flex animate-ticker whitespace-nowrap">
-          {[...dict.ticker, ...dict.ticker].map((item, i) => (
-            <div key={i} className="inline-flex items-center gap-6 mx-8">
-              <div className="text-center">
-                <div className="text-xs sm:text-sm font-black text-[#002B5B] tracking-wide">
-                  {item.label}
-                </div>
-                <div className="text-[10px] text-gray-500 uppercase tracking-wider mt-0.5 font-medium">
-                  {item.sub}
-                </div>
-              </div>
-              <div className="w-1.5 h-1.5 rounded-full bg-[#FFD700] ring-4 ring-[#FFD700]/20" />
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ========== LES FORMATS, EN VOLUME ========== */}
       <DefileFormats lang={lang} labels={dict.formats} />
 
-      {/* ========== NOS ENGAGEMENTS QUALITÉ ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14" data-reveal="titre">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] mb-4 tracking-tight">
-              {dict.engagementsTitle}
-            </h2>
-            <p className="text-gray-600 max-w-xl mx-auto leading-relaxed text-sm sm:text-base">
-              {dict.engagementsDesc}
-            </p>
-          </div>
+      {/* ========== POURQUOI 2CGC : TROIS RAISONS QUE L'ON PEUT TENIR ========== */}
+      <section className="bg-[#F5F5F0] px-4 py-20 md:px-6 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <h2
+            className="max-w-3xl text-balance text-3xl font-black tracking-tight text-[#002B5B] sm:text-4xl md:text-5xl"
+            data-reveal="titre"
+          >
+            {dict.engagementsTitle}
+          </h2>
 
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
-            {dict.engagements.map((item, i) => {
-              const IconComponent = ENGAGEMENT_ICONS[i];
-              return (
-                <Link
-                  key={i}
-                  href={ENGAGEMENTS_HREFS[i]}
-                  data-reveal
-                  className="card-hover bg-white rounded-2xl p-8 relative overflow-hidden group border border-slate-200/80 block transition-all duration-300 hover:-translate-y-1 cursor-pointer shadow-sm hover:shadow-xl"
-                >
-                  <div className="w-13 h-13 rounded-2xl bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#002B5B]/20 group-hover:border-[#002B5B]/30 backdrop-blur-sm text-[#002B5B] flex items-center justify-center p-3 mb-6 transition-all duration-300 shadow-sm">
-                    <IconComponent className="w-6 h-6" />
-                  </div>
-
-                  <h3 className="text-xl font-black text-[#002B5B] mb-3 group-hover:text-[#001D3D] transition-colors">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-gray-600 leading-relaxed text-sm mb-6 font-normal">
-                    {item.desc}
-                  </p>
-
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-black text-[#002B5B] group-hover:text-[#D97706] uppercase tracking-wider flex items-center gap-1.5 transition-colors">
-                      <span>{item.cta}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                    <span className="w-7 h-7 rounded-full bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 text-[#002B5B] flex items-center justify-center text-xs transition-colors backdrop-blur-sm">
-                      &rarr;
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <dl
+            className="mt-12 grid gap-10 border-t border-[#002B5B]/15 pt-10 md:grid-cols-3 md:gap-8"
+            data-reveal-groupe
+          >
+            {dict.engagements.map((item, i) => (
+              <div key={i} data-reveal className="flex flex-col">
+                <dt className="text-xl font-black text-[#002B5B]">{item.title}</dt>
+                <dd className="mt-3 flex-1 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+                  {item.desc}
+                </dd>
+                <dd className="mt-5">
+                  <Link
+                    href={ENGAGEMENTS_HREFS[i]}
+                    className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#002B5B] underline-offset-4 transition-colors hover:text-[#D97706] hover:underline"
+                  >
+                    <span>{item.cta}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* ========== PRODUITS PHARES ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#002B5B] via-[#FFD700] to-[#002B5B]" />
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-14 gap-4" data-reveal="titre">
-            <div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] tracking-tight">
-                {dict.produitsTitle}
-              </h2>
-            </div>
+      <section className="bg-white px-4 py-20 md:px-6 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div
+            className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+            data-reveal="titre"
+          >
+            <h2 className="text-3xl font-black tracking-tight text-[#002B5B] sm:text-4xl md:text-5xl">
+              {dict.produitsTitle}
+            </h2>
             <Link
               href={`/${lang}/catalogue`}
-              className="text-[#002B5B] font-bold hover:text-[#D97706] transition-colors flex items-center gap-1.5 text-sm uppercase tracking-wider"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#002B5B] transition-colors hover:text-[#D97706]"
             >
               <span>{dict.voirCatalogue}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8" data-reveal-groupe>
             {dict.produits.map((p, i) => {
               const v = PRODUITS_VISUELS[i];
               return (
                 <Inclinable key={i} reveal="poser" className="h-full">
-                <div
-                  className="group relative h-full bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col"
-                >
-                  <span className="reflet" aria-hidden="true" />
-                  <div
-                    className={`relative h-56 overflow-hidden ${
-                      v.cadre === "detoure"
-                        ? "flex items-center justify-center bg-white p-6"
-                        : v.cadre === "fond-blanc"
-                          ? "flex items-center justify-center bg-white p-6"
-                          : "bg-slate-50"
-                    }`}
+                  <Link
+                    href={`/${lang}/catalogue`}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#002B5B]/10"
                   >
-                    <img
-                      src={v.src}
-                      alt={p.title}
-                      loading="lazy"
-                      decoding="async"
-                      className={
-                        v.cadre === "plein"
-                          ? "w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                          : v.cadre === "detoure"
-                            ? "h-[86%] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_12px_rgba(0,10,30,0.18)] group-hover:scale-[1.04] transition-transform duration-700"
-                            : "h-full w-auto max-w-full object-contain group-hover:scale-105 transition-transform duration-700"
-                      }
-                    />
-                    <span className="absolute bottom-3 right-3 bg-[#001D3D]/80 backdrop-blur-md text-white text-[10px] px-2.5 py-1 rounded-md font-mono">
-                      {v.spec}
-                    </span>
-                  </div>
-
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-lg font-black text-[#002B5B] mb-2">{p.title}</h3>
-                    <p className="text-gray-600 text-xs sm:text-sm mb-5 leading-relaxed flex-1">
-                      {p.desc}
-                    </p>
-
-                    <div className="flex items-end justify-between mb-5 pb-5 border-t border-slate-100 pt-4">
-                      <div>
-                        <div className="text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">
-                          {dict.aPartirDe}
-                        </div>
-                        <div className="text-2xl font-black text-[#002B5B] font-mono">
-                          {p.prix}
-                        </div>
-                        <div className="text-xs text-gray-400">{p.unite}</div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
-                        <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                        <span>{dict.enStock}</span>
-                      </div>
+                    <span className="reflet" aria-hidden="true" />
+                    <div
+                      className={`relative h-56 overflow-hidden ${
+                        v.cadre === "plein" ? "bg-slate-50" : "flex items-center justify-center bg-white p-6"
+                      }`}
+                    >
+                      <img
+                        src={v.src}
+                        alt={p.title}
+                        loading="lazy"
+                        decoding="async"
+                        className={
+                          v.cadre === "plein"
+                            ? "h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            : v.cadre === "detoure"
+                              ? "h-[86%] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_12px_rgba(0,10,30,0.18)] transition-transform duration-700 group-hover:scale-[1.04]"
+                              : "h-full w-auto max-w-full object-contain transition-transform duration-700 group-hover:scale-105"
+                        }
+                      />
+                      <span className="absolute bottom-3 right-3 rounded-md bg-[#001D3D]/85 px-2.5 py-1 font-mono text-[11px] text-white">
+                        {v.spec}
+                      </span>
                     </div>
 
-                    <Link
-                      href={`/${lang}/catalogue`}
-                      className="block w-full bg-[#002B5B] text-white text-center py-3.5 rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-[#FFD700] hover:text-[#002B5B] transition-all duration-300 shadow-sm"
-                    >
-                      {dict.voirProduits}
-                    </Link>
-                  </div>
-                </div>
+                    <div className="flex flex-1 flex-col p-6">
+                      <h3 className="text-lg font-black text-[#002B5B]">{p.title}</h3>
+                      <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5563]">{p.desc}</p>
+
+                      <div className="mt-5 flex items-end justify-between gap-4 border-t border-[#E2E8F0] pt-4">
+                        {p.prix ? (
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wider text-[#4B5563]">
+                              {dict.aPartirDe}
+                            </div>
+                            <div className="font-mono text-2xl font-black text-[#002B5B]">{p.prix}</div>
+                            <div className="text-xs text-[#4B5563]">{p.unite}</div>
+                          </div>
+                        ) : (
+                          <div className="text-sm font-bold text-[#002B5B]">{dict.prixSurDevis}</div>
+                        )}
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#002B5B]">
+                          <span>{dict.voirProduits}</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
                 </Inclinable>
               );
             })}
           </div>
 
-          {/* Bannière PDF Officiel */}
-          <div className="grain mt-12 bg-[#001D3D] rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-2xl border border-white/10" data-reveal="poser">
-            <div className="absolute right-0 top-0 w-80 h-80 bg-[#FFD700]/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 bg-brand-gold text-[#002B5B] rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg font-black">
-                  <Download className="w-7 h-7" />
-                </div>
-                <div>
-                  <div className="inline-flex items-center gap-1.5 bg-[#FFD700]/20 text-[#FFD700] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider mb-2 border border-[#FFD700]/30">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{dict.cataloguePdfBadge}</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-white leading-tight">
-                    {dict.cataloguePdfTitle}
-                  </h3>
-                  <p className="text-white/70 text-xs sm:text-sm mt-1 max-w-xl">
-                    {dict.cataloguePdfDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-3 flex-shrink-0 w-full md:w-auto">
-                <a
-                  href="/catalogue-produits-2cgc.pdf"
-                  download="Catalogue-2CGC-Produits-Officiel.pdf"
-                  className="w-full sm:w-auto bg-brand-gold text-[#002B5B] px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-wider hover:shadow-lg hover:shadow-[#FFD700]/30 transition-all flex items-center justify-center gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{dict.telechargerPdf}</span>
-                </a>
-                <a
-                  href="/catalogue-produits-2cgc.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto border border-white/30 text-white/90 hover:text-white px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/10 transition-colors text-center flex items-center justify-center gap-1.5"
-                >
-                  <Eye className="w-4 h-4" />
-                  <span>{dict.ouvrirPdf}</span>
-                </a>
-              </div>
+          {/* Le catalogue PDF, en un geste */}
+          <div
+            className="grain mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-[#001D3D] p-6 text-white sm:p-8 md:flex-row md:items-center md:justify-between"
+            data-reveal="poser"
+          >
+            <div>
+              <h3 className="text-xl font-black leading-tight sm:text-2xl">{dict.cataloguePdfTitle}</h3>
+              <p className="mt-1.5 max-w-xl text-sm text-white/75">{dict.cataloguePdfDesc}</p>
             </div>
+            <a
+              href="/catalogue-produits-2cgc.pdf"
+              download="Catalogue-2CGC-Produits.pdf"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-gold px-6 py-3 text-xs font-black uppercase tracking-wider text-[#002B5B] transition-shadow hover:shadow-lg hover:shadow-[#FFD700]/30"
+            >
+              <Download className="h-4 w-4" />
+              <span>{dict.telechargerPdf}</span>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ========== STATISTIQUES ANIMÉES ========== */}
-      <section className="grain py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
-        <div className="absolute inset-0 grid-pattern opacity-15" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#FFD700]/5 rounded-full blur-3xl -mr-64 -mt-64 pointer-events-none" />
-        <div className="max-w-7xl mx-auto relative z-10" ref={statsRef}>
-          <div className="text-center mb-14" data-reveal="titre">
-            <h2 className="text-3xl sm:text-4xl font-black mb-2 tracking-tight">
-              {dict.statsTitle}
-            </h2>
-            <p className="text-white/60 text-sm max-w-md mx-auto">{dict.statsDesc}</p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" data-reveal-groupe>
-            {STATS_DATA.map((s, i) => {
-              const IconComponent = s.icon;
-              return (
-                <div
-                  key={i}
-                  data-reveal
-                  className="glass rounded-2xl p-6 md:p-8 text-center card-hover border border-white/10"
-                >
-                  <div className="w-10 h-10 mx-auto mb-3 rounded-xl bg-white/10 flex items-center justify-center text-[#FFD700]">
-                    <IconComponent className="w-5 h-5" />
-                  </div>
-                  <div
-                    className="text-4xl md:text-5xl font-black text-[#FFD700] mb-2 font-mono"
-                    data-count={s.value}
-                    data-suffix={s.suffix}
-                  >
-                    {s.value.toLocaleString(lang === "fr" ? "fr-FR" : "en-US")}
-                    {s.suffix}
-                  </div>
-                  <div className="text-xs text-white/60 uppercase tracking-wider leading-tight font-medium">
-                    {s.label}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========== CALCULATEURS & OUTILS DE CHANTIER ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14" data-reveal="titre">
-            <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
-              <Calculator className="w-3.5 h-3.5 text-[#002B5B]" />
-              <span>{dict.calcBadge}</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] mb-4 tracking-tight">
+      {/* ========== CALCULATEURS DE CHANTIER ========== */}
+      <section className="bg-[#F5F5F0] px-4 py-20 md:px-6 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl" data-reveal="titre">
+            <h2 className="text-balance text-3xl font-black tracking-tight text-[#002B5B] sm:text-4xl md:text-5xl">
               {dict.calcTitle}
             </h2>
-            <p className="text-gray-600 max-w-lg mx-auto text-sm leading-relaxed">
-              {dict.calcDesc}
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-[#4B5563] sm:text-base">{dict.calcDesc}</p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 md:gap-8" data-reveal-groupe>
-            {dict.outils.map((tool, i) => {
-              const hrefs = [
-                `/${lang}/calculateurs/blocs-m2`,
-                `/${lang}/calculateurs/temps-chantier`,
-              ];
-              const ToolIcon = i === 0 ? Calculator : Timer;
-              return (
-                <Link
-                  key={i}
-                  href={hrefs[i]}
-                  data-reveal
-                  className="card-hover group relative bg-white rounded-2xl p-8 md:p-10 overflow-hidden border border-slate-200/80 hover:border-[#002B5B] transition-all block shadow-sm hover:shadow-xl"
-                >
-                  <div className="w-14 h-14 bg-[#002B5B]/5 group-hover:bg-[#002B5B] text-[#002B5B] group-hover:text-[#FFD700] rounded-2xl flex items-center justify-center p-3 mb-6 transition-all duration-300 shadow-sm">
-                    <ToolIcon className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-xl font-black text-[#002B5B] mb-3">{tool.title}</h3>
-                  <p className="text-gray-600 mb-7 text-sm leading-relaxed">{tool.desc}</p>
-                  <div className="flex items-center gap-3">
-                    <span className="bg-[#002B5B] text-white group-hover:bg-[#FFD700] group-hover:text-[#002B5B] px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider font-bold shadow-sm transition-colors flex items-center gap-2">
-                      <span>{tool.cta}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8" data-reveal-groupe>
+            {dict.outils.map((tool, i) => (
+              <Link
+                key={i}
+                href={OUTILS_HREFS[i]}
+                data-reveal
+                className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#002B5B]/10 md:p-10"
+              >
+                <div>
+                  <h3 className="text-xl font-black text-[#002B5B]">{tool.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#4B5563] sm:text-base">{tool.desc}</p>
+                </div>
+                <span className="mt-7 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl bg-[#002B5B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors group-hover:bg-[#FFD700] group-hover:text-[#002B5B]">
+                  <span>{tool.cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ========== ESPACE CLIENT B2B PLATFORM ========== */}
-      <section className="grain py-20 md:py-28 px-4 md:px-6 bg-brand-gradient text-white relative overflow-hidden">
-        <div className="absolute inset-0 grid-pattern opacity-15" />
-        <div className="absolute top-10 right-10 w-96 h-96 bg-[#FFD700]/8 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 left-10 w-72 h-72 bg-blue-400/8 rounded-full blur-3xl pointer-events-none" />
+      {/* ========== ESPACE CLIENT ========== */}
+      <section className="grain bg-[#002B5B] px-4 py-20 text-white md:px-6 md:py-28">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
+          <div data-reveal>
+            <h2 className="text-balance text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">
+              {dict.b2bTitle}
+            </h2>
+            <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">{dict.b2bDesc}</p>
 
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <div data-reveal>
-              <div className="inline-flex items-center gap-2 bg-[#FFD700]/15 border border-[#FFD700]/25 text-[#FFD700] px-4 py-2 rounded-full text-xs font-bold mb-7 uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFD700]" />
-                <span>{dict.b2bBadge}</span>
-              </div>
-
-              <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight leading-tight">
-                {dict.b2bTitle1}
-                <span className="block text-[#FFD700] mt-1">{dict.b2bTitle2}</span>
-              </h2>
-
-              <p className="text-white/70 mb-9 leading-relaxed text-sm sm:text-base">
-                {dict.b2bDesc}
-              </p>
-
-              <ul className="space-y-3.5 mb-10">
-                {dict.b2bFeatures.map((item, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#FFD700] flex-shrink-0" />
-                    <span className="text-white/85 text-sm">{item}</span>
-                  </li>
-                ))}
-              </ul>
-
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href="/connexion"
-                className="inline-flex items-center gap-3 bg-brand-gold text-[#002B5B] px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-wider hover:shadow-2xl hover:shadow-[#FFD700]/40 transition-all duration-300 min-h-[52px]"
+                href="/inscription"
+                className="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-gold px-7 py-3.5 text-xs font-black uppercase tracking-wider text-[#002B5B] transition-shadow duration-300 hover:shadow-2xl hover:shadow-[#FFD700]/40"
               >
                 <span>{dict.b2bCTA}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </div>
-
-            {/* Dashboard Mockup moderne */}
-            <div className="relative" data-reveal="poser">
-              <div className="absolute inset-0 bg-[#FFD700]/15 rounded-2xl blur-3xl" />
-              <div className="relative glass rounded-2xl p-6 border border-white/20 space-y-4 shadow-2xl">
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div>
-                    <div className="text-[10px] text-white/50 uppercase tracking-wider font-mono">
-                      {dict.dashboardLabel}
-                    </div>
-                    <div className="text-base font-black flex items-center gap-2 mt-0.5">
-                      <Building2 className="w-4 h-4 text-[#FFD700]" />
-                      <span>BTP Afrique SARL</span>
-                    </div>
-                  </div>
-                  <div className="w-10 h-10 bg-brand-gold rounded-xl flex items-center justify-center text-[#002B5B] shadow-md font-bold text-xs">
-                    PRO
-                  </div>
-                </div>
-
-                <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <div className="text-[10px] text-white/50 uppercase tracking-wider font-mono">
-                        {dict.pointsFidelite}
-                      </div>
-                      <div className="text-3xl font-black text-[#FFD700] font-mono mt-0.5">
-                        2 450 pts
-                      </div>
-                    </div>
-                    <Gift className="w-5 h-5 text-[#FFD700]" />
-                  </div>
-                  <div className="bg-white/10 rounded-full h-2 overflow-hidden mt-3">
-                    <div className="bg-brand-gold h-full rounded-full w-[75%]" />
-                  </div>
-                  <div className="text-[10px] text-white/40 mt-2">{dict.pointsAvant}</div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { label: dict.remise, val: "-10%" },
-                    { label: dict.commandes, val: "3" },
-                    { label: dict.livraisons, val: "2" },
-                  ].map((s, i) => (
-                    <div
-                      key={i}
-                      className="bg-white/5 rounded-2xl p-3 border border-white/10 text-center"
-                    >
-                      <div className="text-[9px] text-white/50 uppercase tracking-wider mb-1">
-                        {s.label}
-                      </div>
-                      <div className="text-lg font-black text-[#FFD700] font-mono">{s.val}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                  <div className="text-[10px] text-white/50 uppercase tracking-wider mb-2 font-mono">
-                    {dict.derniereCommande}
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <div className="text-xs font-bold text-white">Briques 20 Creuse &times; 500</div>
-                      <div className="text-[10px] text-white/40 mt-0.5">{dict.livreIlYA}</div>
-                    </div>
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>{dict.livre}</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========== TÉMOIGNAGES CLIENTS VÉRIFIÉS ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14" data-reveal="titre">
-            <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
-              <Star className="w-3.5 h-3.5 text-[#002B5B]" />
-              <span>{dict.temoignagesBadge}</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] tracking-tight">
-              {dict.temoignagesTitle}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8" data-reveal-groupe>
-            {dict.temoignages.map((t, i) => (
-              <div
-                key={i}
-                data-reveal
-                className="card-hover bg-[#F5F5F0] rounded-2xl p-7 relative group border border-slate-200/80 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex gap-1 mb-5">
-                    {[...Array(5)].map((_, j) => (
-                      <Star key={j} className="w-4 h-4 fill-[#FFD700] text-[#FFD700]" />
-                    ))}
-                  </div>
-                  <p className="text-gray-700 leading-relaxed text-sm relative z-10 mb-6 font-normal italic">
-                    &ldquo;{t.text}&rdquo;
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 pt-5 border-t border-gray-200">
-                  <div
-                    className={`w-10 h-10 bg-gradient-to-br ${t.couleur} rounded-xl flex items-center justify-center text-white font-black text-xs flex-shrink-0 shadow-sm`}
-                  >
-                    {t.initiale}
-                  </div>
-                  <div>
-                    <div className="font-black text-[#002B5B] text-xs sm:text-sm">{t.nom}</div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">{t.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========== ZONES DESSERVIES & MAILLAGE LOCAL ========== */}
-      <section id="zones" className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0] border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-14" data-reveal="titre">
-            <span className="inline-flex items-center gap-1.5 bg-[#002B5B]/8 text-[#002B5B] px-4 py-1.5 rounded-full text-xs font-bold mb-4 uppercase tracking-widest border border-[#002B5B]/10">
-              <MapPin className="w-3.5 h-3.5 text-[#002B5B]" />
-              <span>{lang === "fr" ? "Couverture Régionale & Logistique" : "Regional Coverage & Logistics"}</span>
-            </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#002B5B] tracking-tight mb-4">
-              {lang === "fr" ? "Zones & Villes Desservies en Côte d'Ivoire" : "Cities & Delivery Zones in Ivory Coast"}
-            </h2>
-            <p className="text-gray-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              {lang === "fr"
-                ? "Depuis notre usine de Daloa, notre flotte camion-grue assure l'approvisionnement rapide de vos chantiers avec déchargement sécurisé."
-                : "From our Daloa factory, our crane-truck fleet ensures rapid jobsite supply with safe on-site unloading."}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-reveal-groupe>
-            {ZONES.map((zone) => (
               <Link
-                key={zone.slug}
-                href={`/${lang}/zones/${zone.slug}`}
-                data-reveal
-                className="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-xl hover:border-[#002B5B]/20 transition-all duration-300 flex flex-col justify-between"
+                href="/connexion?mode=client"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white/60 hover:bg-white/10"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#002B5B]/10 text-[#002B5B]">
-                      {zone.region}
-                    </span>
-                    <span className="text-xs font-black text-[#002B5B]/50 font-mono">
-                      {zone.distanceFromDaloa === 0
-                        ? lang === "fr"
-                          ? "Siège"
-                          : "HQ"
-                        : `${zone.distanceFromDaloa} km`}
-                    </span>
-                  </div>
-
-                  <h3 className="text-xl font-black text-[#002B5B] group-hover:text-[#001D3D] flex items-center gap-1.5 mb-2">
-                    <span>{zone.name}</span>
-                    <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#FFD700]" />
-                  </h3>
-
-                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">
-                    {zone.description[lang]}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-gray-50 flex items-center justify-between text-xs font-semibold text-[#002B5B]/70">
-                  <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                    {zone.deliveryDelay[lang]}
-                  </span>
-                  <span className="text-[11px] font-bold text-[#002B5B] group-hover:underline">
-                    {lang === "fr" ? "Découvrir →" : "Explore →"}
-                  </span>
-                </div>
+                {dict.b2bConnexion}
               </Link>
-            ))}
+            </div>
           </div>
+
+          <ul className="divide-y divide-white/15 border-y border-white/15" data-reveal="poser">
+            {dict.b2bFeatures.map((item, i) => (
+              <li key={i} className="flex items-start gap-4 py-5">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#FFD700]" aria-hidden="true" />
+                <span className="text-sm text-white/90 sm:text-base">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ========== VILLES DESSERVIES ========== */}
+      <section id="zones" className="border-t border-[#E2E8F0] bg-[#F5F5F0] px-4 py-20 md:px-6 md:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl" data-reveal="titre">
+            <h2 className="text-balance text-3xl font-black tracking-tight text-[#002B5B] sm:text-4xl md:text-5xl">
+              {dict.zonesTitle}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#4B5563] sm:text-base">{dict.zonesDesc}</p>
+          </div>
+
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-groupe>
+            {ZONES_ACCUEIL.map((zone) => (
+              <li key={zone.slug} data-reveal>
+                <Link
+                  href={`/${lang}/zones/${zone.slug}`}
+                  className="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-5 shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#002B5B]/10"
+                >
+                  <span>
+                    <span className="block text-lg font-black text-[#002B5B]">{zone.name}</span>
+                    <span className="block text-xs text-[#4B5563]">{zone.region}</span>
+                  </span>
+                  <span className="tabulaire shrink-0 font-mono text-sm font-bold text-[#002B5B]">
+                    {zone.distanceFromDaloa === 0 ? dict.zonesSiege : `${zone.distanceFromDaloa} km`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href="#villes"
+            className="group mt-8 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#002B5B] underline-offset-4 transition-colors hover:text-[#D97706] hover:underline"
+          >
+            <span>{dict.zonesToutes}</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </a>
         </div>
       </section>
 
       {/* ========== CTA FINAL ========== */}
-      <section className="py-20 md:py-28 px-4 md:px-6 bg-[#F5F5F0]">
-        <div className="max-w-4xl mx-auto">
-          <div className="grain relative bg-brand-gradient rounded-2xl p-10 md:p-16 text-white text-center overflow-hidden shadow-2xl border border-white/10" data-reveal="poser">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFD700]/15 rounded-full blur-3xl -mr-48 -mt-48 pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-400/15 rounded-full blur-3xl -ml-36 -mb-36 pointer-events-none" />
-            <div className="absolute inset-0 grid-pattern opacity-10" />
+      <section className="bg-[#F5F5F0] px-4 py-20 md:px-6 md:py-28">
+        <div className="mx-auto max-w-4xl">
+          <div
+            className="grain relative overflow-hidden rounded-2xl border border-white/10 bg-[#001D3D] p-10 text-center text-white md:p-16"
+            data-reveal="poser"
+          >
+            <h2 className="text-balance text-3xl font-black tracking-tight md:text-5xl">{dict.ctaTitle}</h2>
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+              {dict.ctaDesc}
+            </p>
 
-            <div className="relative z-10">
-              <h2 className="text-3xl md:text-5xl font-black mb-4 tracking-tight">
-                {dict.ctaTitle}
-              </h2>
+            <div className="mt-10 flex flex-col justify-center gap-3.5 sm:flex-row">
+              <Link
+                href={`/${lang}/devis`}
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-brand-gold px-8 py-4 text-xs font-black uppercase tracking-wider text-[#002B5B] transition-shadow duration-300 hover:shadow-2xl hover:shadow-[#FFD700]/40"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>{dict.ctaDevis}</span>
+              </Link>
 
-              <p className="text-white/70 mb-10 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
-                {dict.ctaDesc}
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
-                <Link
-                  href={`/${lang}/devis`}
-                  className="inline-flex items-center justify-center gap-2 bg-brand-gold text-[#002B5B] px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-wider hover:shadow-2xl hover:shadow-[#FFD700]/40 transition-all duration-300 min-h-[52px]"
-                >
-                  <FileSpreadsheet className="w-4 h-4" />
-                  <span>{dict.ctaDevis}</span>
-                </Link>
-
-                <Link
-                  href={`/${lang}/catalogue`}
-                  className="inline-flex items-center justify-center gap-2 border-2 border-white/25 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-white/10 hover:border-white/50 transition-all duration-300 min-h-[52px] backdrop-blur-sm"
-                >
-                  <Boxes className="w-4 h-4 text-[#FFD700]" />
-                  <span>{dict.ctaCatalogue}</span>
-                </Link>
-
-                <a
-                  href="https://wa.me/2250707621799?text=Bonjour%202CGC%2C%20je%20souhaite%20obtenir%20un%20devis%20rapide"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-300 min-h-[52px]"
-                >
-                  <PhoneCall className="w-4 h-4" />
-                  <span>WhatsApp Direct</span>
-                </a>
-              </div>
+              <a
+                href={WHATSAPP_LIEN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 text-xs font-black uppercase tracking-wider text-[#07162B] transition-colors duration-300 hover:bg-[#20bd5a]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>{dict.ctaWhatsApp}</span>
+              </a>
             </div>
           </div>
         </div>

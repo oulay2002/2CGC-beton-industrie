@@ -555,12 +555,12 @@ time {
   display: inline-flex;
   align-items: baseline;
   gap: 0.3rem;
-  min-height: 34px;
-  padding: 0.3rem 0.65rem;
+  min-height: 44px;
+  padding: 0.3rem 0.8rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.8);
   font-size: 12px;
   line-height: 1;
   transition: background-color 0.25s, border-color 0.25s, color 0.25s;
@@ -572,6 +572,22 @@ time {
   color: #002B5B;
 }
 .formats-puce-type { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+/* Arreter le defile : un rond au bout du rail, de la taille d'un doigt. */
+.formats-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.formats-pause:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.formats-pause[aria-pressed="true"] { border-color: #FFD700; color: #FFD700; }
 
 /* Le cadre du bloc. Il est dessine en millimetres : le cadre en fait 760 de
    large, et `--u` vaut un millimetre. */
@@ -724,6 +740,9 @@ time {
   .animate-pulse-gold,
   .animate-ticker,
   .animate-shimmer,
+  .animate-pulse,
+  .animate-ping,
+  .animate-robot-pulse,
   .glow-border-gold { animation: none !important; }
   .card-hover, .card-hover:hover, .glass-card-luxe:hover { transform: none; }
   .inclinable > * { transform: none; }

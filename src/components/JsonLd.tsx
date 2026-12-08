@@ -20,10 +20,10 @@ export default function JsonLd({ lang }: JsonLdProps) {
         "legalName": "Cheickna Construction et Génie Civil SARL Unipersonnel",
         "url": siteUrl,
         "logo": `${siteUrl}/logo-2cgc.png`,
-        "image": `${siteUrl}/images/hero-bg.jpg`,
+        "image": `${siteUrl}/images/produits/photos-site/bloc-10.jpg`,
         "description": isFr
-          ? "Leader de la fabrication de préfabriqués béton à Daloa et en Côte d'Ivoire : briques pleines et creuses, hourdis de plancher, pavés autobloquants et calculateurs BTP."
-          : "Leading precast concrete manufacturer in Daloa and Ivory Coast: solid and hollow blocks, floor beams, interlocking pavers, and construction estimation tools.",
+          ? "Fabricant de préfabriqués béton à Daloa, Côte d'Ivoire : agglos pleins et creux, hourdis de plancher, pavés autobloquants, livrés par camion-grue."
+          : "Precast concrete manufacturer in Daloa, Côte d'Ivoire: solid and hollow blocks, floor beams, interlocking pavers, delivered by crane truck.",
         "telephone": ["+2250707621799", "+2250707857629"],
         "email": "cheicknaconstruction@gmail.com",
         "address": {

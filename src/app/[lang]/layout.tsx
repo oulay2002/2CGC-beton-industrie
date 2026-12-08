@@ -9,7 +9,6 @@ import PwaRegister from "@/components/PwaRegister";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import SyncLang from "@/components/SyncLang";
 import JsonLd from "@/components/JsonLd";
-import IntroSplash from "@/components/IntroSplash";
 import ReviewPrompt from "@/components/ReviewPrompt";
 import Revelateur from "@/components/Revelateur";
 import { locales, type Locale, getDictionary, hasLocale } from "@/lib/dictionaries";
@@ -29,8 +28,8 @@ export async function generateMetadata({
     ? "2CGC Cheickna Construction | Préfabriqués Béton & Génie Civil Daloa"
     : "2CGC Cheickna Construction | Precast Concrete & Civil Engineering Daloa";
   const ogDesc = isFr
-    ? "Fabricant leader de briques pleines & creuses, hourdis de plancher et pavés autobloquants à Daloa (Côte d'Ivoire). Devis immédiat, calculateurs de chantier et livraison express."
-    : "Leading manufacturer of solid & hollow blocks, floor beams and interlocking pavers in Daloa (Ivory Coast). Instant quote, jobsite calculators and fast delivery.";
+    ? "Fabricant d'agglos pleins et creux, hourdis de plancher et pavés autobloquants à Daloa (Côte d'Ivoire). Devis en ligne, calculateurs de chantier, livraison par camion-grue."
+    : "Manufacturer of solid and hollow blocks, floor beams and interlocking pavers in Daloa (Côte d'Ivoire). Online quote, site calculators, crane-truck delivery.";
 
   return {
     title: {
@@ -47,7 +46,7 @@ export async function generateMetadata({
           "centrale à béton Daloa",
           "briques agglos Côte d'Ivoire",
           "brique 20 creuse Daloa",
-          "brique 15 pleine Rc ≥ 4.0 MPa",
+          "brique 15 pleine Daloa",
           "hourdis plancher béton CI",
           "pavés autobloquants prix Daloa",
           "matériaux de construction Haut-Sassandra",
@@ -66,7 +65,7 @@ export async function generateMetadata({
           "concrete batching plant Daloa",
           "concrete blocks Daloa",
           "hollow block 20 Daloa",
-          "Rc ≥ 4.0 MPa solid block 15",
+          "solid block 15 Daloa",
           "floor beams concrete Ivory Coast",
           "interlocking pavers Daloa",
           "building materials Haut-Sassandra",
@@ -154,7 +153,6 @@ export default async function LangLayout({
 
   return (
     <AuthProvider>
-      <IntroSplash />
       <JsonLd lang={locale} />
       <SyncLang lang={locale} />
       <Navigation lang={locale} dict={dict.nav} entrepriseLinks={dict.entrepriseLinks} />

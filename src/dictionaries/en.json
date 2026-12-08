@@ -43,172 +43,89 @@
   "home": {
     "heroH1Line1": "Made in Daloa,",
     "heroH1Line2": "delivered to your site",
-    "heroH1Line3": "Blocks · Floor beams · Paving · Electrification · Drilling",
-    "heroDesc": "Since 2013, our Daloa plant has produced blocks, floor beams and pavers for building sites across Côte d’Ivoire. Delivered by crane truck, unloading included.",
-    "heroCTA1": "Get my quote",
-    "heroCTA2": "View catalogue",
+    "heroH1Line3": "Blocks · Floor beams · Pavers · Electrification · Drilling",
+    "heroDesc": "Since 2013, our Daloa plant has pressed blocks, floor beams and pavers for building sites across western Côte d’Ivoire and beyond. Delivered by crane truck, unloading included.",
+    "heroCTA1": "Request a quote",
+    "heroCTA2": "View the catalogue",
+    "heroReassurance": "Free quote, no commitment",
     "heroScrollLabel": "Scroll",
-    "ticker": [
-      {
-        "label": "UEMOA standards",
-        "sub": "Rc ≥ 4.0 MPa"
-      },
-      {
-        "label": "27 references",
-        "sub": "Blocks · Beam blocks · Pavers"
-      },
-      {
-        "label": "10 blocks / m²",
-        "sub": "450 × 200 mm format"
-      },
-      {
-        "label": "Crane truck",
-        "sub": "Unloading included"
-      },
-      {
-        "label": "Free quote",
-        "sub": "Reply within 1 business day"
-      },
-      {
-        "label": "Daloa",
-        "sub": "Côte d’Ivoire · since 2013"
-      }
-    ],
-    "engagementsBadge": "Our commitments",
     "engagementsTitle": "Why choose 2CGC?",
-    "engagementsDesc": "Recognised expertise serving your most demanding construction projects",
     "engagements": [
       {
-        "title": "Site Delivery",
-        "desc": "Real-time GPS tracking, electronic signature, guaranteed on-time delivery.",
-        "cta": "Learn more"
+        "title": "Crane truck, unloading included",
+        "desc": "Our crane trucks set the pallets exactly where you want them on site. No crew to book for unloading, no blocks broken on the ground.",
+        "cta": "Our commitments"
       },
       {
-        "title": "Instant Quote",
-        "desc": "Smart configurator with automatic calculation of surfaces, pallets and VAT included.",
-        "cta": "Learn more"
+        "title": "Pressed in our Daloa plant",
+        "desc": "Vibrating press, constant mix: square blocks, dry before delivery. Ten block formats, floor beams and pavers come out of the same plant in the Commerce district.",
+        "cta": "View the catalogue"
       },
       {
-        "title": "Certified Quality",
-        "desc": "Blocks compliant with standards, technical data sheets available for download, full traceability.",
-        "cta": "Learn more"
+        "title": "An online quote, a clear price",
+        "desc": "Pick your products and quantities: the quote is calculated online at factory prices. We then get back to you to arrange delivery.",
+        "cta": "Request a quote"
       }
     ],
-    "produitsBadge": "Our range",
-    "produitsTitle": "Featured Products",
-    "voirCatalogue": "View full catalogue",
+    "produitsTitle": "Featured products",
+    "voirCatalogue": "View the full catalogue",
+    "voirProduits": "Catalogue",
     "produits": [
       {
-        "title": "Blocks & Aggregates",
-        "desc": "Solid and hollow blocks for load-bearing walls and partitions. Formats 10, 12, 15 and 20.",
+        "title": "Blocks",
+        "desc": "Solid, hollow and double-cell blocks for load-bearing walls and partitions. Thicknesses 10, 12, 15 and 20 cm.",
         "prix": "260",
-        "unite": "CFA / unit",
-        "tag": "Best-seller"
+        "unite": "CFA / unit"
       },
       {
-        "title": "Floor Beams",
-        "desc": "Concrete floor elements, French and American models. Formats 12, 15, 16 and 20.",
-        "prix": "380",
-        "unite": "CFA / unit",
-        "tag": "New"
+        "title": "Floor beams",
+        "desc": "Concrete floor elements, French and American models. Heights 12, 15, 16 and 20 cm.",
+        "prix": null,
+        "unite": null
       },
       {
-        "title": "Interlocking Paving",
+        "title": "Interlocking pavers",
         "desc": "Coloured Z-shaped pavers for roads and landscaping. Models Z-7, Z-13, Z-14 and Z-6-s.",
-        "prix": "6,500",
-        "unite": "CFA / m²",
-        "tag": "Premium"
+        "prix": null,
+        "unite": null
       }
     ],
     "aPartirDe": "Starting from",
-    "enStock": "In stock",
-    "voirProduits": "View products",
-    "cataloguePdfBadge": "Brochure & Technical Sheets",
-    "cataloguePdfTitle": "Download the Official 2CGC Catalogue (PDF)",
-    "cataloguePdfDesc": "All our products with exact dimensions, real weights, floor beam and paving models, and official pre-tax company prices.",
-    "telechargerPdf": "Download PDF (2 MB)",
-    "ouvrirPdf": "Open full screen",
-    "statsTitle": "2CGC by the numbers",
-    "statsDesc": "Results that speak for themselves",
-    "stats": [
-      {
-        "label": "Catalogue references"
-      },
-      {
-        "label": "Blocks per m² of wall"
-      },
-      {
-        "label": "Families: blocks, beam blocks, pavers"
-      },
-      {
-        "label": "Block length (mm)"
-      }
-    ],
-    "calcBadge": "Free tools",
-    "calcTitle": "Smart Calculators",
-    "calcDesc": "Estimate your needs and plan your project in a few clicks, for free.",
+    "prixSurDevis": "Price on quote",
+    "cataloguePdfTitle": "The 2CGC catalogue as a PDF",
+    "cataloguePdfDesc": "Dimensions, weights and pre-tax prices of our products, to keep on site.",
+    "telechargerPdf": "Download the catalogue (PDF, 2 MB)",
+    "calcTitle": "Site calculators",
+    "calcDesc": "How many blocks for this wall, how many days for this job: two free tools to estimate before you order.",
     "outils": [
       {
-        "title": "Block / m² Calculator",
-        "desc": "Estimate the exact number of blocks or pavers needed for your surface, with breakage margin included.",
-        "cta": "Use the tool"
+        "title": "Block and paver calculator",
+        "desc": "The number of blocks or pavers for your surface, breakage margin included.",
+        "cta": "Calculate"
       },
       {
-        "title": "Construction Time Estimator",
-        "desc": "Evaluate the duration of your project based on surface area, laying type and number of workers.",
-        "cta": "Use the tool"
+        "title": "Construction time estimator",
+        "desc": "How long your job will take, based on surface, laying type and crew size.",
+        "cta": "Estimate"
       }
     ],
-    "b2bBadge": "For professionals only",
-    "b2bTitle1": "Client Area",
-    "b2bTitle2": "Exclusive B2B",
-    "b2bDesc": "Access your dedicated portal with exclusive benefits for construction professionals.",
+    "b2bTitle": "Your client area",
+    "b2bDesc": "One account to find your orders and delivery notes, reorder the same products in a few clicks and earn loyalty points.",
     "b2bFeatures": [
-      "Negotiated rates and personalised discounts",
-      "1-click reorder based on your history",
-      "Real-time order tracking",
-      "Loyalty programme with cumulative points"
+      "Your order history and delivery notes",
+      "Quick reorder from your past orders",
+      "Loyalty programme: points with every order"
     ],
-    "b2bCTA": "Access client area",
-    "dashboardLabel": "Dashboard",
-    "pointsFidelite": "Loyalty points",
-    "pointsAvant": "550 points until the next reward",
-    "remise": "Discount",
-    "commandes": "Orders",
-    "livraisons": "Deliveries",
-    "derniereCommande": "Last order",
-    "livreIlYA": "3 days ago",
-    "livre": "Delivered",
-    "temoignagesBadge": "Testimonials",
-    "temoignagesTitle": "They trust us",
-    "temoignages": [
-      {
-        "nom": "Mr. Koné",
-        "role": "Director, BTP Afrique",
-        "initiale": "K",
-        "couleur": "from-blue-500 to-blue-700",
-        "text": "Always on-time delivery, consistent quality. Our main supplier for 3 years."
-      },
-      {
-        "nom": "Ms. Traoré",
-        "role": "Independent Architect",
-        "initiale": "T",
-        "couleur": "from-emerald-500 to-emerald-700",
-        "text": "The technical data sheets are comprehensive and the quote configurator saves us precious time."
-      },
-      {
-        "nom": "Mr. Diallo",
-        "role": "Site Manager",
-        "initiale": "D",
-        "couleur": "from-purple-500 to-purple-700",
-        "text": "The loyalty programme is a real bonus. Discounts add up quickly on large volumes."
-      }
-    ],
-    "ctaBadge": "Start now",
+    "b2bCTA": "Create an account",
+    "b2bConnexion": "I already have an account",
+    "zonesTitle": "Delivered across the West, and as far as Abidjan",
+    "zonesDesc": "From the Daloa plant, our crane trucks serve the towns of Haut-Sassandra and the neighbouring regions. Lead time depends on distance: we confirm it with the quote.",
+    "zonesSiege": "Plant",
+    "zonesToutes": "All the towns we deliver to",
     "ctaTitle": "Ready to start your project?",
-    "ctaDesc": "Get your personalised quote in a few minutes, directly online.",
-    "ctaDevis": "Create my quote now",
-    "ctaCatalogue": "Browse catalogue",
+    "ctaDesc": "Request your quote online, or write to us directly on WhatsApp.",
+    "ctaDevis": "Request a quote",
+    "ctaWhatsApp": "Write on WhatsApp",
     "formats": {
       "surtitre": "Ten formats, one press",
       "titre": "2CGC block formats",
@@ -225,9 +142,10 @@
       "prixUnite": "F CFA / unit",
       "aller": "Show format",
       "ctaCatalogue": "See the catalogue",
-      "ctaDevis": "Request a quote"
-    },
-    "heroTag": "Industrial plant · Daloa"
+      "ctaDevis": "Request a quote",
+      "pause": "Pause the carousel",
+      "reprendre": "Resume the carousel"
+    }
   },
   "catalogue": {
     "heroBadge": "Daloa Plant • Precast Concrete",
@@ -302,7 +220,7 @@
     "mapTitle": "Find us"
   },
   "footer": {
-    "tagline": "Industrial leader in precast concrete, vibrated bricks, floor beams and interlocking pavers in Côte d'Ivoire. Modern plant in Daloa (Commerce District).",
+    "tagline": "Precast concrete manufacturer in Daloa since 2013: blocks, floor beams and interlocking pavers, delivered by crane truck across western Côte d’Ivoire and as far as Abidjan.",
     "materiaux": "Materials",
     "briquesPleines": "Solid Blocks",
     "briquesCreuses": "Hollow Blocks",
@@ -310,7 +228,7 @@
     "paves": "Interlocking Pavers",
     "cataloguePdf": "Catalogue PDF",
     "outilsEspaces": "Tools & Areas",
-    "devisExpress": "Express Quote",
+    "devisExpress": "Online quote",
     "calcBlocs": "Block/m² Calculator",
     "estimateur": "Pace Estimator",
     "espaceClient": "Dedicated Client Area",
@@ -325,17 +243,9 @@
     "standardDirection": "Switchboard & Management:",
     "heures": "Mon–Sat: 7am–6pm",
     "cgu": "T&Cs",
-    "rgpd": "Data Protection (GDPR)",
+    "rgpd": "Privacy policy",
     "siteMap": "Site map (XML)",
     "robots": "Robots.txt",
-    "copyright": "2026 2CGC — Single-member LLC with capital of 1,000,000 CFA • RCCM: CI DAL 2013 B. 20779 • CC No.: 8104005 C",
-    "normes": "UEMOA standards · Rc ≥ 4.0 MPa",
-    "normesDesc": "Laboratory quality control",
-    "livraison48h": "48h Site Delivery",
-    "livraison48hDesc": "Integrated crane-truck fleet",
-    "facturation": "Pre/Post-tax Billing",
-    "facturationDesc": "Proforma & certified VAT",
-    "accompagnement": "Professional Support",
-    "accompagnementDesc": "BTP advisors at your service"
+    "copyright": "2026 2CGC — Single-member LLC with capital of 1,000,000 CFA • RCCM: CI DAL 2013 B. 20779 • CC No.: 8104005 C"
   }
 }

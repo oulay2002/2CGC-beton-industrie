@@ -202,7 +202,7 @@ export default function ChatBot() {
       {/* Bouton flottant */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 group focus:outline-none"
+        className="hidden md:block fixed bottom-6 right-6 z-40 group focus:outline-none"
         aria-label="Ouvrir le support client 2CGC"
       >
         {/* Pulse glow luxueux */}
@@ -247,8 +247,8 @@ export default function ChatBot() {
         {/* Bulle d'invite discrète desktop */}
         {!isOpen && (
           <div className="hidden lg:flex items-center gap-2 absolute right-full top-1/2 -translate-y-1/2 mr-3 bg-[#002B5B] text-white px-3.5 py-2 rounded-xl shadow-xl border border-white/15 text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none">
-            <span className="font-bold text-[#FFD700]">Conseiller 2CGC</span>
-            <span className="text-white/70">• En ligne</span>
+            <span className="font-bold text-[#FFD700]">Assistant 2CGC</span>
+            <span className="text-white/70">· Réponses automatiques</span>
           </div>
         )}
 
@@ -292,7 +292,7 @@ export default function ChatBot() {
         </div>
         <div>
           <div className="font-bold text-base flex items-center gap-2">
-            <span>Conseiller 2CGC</span>
+            <span>Assistant 2CGC</span>
             <span className="text-[10px] bg-[#FFD700] text-[#002B5B] px-1.5 py-0.5 rounded-full font-black">2CGC</span>
           </div>
           <div className="text-[11px] text-white/70 flex items-center gap-1">

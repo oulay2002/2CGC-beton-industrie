@@ -54,7 +54,7 @@ export default function MobileBottomNav() {
 
   return (
     <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#001D3D]/95 backdrop-blur-xl border-t border-white/15 pb-[env(safe-area-inset-bottom)] shadow-2xl">
-      <nav className="flex items-center justify-around px-2 py-1.5">
+      <nav className="flex items-center justify-around px-2 py-1">
         {navItems.map((item) => {
           const active = isActive(item.href);
           const IconComp = item.icon;
@@ -62,14 +62,14 @@ export default function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl transition-all duration-200 ${
+              className={`flex flex-col items-center justify-center flex-1 min-h-[44px] py-1 rounded-xl transition-all duration-200 ${
                 active
                   ? "text-[#FFD700] scale-105 font-black"
                   : "text-white/60 hover:text-white font-medium"
               }`}
             >
               <IconComp className="w-4 h-4 mb-0.5" />
-              <span className="text-[10px] tracking-tight truncate max-w-[64px] text-center">
+              <span className="text-[11px] tracking-tight truncate max-w-[72px] text-center">
                 {item.label}
               </span>
               {active && (

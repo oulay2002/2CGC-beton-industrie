@@ -106,6 +106,21 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
 
   // Le menu mobile se referme a chaque navigation. Ajuste pendant le rendu :
   // un effet ferait clignoter le menu ouvert le temps d un rendu.
+  // Echap ferme le tiroir mobile, et le fond ne defile pas derriere lui.
+  useEffect(() => {
+    if (!menuMobileOpen) return;
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuMobileOpen(false);
+    };
+    document.addEventListener("keydown", surTouche);
+    const debordement = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", surTouche);
+      document.body.style.overflow = debordement;
+    };
+  }, [menuMobileOpen]);
+
   const [cheminPrecedent, setCheminPrecedent] = useState(pathname);
   if (cheminPrecedent !== pathname) {
     setCheminPrecedent(pathname);
@@ -315,8 +330,9 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
           {/* Bouton burger mobile */}
           <button
             onClick={() => setMenuMobileOpen(!menuMobileOpen)}
-            className="xl:hidden text-white p-2 hover:bg-white/10 rounded-xl transition-colors ring-1 ring-white/15"
+            className="xl:hidden text-white min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors ring-1 ring-white/15"
             aria-label={menuMobileOpen ? dict.fermerMenu : dict.ouvrirMenu}
+            aria-expanded={menuMobileOpen}
           >
             {menuMobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -333,7 +349,12 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
           />
 
           {/* Tiroir */}
-          <div className="absolute top-0 right-0 bottom-0 w-80 bg-[#001D3D] shadow-2xl flex flex-col border-l border-white/10 overflow-y-auto animate-slide-in-left">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={dict.ouvrirMenu}
+            className="absolute top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-[#001D3D] shadow-2xl flex flex-col border-l border-white/10 overflow-y-auto animate-slide-in-left"
+          >
             {/* Header du drawer */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#002B5B]/50">
               <div className="flex items-center gap-2.5">
@@ -362,7 +383,8 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
                 </button>
                 <button
                   onClick={() => setMenuMobileOpen(false)}
-                  className="text-white/60 hover:text-white p-1.5 hover:bg-white/10 rounded-xl transition-colors"
+                  className="text-white/70 hover:text-white p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors"
+                  aria-label={dict.fermerMenu}
                 >
                   <X className="w-5 h-5" />
                 </button>

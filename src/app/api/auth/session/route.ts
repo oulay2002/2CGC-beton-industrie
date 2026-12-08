@@ -29,7 +29,9 @@ export async function GET(req: NextRequest) {
   const session = await verifySessionToken(token);
 
   if (!session) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
+    // « Pas de session » est une reponse normale, pas une erreur : un visiteur
+    // anonyme ne doit pas voir deux 401 dans sa console a chaque page.
+    return NextResponse.json({ authenticated: false });
   }
 
   // Repli sur le contenu du jeton : une base indisponible ne doit pas

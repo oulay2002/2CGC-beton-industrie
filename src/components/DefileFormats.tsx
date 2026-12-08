@@ -30,7 +30,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { ArrowRight, Boxes } from "lucide-react";
+import { ArrowRight, Boxes, Pause, Play } from "lucide-react";
 import { AGGLOS_3D, type GeometrieAgglo, type TeinteBeton } from "@/lib/catalogue-agglos";
 import {
   cadrage,
@@ -107,6 +107,8 @@ interface Labels {
   cotes: { longueur: string; hauteur: string; epaisseur: string };
   prixUnite: string;
   aller: string;
+  pause: string;
+  reprendre: string;
   ctaCatalogue: string;
   ctaDevis: string;
 }
@@ -190,6 +192,9 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   const trajet = useRef<Trajet>({ depart: 0, arrivee: 0, debutMs: 0, dureeMs: 0 });
   /** Avant cet instant, le defile automatique n'avance pas : on a choisi. */
   const repitJusqua = useRef(0);
+  /** Le visiteur a demande l'arret : le bloc finit son trajet et reste la. */
+  const enPauseRef = useRef(false);
+  const [enPause, setEnPause] = useState(false);
   const [affiche, setAffiche] = useState(0);
 
   const montee = useSyncExternalStore(abonnerRien, () => true, () => false);
@@ -255,6 +260,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
         if (poseDepuis < t.debutMs + t.dureeMs) poseDepuis = t.debutMs + t.dureeMs;
         // Le format a tenu assez longtemps : au suivant.
         if (
+          !enPauseRef.current &&
           maintenant - poseDepuis >= DUREE_TENUE_MS &&
           maintenant >= repitJusqua.current
         ) {
@@ -308,6 +314,11 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
     },
     [anime],
   );
+
+  const basculerPause = useCallback(() => {
+    enPauseRef.current = !enPauseRef.current;
+    setEnPause(enPauseRef.current);
+  }, []);
 
   const format = FORMATS[affiche];
   const langue = lang === "fr" ? "fr-FR" : "en-US";
@@ -363,22 +374,36 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
             </div>
 
             {/* Le rail : tous les formats, celui en place marque. */}
-            <ol className="formats-rail mt-6 flex flex-wrap gap-1.5 lg:mt-8" aria-label={labels.titre}>
-              {FORMATS.map((f, i) => (
-                <li key={f.id}>
-                  <button
-                    type="button"
-                    onClick={() => aller(i)}
-                    aria-current={i === affiche ? "true" : undefined}
-                    aria-label={`${labels.aller} ${lang === "fr" ? f.nom : f.nomEn}`}
-                    className={`formats-puce ${i === affiche ? "active" : ""}`}
-                  >
-                    <span className="font-black">{f.epaisseurCm}</span>
-                    <span className="formats-puce-type">{labels.types[f.type]}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <div className="mt-6 flex flex-wrap items-center gap-1.5 lg:mt-8">
+              <ol className="formats-rail flex flex-wrap gap-1.5" aria-label={labels.titre}>
+                {FORMATS.map((f, i) => (
+                  <li key={f.id}>
+                    <button
+                      type="button"
+                      onClick={() => aller(i)}
+                      aria-current={i === affiche ? "true" : undefined}
+                      aria-label={`${labels.aller} ${lang === "fr" ? f.nom : f.nomEn}`}
+                      className={`formats-puce ${i === affiche ? "active" : ""}`}
+                    >
+                      <span className="font-black">{f.epaisseurCm}</span>
+                      <span className="formats-puce-type">{labels.types[f.type]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {anime && (
+                <button
+                  type="button"
+                  onClick={basculerPause}
+                  aria-pressed={enPause}
+                  aria-label={enPause ? labels.reprendre : labels.pause}
+                  title={enPause ? labels.reprendre : labels.pause}
+                  className="formats-pause"
+                >
+                  {enPause ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                </button>
+              )}
+            </div>
 
             <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
               <Link

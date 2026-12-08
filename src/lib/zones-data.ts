@@ -25,7 +25,7 @@ export const ZONES: ZoneData[] = [
     lat: 6.8774,
     lng: -6.4502,
     distanceFromDaloa: 0,
-    deliveryDelay: { fr: "Livraison express sous 24h", en: "Express delivery within 24h" },
+    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
     description: {
       fr: "Siège de 2CGC et usine principale de préfabrication béton. Livraison directe depuis notre parc industriel du Quartier Commerce.",
       en: "2CGC headquarters and main precast concrete factory. Direct delivery from our industrial park in the Commerce district.",
@@ -157,7 +157,7 @@ export const ZONES: ZoneData[] = [
     lat: 6.4928,
     lng: -6.5877,
     distanceFromDaloa: 45,
-    deliveryDelay: { fr: "Livraison express sous 24h", en: "Express delivery within 24h" },
+    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
     description: {
       fr: "Ville voisine de Daloa dans le Haut-Sassandra. Livraison express garantie pour tous les chantiers d'Issia.",
       en: "Neighboring city of Daloa in Haut-Sassandra. Guaranteed express delivery for all construction sites in Issia.",
@@ -557,7 +557,7 @@ export const ZONES: ZoneData[] = [
     lat: 6.9833,
     lng: -6.2833,
     distanceFromDaloa: 22,
-    deliveryDelay: { fr: "Livraison express sous 24h", en: "Express delivery within 24h" },
+    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
     description: {
       fr: "Sous-préfecture du Haut-Sassandra à 22 km de Daloa sur l'axe Bouaflé. Livraison express sous 24h garantie pour tous vos chantiers.",
       en: "Subprefecture of Haut-Sassandra 22 km from Daloa on the Bouaflé road. Guaranteed express delivery within 24h for all jobsites.",
@@ -590,7 +590,7 @@ export const ZONES: ZoneData[] = [
     lat: 6.9272,
     lng: -6.0467,
     distanceFromDaloa: 55,
-    deliveryDelay: { fr: "Livraison sous 24h", en: "Delivery within 24h" },
+    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
     description: {
       fr: "Ville carrefour dynamique de la Marahoué entre Daloa et Bouaflé. 2CGC assure un approvisionnement rapide sous 24h pour tous vos chantiers à Bonon.",
       en: "Dynamic crossroads city in Marahoué between Daloa and Bouaflé. 2CGC provides fast delivery within 24h to all jobsites in Bonon.",
@@ -623,7 +623,7 @@ export const ZONES: ZoneData[] = [
     lat: 7.1511,
     lng: -6.2978,
     distanceFromDaloa: 40,
-    deliveryDelay: { fr: "Livraison express sous 24h", en: "Express delivery within 24h" },
+    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
     description: {
       fr: "Important carrefour du Haut-Sassandra au nord-est de Daloa. 2CGC approvisionne rapidement les chantiers de Bédiala en briques et hourdis.",
       en: "Important crossroads of Haut-Sassandra northeast of Daloa. 2CGC rapidly supplies Bédiala construction sites with blocks and floor beams.",
