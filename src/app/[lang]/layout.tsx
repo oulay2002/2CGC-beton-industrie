@@ -29,7 +29,7 @@ export async function generateMetadata({
     : "2CGC Cheickna Construction | Precast Concrete & Civil Engineering Daloa";
   const ogDesc = isFr
     ? "Fabricant d'agglos pleins et creux, hourdis de plancher et pavés autobloquants à Daloa (Côte d'Ivoire). Devis en ligne, calculateurs de chantier, livraison par camion-grue."
-    : "Manufacturer of solid and hollow blocks, floor beams and interlocking pavers in Daloa (Côte d'Ivoire). Online quote, site calculators, crane-truck delivery.";
+    : "Manufacturer of solid and hollow blocks, floor blocks and interlocking pavers in Daloa (Côte d'Ivoire). Online quote, site calculators, crane-truck delivery.";
 
   return {
     title: {
@@ -66,7 +66,7 @@ export async function generateMetadata({
           "concrete blocks Daloa",
           "hollow block 20 Daloa",
           "solid block 15 Daloa",
-          "floor beams concrete Ivory Coast",
+          "floor blocks concrete Ivory Coast",
           "interlocking pavers Daloa",
           "building materials Haut-Sassandra",
           "construction quote Daloa",

@@ -3,7 +3,10 @@
 import Link from "next/link";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
-import { ZONES } from "@/lib/zones-data";
+import { ZONES, livraisonDeZone } from "@/lib/zones-data";
+import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
+import { PRIX_HOURDIS } from "@/lib/catalogue-hourdis";
+import { PRIX_PAVES } from "@/lib/catalogue-paves";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
 import DefileFormats from "@/components/DefileFormats";
 import Inclinable from "@/components/Inclinable";
@@ -34,24 +37,39 @@ const ZONES_ACCUEIL = VILLES_ACCUEIL.map((slug) => ZONES.find((z) => z.slug === 
 );
 
 // Trois familles, trois photos du catalogue, et pour chacune ce que le
-// catalogue sait : les formats.
+// catalogue sait : les formats et le prix d'entree, lus dans les modules
+// pour qu'un prix change ici en meme temps qu'au catalogue et au devis.
 const PRODUITS_VISUELS = [
   {
+    cat: "agglos",
     src: "/images/produits-detoures/agglo-27.webp",
     cadre: "detoure" as const,
     spec: "10 · 12 · 15 · 20 cm",
+    prixMin: Math.min(...AGGLOS_CATALOGUE.map((a) => a.prix)),
   },
   {
+    cat: "hourdis",
     src: "/images/produits/page_1_img_15.jpeg",
     cadre: "fond-blanc" as const,
     spec: "12 · 15 · 16 · 20 cm",
+    prixMin: PRIX_HOURDIS.min,
   },
   {
+    cat: "paves",
     src: "/images/produits/page_3_img_3.jpeg",
     cadre: "plein" as const,
     spec: "Z-7 · Z-13 · Z-14 · Z-6-s",
+    prixMin: PRIX_PAVES.nonColore,
   },
 ];
+
+// Le prix du camion vers une ville, tel que le devis le compte.
+function tarifVille(zone: (typeof ZONES)[number], lang: Locale): string {
+  const l = livraisonDeZone(zone);
+  if (!l) return lang === "en" ? "Transport on quote" : "Transport sur devis";
+  if (l.tarifParCamion === 0) return lang === "en" ? "Free delivery" : "Livraison offerte";
+  return `${l.tarifParCamion.toLocaleString(lang === "en" ? "en-US" : "fr-FR")} FCFA / ${lang === "en" ? "truck" : "camion"}`;
+}
 
 // ─── Composant client ─────────────────────────────────────────────────────────
 
@@ -194,7 +212,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
               return (
                 <Inclinable key={i} reveal="poser" className="h-full">
                   <Link
-                    href={`/${lang}/catalogue`}
+                    href={`/${lang}/catalogue?cat=${v.cat}`}
                     className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#002B5B]/10"
                   >
                     <span className="reflet" aria-hidden="true" />
@@ -226,17 +244,15 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                       <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5563]">{p.desc}</p>
 
                       <div className="mt-5 flex items-end justify-between gap-4 border-t border-[#E2E8F0] pt-4">
-                        {p.prix ? (
-                          <div>
-                            <div className="text-[11px] uppercase tracking-wider text-[#4B5563]">
-                              {dict.aPartirDe}
-                            </div>
-                            <div className="font-mono text-2xl font-black text-[#002B5B]">{p.prix}</div>
-                            <div className="text-xs text-[#4B5563]">{p.unite}</div>
+                        <div>
+                          <div className="text-xs uppercase tracking-wider text-[#4B5563]">
+                            {dict.aPartirDe}
                           </div>
-                        ) : (
-                          <div className="text-sm font-bold text-[#002B5B]">{dict.prixSurDevis}</div>
-                        )}
+                          <div className="chiffre text-2xl font-black text-[#002B5B]">
+                            {v.prixMin.toLocaleString(lang === "en" ? "en-US" : "fr-FR")}
+                          </div>
+                          <div className="text-xs text-[#4B5563]">{p.unite}</div>
+                        </div>
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#002B5B]">
                           <span>{dict.voirProduits}</span>
                           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -360,8 +376,11 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                     <span className="block text-lg font-black text-[#002B5B]">{zone.name}</span>
                     <span className="block text-xs text-[#4B5563]">{zone.region}</span>
                   </span>
-                  <span className="tabulaire shrink-0 font-mono text-sm font-bold text-[#002B5B]">
-                    {zone.distanceFromDaloa === 0 ? dict.zonesSiege : `${zone.distanceFromDaloa} km`}
+                  <span className="shrink-0 text-right">
+                    <span className="chiffre block text-sm font-bold text-[#002B5B]">
+                      {zone.distanceFromDaloa === 0 ? dict.zonesSiege : `${zone.distanceFromDaloa} km`}
+                    </span>
+                    <span className="chiffre block text-xs text-[#4B5563]">{tarifVille(zone, lang)}</span>
                   </span>
                 </Link>
               </li>

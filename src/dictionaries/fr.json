@@ -2,7 +2,7 @@
   "locale": "fr",
   "meta": {
     "title": "2CGC - Cheickna Construction et Génie Civil | Daloa",
-    "description": "Agglos, hourdis et pavés fabriqués à Daloa. Calculateurs de chantier, demande de devis en ligne et livraison en Côte d'Ivoire."
+    "description": "Agglos, hourdis et pavés fabriqués à Daloa. Calculateurs de chantier, demande de devis en ligne et livraison dans le Grand Ouest, jusqu'à Abidjan."
   },
   "nav": {
     "entreprise": "L'ENTREPRISE",
@@ -44,7 +44,7 @@
     "heroH1Line1": "Fabriqués à Daloa,",
     "heroH1Line2": "livrés sur votre chantier",
     "heroH1Line3": "Agglos · Hourdis · Pavés · Électrification · Forage",
-    "heroDesc": "Depuis 2013, notre usine de Daloa presse agglos, hourdis et pavés pour les chantiers du Grand Ouest et de toute la Côte d’Ivoire. Livraison par camion-grue, déchargement compris.",
+    "heroDesc": "Depuis 2013, notre usine de Daloa presse agglos, hourdis et pavés pour les chantiers du Grand Ouest, et les livre jusqu’à Abidjan et San Pedro. Livraison par camion-grue, déchargement compris.",
     "heroCTA1": "Demander un devis",
     "heroCTA2": "Voir le catalogue",
     "heroReassurance": "Devis gratuit, sans engagement",
@@ -53,17 +53,17 @@
     "engagements": [
       {
         "title": "Camion-grue, déchargement compris",
-        "desc": "Nos camions-grues posent les palettes là où vous les voulez sur le chantier. Pas de main-d’œuvre à prévoir pour décharger, pas de blocs cassés au sol.",
+        "desc": "Le camion-grue pose les palettes sur le chantier, pas au bord de la route. Le déchargement est compris dans le transport, compté par camion de 15 t.",
         "cta": "Nos engagements"
       },
       {
         "title": "Pressés en usine, à Daloa",
-        "desc": "Presse vibrante, dosage constant : des agglos d’équerre, secs avant livraison. Dix formats d’agglos, hourdis et pavés sortent de la même usine, au Quartier Commerce.",
+        "desc": "Presse vibrante, production régulière : dix formats d’agglos, quatre hourdis et quatre formes de pavés sortent de la même usine, au Quartier Commerce de Daloa.",
         "cta": "Voir le catalogue"
       },
       {
         "title": "Un devis en ligne, un prix clair",
-        "desc": "Choisissez vos produits et vos quantités : le devis se calcule en ligne, au tarif usine. Nous vous recontactons ensuite pour organiser la livraison.",
+        "desc": "Choisissez vos produits, vos quantités et votre zone de livraison : le devis affiche le prix catalogue et le transport par camion. L’usine confirme le prix et le délai dans sa réponse.",
         "cta": "Demander un devis"
       }
     ],
@@ -74,24 +74,20 @@
       {
         "title": "Agglos",
         "desc": "Pleins, creux et double alvéoles, pour murs porteurs et cloisons. Épaisseurs 10, 12, 15 et 20 cm.",
-        "prix": "260",
         "unite": "F CFA / unité"
       },
       {
         "title": "Hourdis",
         "desc": "Éléments de plancher en béton, modèles français et américains. Hauteurs 12, 15, 16 et 20 cm.",
-        "prix": null,
-        "unite": null
+        "unite": "F CFA / unité"
       },
       {
         "title": "Pavés autobloquants",
-        "desc": "Pavés en Z colorés pour voiries et aménagements. Modèles Z-7, Z-13, Z-14 et Z-6-s.",
-        "prix": null,
-        "unite": null
+        "desc": "Quatre formes autobloquantes, colorées ou non, en 6 et 8 cm : Z-7, Z-13, Z-14 et Z-6-s.",
+        "unite": "F CFA / m²"
       }
     ],
     "aPartirDe": "À partir de",
-    "prixSurDevis": "Prix sur devis",
     "cataloguePdfTitle": "Le catalogue 2CGC en PDF",
     "cataloguePdfDesc": "Dimensions, poids et tarifs HT de nos produits, à garder sur le chantier.",
     "telechargerPdf": "Télécharger le catalogue (PDF, 2 Mo)",
@@ -119,7 +115,7 @@
     "b2bCTA": "Créer un compte",
     "b2bConnexion": "J’ai déjà un compte",
     "zonesTitle": "Livrés dans le Grand Ouest, et jusqu’à Abidjan",
-    "zonesDesc": "Depuis l’usine de Daloa, nos camions-grues desservent les villes du Haut-Sassandra et des régions voisines. Le délai dépend de la distance : nous le confirmons avec le devis.",
+    "zonesDesc": "Depuis l’usine de Daloa, le camion de 15 t dessert le Haut-Sassandra, le Grand Ouest, et jusqu’à Abidjan et San Pedro. Le transport se compte par camion, au tarif affiché pour chaque ville ; le délai est confirmé avec le devis.",
     "zonesSiege": "Usine",
     "zonesToutes": "Toutes les villes desservies",
     "ctaTitle": "Prêt à démarrer votre chantier ?",

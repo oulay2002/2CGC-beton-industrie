@@ -25,7 +25,7 @@ export default function JsonLd({ lang }: JsonLdProps) {
         "image": `${siteUrl}/images/produits/photos-site/bloc-10.jpg`,
         "description": isFr
           ? "Fabricant de préfabriqués béton à Daloa, Côte d'Ivoire : agglos pleins et creux, hourdis de plancher, pavés autobloquants, livrés par camion-grue."
-          : "Precast concrete manufacturer in Daloa, Côte d'Ivoire: solid and hollow blocks, floor beams, interlocking pavers, delivered by crane truck.",
+          : "Precast concrete manufacturer in Daloa, Côte d'Ivoire: solid and hollow blocks, floor blocks, interlocking pavers, delivered by crane truck.",
         "telephone": ["+2250707621799", "+2250707857629"],
         "email": "cheicknaconstruction@gmail.com",
         "address": {

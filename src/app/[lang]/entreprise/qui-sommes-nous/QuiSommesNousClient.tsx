@@ -398,7 +398,7 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
               </div>
               <p className="text-white/70 text-xs">
                 {isEn
-                  ? "Use our online form to estimate your needs for blocks, floor beams and pavers; 2CGC confirms the final quote."
+                  ? "Use our online form to estimate your needs for blocks, floor blocks and pavers; 2CGC confirms the final quote."
                   : "Utilisez notre formulaire en ligne pour estimer vos besoins en agglos, hourdis et pavés ; 2CGC vous confirme le devis définitif."}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">

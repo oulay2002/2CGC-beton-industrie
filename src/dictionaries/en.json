@@ -2,7 +2,7 @@
   "locale": "en",
   "meta": {
     "title": "2CGC - Cheickna Construction & Civil Engineering | Daloa",
-    "description": "Concrete blocks, floor beams and pavers made in Daloa. Construction calculators, online quote requests and delivery across Côte d'Ivoire."
+    "description": "Concrete blocks, floor blocks and pavers made in Daloa. Construction calculators, online quote requests and delivery across the West, as far as Abidjan."
   },
   "nav": {
     "entreprise": "THE COMPANY",
@@ -43,8 +43,8 @@
   "home": {
     "heroH1Line1": "Made in Daloa,",
     "heroH1Line2": "delivered to your site",
-    "heroH1Line3": "Blocks · Floor beams · Pavers · Electrification · Drilling",
-    "heroDesc": "Since 2013, our Daloa plant has pressed blocks, floor beams and pavers for building sites across western Côte d’Ivoire and beyond. Delivered by crane truck, unloading included.",
+    "heroH1Line3": "Blocks · Floor blocks · Pavers · Electrification · Drilling",
+    "heroDesc": "Since 2013, our Daloa plant has pressed blocks, floor blocks and pavers for building sites in western Côte d’Ivoire, and delivers them as far as Abidjan and San Pedro. Delivered by crane truck, unloading included.",
     "heroCTA1": "Request a quote",
     "heroCTA2": "View the catalogue",
     "heroReassurance": "Free quote, no commitment",
@@ -53,17 +53,17 @@
     "engagements": [
       {
         "title": "Crane truck, unloading included",
-        "desc": "Our crane trucks set the pallets exactly where you want them on site. No crew to book for unloading, no blocks broken on the ground.",
+        "desc": "The crane truck sets the pallets on your site, not at the roadside. Unloading is included in the transport, which is counted per 15 t truck.",
         "cta": "Our commitments"
       },
       {
         "title": "Pressed in our Daloa plant",
-        "desc": "Vibrating press, constant mix: square blocks, dry before delivery. Ten block formats, floor beams and pavers come out of the same plant in the Commerce district.",
+        "desc": "Vibrating press, steady production: ten block formats, four floor blocks and four paver shapes come out of the same plant in the Commerce district of Daloa.",
         "cta": "View the catalogue"
       },
       {
         "title": "An online quote, a clear price",
-        "desc": "Pick your products and quantities: the quote is calculated online at factory prices. We then get back to you to arrange delivery.",
+        "desc": "Pick your products, quantities and delivery zone: the quote shows the catalogue price and the transport per truck. The plant confirms the price and lead time in its reply.",
         "cta": "Request a quote"
       }
     ],
@@ -74,24 +74,20 @@
       {
         "title": "Blocks",
         "desc": "Solid, hollow and double-cell blocks for load-bearing walls and partitions. Thicknesses 10, 12, 15 and 20 cm.",
-        "prix": "260",
-        "unite": "CFA / unit"
+        "unite": "F CFA / unit"
       },
       {
-        "title": "Floor beams",
+        "title": "Floor blocks",
         "desc": "Concrete floor elements, French and American models. Heights 12, 15, 16 and 20 cm.",
-        "prix": null,
-        "unite": null
+        "unite": "F CFA / unit"
       },
       {
         "title": "Interlocking pavers",
-        "desc": "Coloured Z-shaped pavers for roads and landscaping. Models Z-7, Z-13, Z-14 and Z-6-s.",
-        "prix": null,
-        "unite": null
+        "desc": "Four interlocking shapes, coloured or plain, 6 and 8 cm thick: Z-7, Z-13, Z-14 and Z-6-s.",
+        "unite": "F CFA / m²"
       }
     ],
     "aPartirDe": "Starting from",
-    "prixSurDevis": "Price on quote",
     "cataloguePdfTitle": "The 2CGC catalogue as a PDF",
     "cataloguePdfDesc": "Dimensions, weights and pre-tax prices of our products, to keep on site.",
     "telechargerPdf": "Download the catalogue (PDF, 2 MB)",
@@ -119,7 +115,7 @@
     "b2bCTA": "Create an account",
     "b2bConnexion": "I already have an account",
     "zonesTitle": "Delivered across the West, and as far as Abidjan",
-    "zonesDesc": "From the Daloa plant, our crane trucks serve the towns of Haut-Sassandra and the neighbouring regions. Lead time depends on distance: we confirm it with the quote.",
+    "zonesDesc": "From the Daloa plant, the 15 t truck serves Haut-Sassandra, the West, and as far as Abidjan and San Pedro. Transport is counted per truck, at the rate shown for each town; the lead time is confirmed with the quote.",
     "zonesSiege": "Plant",
     "zonesToutes": "All the towns we deliver to",
     "ctaTitle": "Ready to start your project?",
@@ -178,7 +174,7 @@
     "mapTitle": "Find us"
   },
   "footer": {
-    "tagline": "Precast concrete manufacturer in Daloa since 2013: blocks, floor beams and interlocking pavers, delivered by crane truck across western Côte d’Ivoire and as far as Abidjan.",
+    "tagline": "Precast concrete manufacturer in Daloa since 2013: blocks, floor blocks and interlocking pavers, delivered by crane truck across western Côte d’Ivoire and as far as Abidjan.",
     "materiaux": "Materials",
     "briquesPleines": "Solid blocks",
     "briquesCreuses": "Hollow blocks",

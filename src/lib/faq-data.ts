@@ -63,7 +63,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     cat: "produits",
     q: {
       fr: "Quelle est la différence entre les hourdis français et américains ?",
-      en: "What is the difference between French and American type floor beams (hourdis)?",
+      en: "What is the difference between French and American type floor blocks (hourdis)?",
     },
     a: {
       fr: "Ce sont deux profils d'entrevous pour planchers à poutrelles. Au catalogue 2CGC, les hourdis français font 12 et 15 cm d'épaisseur (50 × 12 × 20 et 50 × 15 × 20 cm, 18 et 19 kg) et les américains 16 et 20 cm (50 × 16 × 20 et 50 × 20 × 20 cm). L'épaisseur à retenir est celle du plancher prévu par votre maçon ou votre bureau d'études.",

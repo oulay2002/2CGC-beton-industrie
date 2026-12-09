@@ -14,7 +14,7 @@ const SERVICES = {
     },
     description: {
       fr: "Gamme complète de agglos pleins et creux, hourdis de plancher et pavés autobloquants. Fiches techniques, dimensions et tarifs.",
-      en: "Full range of solid and hollow blocks, floor beams and interlocking pavers. Technical specifications, dimensions and pricing.",
+      en: "Full range of solid and hollow blocks, floor blocks and interlocking pavers. Technical specifications, dimensions and pricing.",
     },
     serviceType: {
       fr: "Vente de préfabriqués béton",
