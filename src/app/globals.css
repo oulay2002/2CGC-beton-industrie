@@ -758,3 +758,15 @@ time {
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
+
+/* A l'impression, tout ce qui attendait d'entrer dans la fenetre est la :
+   une page enregistree en PDF ne doit pas sortir vide sous la premiere rangee. */
+@media print {
+  .motion-prete [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}

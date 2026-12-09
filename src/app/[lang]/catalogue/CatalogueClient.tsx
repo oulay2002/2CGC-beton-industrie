@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Locale } from "@/lib/dictionaries";
-import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
+import { AGGLOS_CATALOGUE, AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos";
+import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
 import { ArrowRight, Download } from "lucide-react";
 
 // ─── Données produits ─────────────────────────────────────────────────────────
@@ -17,6 +18,14 @@ const TAUX_TVA = 0.18;
 // volume, le devis les reprend, et deux listes qui doivent concorder
 // finissent par diverger.
 const AGGLOS = AGGLOS_CATALOGUE;
+
+// Combien d'agglos pour un metre carre de mur, joints compris : la premiere
+// question du particulier, deduite des cotes relevees plutot que recopiee.
+const PAR_M2 = new Map(AGGLOS_3D.map((f) => [f.id, Math.round(agglosParM2(f))]));
+
+const TELEPHONE = ENTREPRISE_INFO.telephone1;
+const TELEPHONE_LIEN = "tel:" + TELEPHONE.replace(/[^0-9+]/g, "");
+const WHATSAPP_LIEN = "https://wa.me/" + TELEPHONE.replace(/[^0-9]/g, "");
 
 // Hourdis et paves sortent bien de l'usine, mais aucune reference n'a encore
 // ete mesuree ni photographiee piece par piece. Tant que ce n'est pas fait,
@@ -67,12 +76,12 @@ const NOMS_EN: Record<string, string> = {
 };
 
 const DESCRIPTIONS_EN: Record<string, string> = {
-  "1": "Robust solid block for load-bearing walls and foundations.",
+  "1": "Solid block for load-bearing walls and foundations.",
   "2": "Hollow block for partitions and elevation walls.",
   "3": "Solid block for reinforced intermediate walls.",
-  "4": "Lightweight and versatile hollow block.",
+  "4": "Hollow block for partitions and elevations.",
   "5": "Thin solid block for partition walls.",
-  "6": "Economical thin hollow block.",
+  "6": "Thin hollow block for partitions.",
   "7": "Very thin hollow block for partition linings.",
   "25": "Double-cell hollow block, thin format for partitions.",
   "26": "Double-cell hollow block for elevation walls.",
@@ -146,6 +155,11 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
     } satisfies Record<Filtre, string>,
     dims: isFr ? "Cotes" : "Dimensions",
     poids: isFr ? "Poids" : "Weight",
+    parM2: isFr ? "Par m² de mur" : "Per m² of wall",
+    calculer: isFr ? "Calculer mon mur" : "Size my wall",
+    question: isFr ? "Une question sur un format ou une livraison ?" : "A question about a format or a delivery?",
+    appeler: isFr ? "Appelez le" : "Call",
+    ecrire: isFr ? "écrivez sur WhatsApp" : "write on WhatsApp",
     htUnite: isFr ? "FCFA HT / unité" : "CFA before tax / unit",
     ttc: isFr ? "FCFA TTC (TVA 18 %)" : "CFA incl. 18% VAT",
     surDemande: isFr ? "Sur demande" : "On request",
@@ -168,7 +182,7 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
         <div className="absolute inset-0 grid-pattern opacity-10" />
         <div className="max-w-6xl mx-auto relative z-10">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3">{t.titre}</h1>
-          <p className="text-white/75 text-sm sm:text-base max-w-xl leading-relaxed">{t.desc}</p>
+          <p className="text-white/75 text-sm sm:text-base max-w-xl leading-relaxed [text-wrap:pretty]">{t.desc}</p>
         </div>
       </section>
 
@@ -216,7 +230,7 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
         <div ref={grilleRef} id="produits" className="max-w-6xl mx-auto scroll-mt-[124px]">
           <p
             aria-live="polite"
-            className="text-xs text-[#4B5563] mb-6 uppercase tracking-wider font-semibold"
+            className="text-xs text-[#4B5563] mb-6 uppercase tracking-wider font-semibold [text-wrap:pretty]"
           >
             {t.etat[filtre]}
           </p>
@@ -242,7 +256,7 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
 
                   <div className="p-4 flex flex-col flex-1">
                     <h2 className="font-black text-[#002B5B] text-base mb-1">{nom}</h2>
-                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1">{description}</p>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1 [text-wrap:pretty]">{description}</p>
 
                     <dl className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 chiffre">
                       <div className="flex justify-between gap-3">
@@ -253,7 +267,19 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                         <dt className="text-[#4B5563]">{t.poids}</dt>
                         <dd className="font-bold text-[#002B5B]">{produit.specs.poids}</dd>
                       </div>
+                      {PAR_M2.has(produit.id) && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[#4B5563]">{t.parM2}</dt>
+                          <dd className="font-bold text-[#002B5B]">≈ {PAR_M2.get(produit.id)}</dd>
+                        </div>
+                      )}
                     </dl>
+                    <Link
+                      href={`/${lang}/calculateurs/blocs-m2`}
+                      className="self-start inline-flex items-center min-h-[44px] -mt-2 mb-1 text-xs font-bold text-[#002B5B] underline underline-offset-4 decoration-[#002B5B]/40 hover:decoration-[#002B5B]"
+                    >
+                      {t.calculer}
+                    </Link>
 
                     <div className="mb-3 pt-2 border-t border-slate-100">
                       <div className="flex items-baseline gap-1.5">
@@ -300,7 +326,7 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
 
                   <div className="p-4 flex flex-col flex-1">
                     <h2 className="font-black text-[#002B5B] text-base mb-1">{texte.nom}</h2>
-                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1">{texte.texte}</p>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1 [text-wrap:pretty]">{texte.texte}</p>
 
                     <div className="mb-3 pt-2 border-t border-slate-100">
                       <span className="text-xs uppercase tracking-wider font-bold text-[#4B5563]">{t.surDemande}</span>
@@ -319,6 +345,18 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
               );
             })}
           </div>
+
+          <p className="mt-10 text-sm text-[#4B5563] leading-relaxed [text-wrap:pretty]">
+            {t.question} {t.appeler}{" "}
+            <a href={TELEPHONE_LIEN} className="chiffre font-semibold text-[#002B5B] underline underline-offset-4 whitespace-nowrap">
+              {TELEPHONE}
+            </a>{" "}
+            {isFr ? "ou" : "or"}{" "}
+            <a href={WHATSAPP_LIEN} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#002B5B] underline underline-offset-4">
+              {t.ecrire}
+            </a>
+            .
+          </p>
         </div>
       </section>
 

@@ -147,48 +147,6 @@
       "reprendre": "Resume the carousel"
     }
   },
-  "catalogue": {
-    "heroBadge": "Daloa Plant • Precast Concrete",
-    "heroSub": "2CGC CHEICKNA range",
-    "title": "Catalogue",
-    "desc24": "references with exact dimensions and unit weights.",
-    "telechargerPdf": "Download PDF (2 MB)",
-    "ouvrirPdf": "Open",
-    "toutesCategories": "All",
-    "categories": {
-      "agglos": "Blocks",
-      "hourdis": "Floor Beams",
-      "paves": "Paving"
-    },
-    "categoriesDesc": {
-      "agglos": "Solid and hollow concrete blocks",
-      "hourdis": "Concrete floor elements",
-      "paves": "Interlocking and decorative pavers"
-    },
-    "aPartirDe": "Starting from",
-    "enStock": "In stock",
-    "unites": "units",
-    "demanderDevis": "Request a quote",
-    "specsTechniques": "Technical specs",
-    "dimensions": "Dimensions",
-    "poids": "Weight",
-    "stockDisponible": "Available stock",
-    "impactCo2": "CO₂ impact",
-    "affichageGrille": "Grid",
-    "affichageListe": "List",
-    "filtres": "Filters",
-    "rechercherProduit": "Search a product...",
-    "trierPar": "Sort by",
-    "prixCroissant": "Price ascending",
-    "prixDecroissant": "Price descending",
-    "nomAz": "Name A-Z",
-    "produitsTrouves": "product(s) found",
-    "ctaBadge": "From the Daloa plant",
-    "ctaTitle": "A project? Get your quote in 2 minutes",
-    "ctaDesc": "Our teams automatically calculate the quantity, pre/post-tax price and delivery times.",
-    "ctaButton": "Express Quote",
-    "ctaPdf": "Catalogue PDF (2 MB)"
-  },
   "contact": {
     "heroBadge": "Daloa, Côte d'Ivoire",
     "heroTitle": "Contact us",

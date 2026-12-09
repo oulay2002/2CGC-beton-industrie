@@ -147,48 +147,6 @@
       "reprendre": "Reprendre le défilé"
     }
   },
-  "catalogue": {
-    "heroBadge": "Usine de Daloa • Préfabriqués Béton",
-    "heroSub": "Gamme 2CGC CHEICKNA",
-    "title": "Catalogue",
-    "desc24": "références avec dimensions exactes et poids unitaires.",
-    "telechargerPdf": "Télécharger PDF (2 Mo)",
-    "ouvrirPdf": "Ouvrir",
-    "toutesCategories": "Tout",
-    "categories": {
-      "agglos": "Agglos",
-      "hourdis": "Hourdis",
-      "paves": "Pavés"
-    },
-    "categoriesDesc": {
-      "agglos": "Blocs de béton pleins et creux",
-      "hourdis": "Éléments de plancher en béton",
-      "paves": "Pavés autobloquants et décoratifs"
-    },
-    "aPartirDe": "À partir de",
-    "enStock": "En stock",
-    "unites": "unités",
-    "demanderDevis": "Demander un devis",
-    "specsTechniques": "Specs techniques",
-    "dimensions": "Dimensions",
-    "poids": "Poids",
-    "stockDisponible": "Stock disponible",
-    "impactCo2": "Impact CO₂",
-    "affichageGrille": "Grille",
-    "affichageListe": "Liste",
-    "filtres": "Filtres",
-    "rechercherProduit": "Rechercher un produit...",
-    "trierPar": "Trier par",
-    "prixCroissant": "Prix croissant",
-    "prixDecroissant": "Prix décroissant",
-    "nomAz": "Nom A-Z",
-    "produitsTrouves": "produit(s) trouvé(s)",
-    "ctaBadge": "Depuis l'usine de Daloa",
-    "ctaTitle": "Un projet ? Obtenez votre devis en 2 minutes",
-    "ctaDesc": "Nos équipes calculent automatiquement la quantité, le prix HT/TTC et les délais de livraison.",
-    "ctaButton": "Devis Express",
-    "ctaPdf": "Catalogue PDF (2 Mo)"
-  },
   "contact": {
     "heroBadge": "Daloa, Côte d'Ivoire",
     "heroTitle": "Contactez-nous",

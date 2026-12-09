@@ -22,12 +22,12 @@ export interface ProduitCatalogue {
 }
 
 export const AGGLOS_CATALOGUE: ProduitCatalogue[] = [
-  { id: "1", categorie: "agglos", image: "/images/produits/page_0_img_12.jpeg", nom: "Agglo 20 Plein", description: "Agglo plein robuste pour murs porteurs et fondations.", prix: 570, unite: "unité", specs: { dimensions: "450x200x200mm", poids: "36 kg" } },
+  { id: "1", categorie: "agglos", image: "/images/produits/page_0_img_12.jpeg", nom: "Agglo 20 Plein", description: "Agglo plein pour murs porteurs et fondations.", prix: 570, unite: "unité", specs: { dimensions: "450x200x200mm", poids: "36 kg" } },
   { id: "2", categorie: "agglos", image: "/images/produits/page_0_img_13.jpeg", nom: "Agglo 20 Creux", description: "Agglo creux pour cloisons et murs d'élévation.", prix: 470, unite: "unité", specs: { dimensions: "450x200x200mm", poids: "18 kg" } },
   { id: "3", categorie: "agglos", image: "/images/produits/page_0_img_14.jpeg", nom: "Agglo 15 Plein", description: "Agglo plein pour murs intermédiaires renforcés.", prix: 460, unite: "unité", specs: { dimensions: "450x150x200mm", poids: "28 kg" } },
-  { id: "4", categorie: "agglos", image: "/images/produits/page_0_img_15.jpeg", nom: "Agglo 15 Creux", description: "Agglo creux léger et polyvalent.", prix: 330, unite: "unité", specs: { dimensions: "450x150x200mm", poids: "16 kg" } },
-  { id: "5", categorie: "agglos", image: "/images/produits/page_1_img_12.jpeg", nom: "Agglo 12 Plein", description: "Agglo plein fin pour cloisons phoniques.", prix: 430, unite: "unité", specs: { dimensions: "450x120x200mm", poids: "20 kg" } },
-  { id: "6", categorie: "agglos", image: "/images/produits/page_1_img_13.jpeg", nom: "Agglo 12 Creux", description: "Agglo creux fin, économique.", prix: 300, unite: "unité", specs: { dimensions: "450x120x200mm", poids: "14 kg" } },
+  { id: "4", categorie: "agglos", image: "/images/produits/page_0_img_15.jpeg", nom: "Agglo 15 Creux", description: "Agglo creux pour cloisons et élévations.", prix: 330, unite: "unité", specs: { dimensions: "450x150x200mm", poids: "16 kg" } },
+  { id: "5", categorie: "agglos", image: "/images/produits/page_1_img_12.jpeg", nom: "Agglo 12 Plein", description: "Agglo plein fin pour cloisons.", prix: 430, unite: "unité", specs: { dimensions: "450x120x200mm", poids: "20 kg" } },
+  { id: "6", categorie: "agglos", image: "/images/produits/page_1_img_13.jpeg", nom: "Agglo 12 Creux", description: "Agglo creux fin pour cloisons.", prix: 300, unite: "unité", specs: { dimensions: "450x120x200mm", poids: "14 kg" } },
   { id: "7", categorie: "agglos", image: "/images/produits/page_1_img_14.jpeg", nom: "Agglo 10 Creux", description: "Agglo creux très fin pour doublages.", prix: 260, unite: "unité", specs: { dimensions: "450x100x200mm", poids: "12 kg" } },
 
   // Agglos double alvéoles — relevé client du 27/10/2026 (Keita Briques).
