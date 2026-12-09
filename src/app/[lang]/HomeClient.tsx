@@ -17,9 +17,10 @@ interface HomePageProps {
 
 // ─── Donnees de la page ───────────────────────────────────────────────────────
 
-// La cour de l'usine, sous le voile de nuit : la seule photo reelle que l'on
-// ait du lieu. L'ancien `hero-bg.jpg` etait une image de synthese.
-const PHOTO_COUR = "/images/produits/photos-site/bloc-10.jpg";
+// La cour de l'usine, sous le voile de nuit. `hero-bg.jpg` est une image de
+// synthese (choix de l'utilisateur, 9 dec 2026) : la photo reelle du lieu,
+// `produits/photos-site/bloc-10.jpg`, ne montrait qu'un agglo au sol.
+const PHOTO_COUR = "/images/hero-bg.jpg";
 
 const TEL_LIEN = `tel:${ENTREPRISE_INFO.telephone1.replace(/\s/g, "")}`;
 const WHATSAPP_LIEN =
@@ -71,7 +72,7 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       <section className="grain relative flex min-h-[92svh] items-center overflow-hidden bg-[#07162B] px-4 pb-16 pt-28 text-white md:px-6 md:pb-24 md:pt-32">
         <div
           className="hero-fond absolute inset-0 bg-cover bg-no-repeat"
-          style={{ backgroundImage: `url('${PHOTO_COUR}')`, backgroundPosition: "center 70%" }}
+          style={{ backgroundImage: `url('${PHOTO_COUR}')`, backgroundPosition: "center 62%" }}
           aria-hidden="true"
         />
         {/* Le voile de nuit : opaque en haut, la cour reparait vers le bas. */}
