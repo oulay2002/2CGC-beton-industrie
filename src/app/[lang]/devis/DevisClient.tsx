@@ -10,7 +10,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Download, Loader2, Lock, MessageCircle, Plus, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
-import { AGGLOS_3D, AGGLOS_CATALOGUE, agglosParM2 } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, AGGLOS_CATALOGUE, agglosParM2, analyserCotes } from "@/lib/catalogue-agglos";
+import { HOURDIS_CATALOGUE, POIDS_HOURDIS_ESTIME_KG } from "@/lib/catalogue-hourdis";
 import { genererPDF, type DevisData } from "@/lib/generer-pdf";
 import { TVA_RATE } from "@/lib/utils";
 import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
@@ -48,6 +49,8 @@ interface Produit {
   uniteEn: string;
   /** Poids unitaire (au m2 pour les paves), pour estimer les camions. */
   poidsKg: number;
+  /** Vrai quand le poids vient du catalogue ; sinon il sert au tonnage sans s'afficher. */
+  poidsVerifie: boolean;
   image: string;
 }
 
@@ -77,29 +80,40 @@ const AGGLOS: Produit[] = AGGLOS_3D.flatMap((a) => {
       unite: "unité",
       uniteEn: "unit",
       poidsKg: a.poidsKg,
+      poidsVerifie: true,
       image: source.image,
     },
   ];
 });
 const AGGLOS_PAR_M2 = AGGLOS_3D.length > 0 ? Math.round(agglosParM2(AGGLOS_3D[0])) : 10;
 
-// Hourdis et paves n'ont pas encore de fiche partagee : prix et poids tels
-// que releves pour la page devis.
-const HOURDIS: Produit[] = [
-  { id: "8", nom: "Hourdis 15 Français", nomEn: "Floor block 15 French", prix: 430, poidsKg: 12, image: "/images/produits/page_1_img_15.jpeg" },
-  { id: "9", nom: "Hourdis 12 Français", nomEn: "Floor block 12 French", prix: 380, poidsKg: 10, image: "/images/produits/page_2_img_2.jpeg" },
-  { id: "10", nom: "Hourdis 16 Américain", nomEn: "Floor block 16 American", prix: 600, poidsKg: 14, image: "/images/produits/page_2_img_6.jpeg" },
-  { id: "11", nom: "Hourdis 20 Américain", nomEn: "Floor block 20 American", prix: 700, poidsKg: 16, image: "/images/produits/page_2_img_10.jpeg" },
-].map((h) => ({
-  ...h,
+// Les hourdis viennent du catalogue PDF : cotes, poids et prix y sont lus.
+// Le PDF ne donne pas le poids du hourdis 20 : il n'est pas affiche, et le
+// tonnage le compte au poids du plus lourd des hourdis releves.
+const cotesEnCm = (dimensions: string) => {
+  const c = analyserCotes(dimensions);
+  return c ? `${c.longueurMm / 10} × ${c.epaisseurMm / 10} × ${c.hauteurMm / 10} cm` : undefined;
+};
+const HOURDIS: Produit[] = HOURDIS_CATALOGUE.map((h) => ({
+  id: h.id,
   categorie: "hourdis" as const,
+  nom: h.nom,
+  nomEn: h.nomEn,
   nomCatalogue: h.nom,
   usage: "Entrevous de plancher",
   usageEn: "Floor infill between joists",
+  cotes: cotesEnCm(h.dimensions),
+  prix: h.prix,
   unite: "unité",
   uniteEn: "unit",
+  poidsKg: h.poidsKg ?? POIDS_HOURDIS_ESTIME_KG,
+  poidsVerifie: h.poidsKg !== null,
+  image: h.image,
 }));
 
+// Les paves gardent les prix du PDF (7 500 colores, 6 500 non colores).
+// Leur poids au m2 n'y figure pas : 140 kg est une estimation pour le
+// tonnage (60 mm de beton), jamais affichee.
 const PAVES: Produit[] = [
   { id: "12", nom: "Pavé Z-7 Rouge", nomEn: "Z-7 paver, red", prix: 7500, image: "/images/produits/page_3_img_3.jpeg" },
   { id: "13", nom: "Pavé Z-7 Bleu", nomEn: "Z-7 paver, blue", prix: 7500, image: "/images/produits/page_3_img_4.jpeg" },
@@ -123,6 +137,7 @@ const PAVES: Produit[] = [
   unite: "m²",
   uniteEn: "sqm",
   poidsKg: 140,
+  poidsVerifie: false,
 }));
 
 const PRODUITS: Produit[] = [...AGGLOS, ...HOURDIS, ...PAVES];
@@ -716,7 +731,7 @@ export default function DevisClient({ lang }: DevisClientProps) {
                                   <p className="text-sm text-[#4B5563] mt-0.5">{isEn ? p.usageEn : p.usage}</p>
                                   <p className="chiffre text-sm text-[#4B5563] mt-1">
                                     {p.cotes && <><span className="whitespace-nowrap">{p.cotes}</span> · </>}
-                                    <span className="whitespace-nowrap">{p.poidsKg} kg</span> ·{" "}
+                                    {p.poidsVerifie && <><span className="whitespace-nowrap">{p.poidsKg} kg</span> · </>}
                                     <span className="whitespace-nowrap"><span className="font-bold text-[#002B5B]">{fcfa(p.prix)}</span> / {uniteProduit(p)}</span>
                                   </p>
                                 </div>
@@ -786,7 +801,7 @@ export default function DevisClient({ lang }: DevisClientProps) {
                                 <span className="block text-sm text-[#4B5563] mt-0.5">{isEn ? p.usageEn : p.usage}</span>
                                 <span className="chiffre block text-sm text-[#4B5563] mt-1">
                                   {p.cotes && <><span className="whitespace-nowrap">{p.cotes}</span> · </>}
-                                  <span className="whitespace-nowrap">{p.poidsKg} kg</span> ·{" "}
+                                  {p.poidsVerifie && <><span className="whitespace-nowrap">{p.poidsKg} kg</span> · </>}
                                   <span className="whitespace-nowrap"><span className="font-bold text-[#002B5B]">{fcfa(p.prix)}</span> / {uniteProduit(p)}</span>
                                 </span>
                               </span>

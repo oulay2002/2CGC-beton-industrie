@@ -3,6 +3,8 @@
 import { enregistrerLeadWhatsApp } from './crm-server';
 import { enregistrerCommandeWhatsApp } from './commandes-server';
 import type { CommandeArticle } from './commandes-store';
+import { AGGLOS_CATALOGUE } from './catalogue-agglos';
+import { HOURDIS_CATALOGUE } from './catalogue-hourdis';
 
 export interface WhatsAppIncomingMessage {
   from: string; // Ex: "+225 07 07 12 34 56" ou "2250707123456"
@@ -20,17 +22,36 @@ export interface WhatsAppResponsePayload {
   totalTTC?: number;
 }
 
-// Catalogue des tarifs de référence 2CGC (HT)
-const TARIFS_PREFABRIQUES: Record<string, { nom: string; prix: number; unite: string }> = {
-  'brique_15': { nom: 'Brique de 15 Creuse (15x20x50)', prix: 300, unite: 'unité' },
-  'brique_20': { nom: 'Brique de 20 Creuse (20x20x50)', prix: 400, unite: 'unité' },
-  'brique_12': { nom: 'Brique de 12 Creuse (12x20x50)', prix: 260, unite: 'unité' },
-  'brique_10': { nom: 'Brique de 10 Creuse (10x20x50)', prix: 240, unite: 'unité' },
-  'hourdis_15': { nom: 'Hourdis de 15 Français', prix: 450, unite: 'unité' },
-  'hourdis_12': { nom: 'Hourdis de 12 Français', prix: 380, unite: 'unité' },
-  'paves_z7': { nom: 'Pavés Z-7 (240x240x60)', prix: 7000, unite: 'm²' },
-  'paves_z13': { nom: 'Pavés Z-13 (130x130x60)', prix: 6000, unite: 'm²' },
-  'bordure_t2': { nom: 'Bordure T2 Routière', prix: 3500, unite: 'unité' },
+// Tarifs de reference HT : ceux du catalogue, lus et non recopies. Les
+// paves prennent le prix des coloris (le PDF donne 7 500 colore, 6 500 non
+// colore) ; le message ne dit pas la couleur, le devis definitif tranchera.
+interface TarifReference {
+  nom: string;
+  prix: number;
+  unite: string;
+}
+
+function tarifAgglo(id: string): TarifReference {
+  const a = AGGLOS_CATALOGUE.find((p) => p.id === id);
+  if (!a) throw new Error(`Agglo ${id} absent du catalogue`);
+  return { nom: a.nom, prix: a.prix, unite: a.unite };
+}
+
+function tarifHourdis(id: string): TarifReference {
+  const h = HOURDIS_CATALOGUE.find((p) => p.id === id);
+  if (!h) throw new Error(`Hourdis ${id} absent du catalogue`);
+  return { nom: h.nom, prix: h.prix, unite: 'unité' };
+}
+
+const TARIFS_PREFABRIQUES: Record<string, TarifReference> = {
+  'agglo_20': tarifAgglo('2'),
+  'agglo_15': tarifAgglo('4'),
+  'agglo_12': tarifAgglo('6'),
+  'agglo_10': tarifAgglo('7'),
+  'hourdis_15': tarifHourdis('8'),
+  'hourdis_12': tarifHourdis('9'),
+  'paves_z7': { nom: 'Pavés Z-7 colorés (240x240x60)', prix: 7500, unite: 'm²' },
+  'paves_z13': { nom: 'Pavés Z-13 colorés (130x130x60)', prix: 7500, unite: 'm²' },
 };
 
 /**
@@ -42,7 +63,7 @@ function extraireArticlesEtQuantites(text: string): { articles: CommandeArticle[
   let totalHT = 0;
 
   // Détection des nombres dans le texte
-  const matches = textLower.matchAll(/(\d+)\s*(brique|agglo|hourdis|pavé|pave|bordure)?\s*(10|12|15|20|z7|z-7|z13|z-13|t2)?/g);
+  const matches = textLower.matchAll(/(\d+)\s*(brique|agglo|hourdis|pavé|pave)?\s*(10|12|15|20|z7|z-7|z13|z-13)?/g);
 
   for (const match of matches) {
     const qte = parseInt(match[1], 10);
@@ -51,18 +72,16 @@ function extraireArticlesEtQuantites(text: string): { articles: CommandeArticle[
     const typeStr = match[2] || '';
     const dimStr = (match[3] || '').replace('-', '');
 
-    let key = 'brique_15'; // Produit par défaut si non spécifié
+    let key = 'agglo_15'; // Produit par défaut si non spécifié
     if (typeStr.includes('hourdis') || textLower.includes('hourdis')) {
       key = dimStr === '12' ? 'hourdis_12' : 'hourdis_15';
     } else if (typeStr.includes('pav') || textLower.includes('pave') || textLower.includes('pavé')) {
       key = dimStr === 'z13' ? 'paves_z13' : 'paves_z7';
-    } else if (typeStr.includes('bordure') || textLower.includes('bordure')) {
-      key = 'bordure_t2';
     } else {
-      if (dimStr === '20') key = 'brique_20';
-      else if (dimStr === '12') key = 'brique_12';
-      else if (dimStr === '10') key = 'brique_10';
-      else key = 'brique_15';
+      if (dimStr === '20') key = 'agglo_20';
+      else if (dimStr === '12') key = 'agglo_12';
+      else if (dimStr === '10') key = 'agglo_10';
+      else key = 'agglo_15';
     }
 
     const refProd = TARIFS_PREFABRIQUES[key];
@@ -83,7 +102,7 @@ function extraireArticlesEtQuantites(text: string): { articles: CommandeArticle[
   // Si aucun nombre spécifique n'a été extrait, mettre un forfait d'exemple par défaut
   if (articles.length === 0) {
     const qteParDefaut = 1000;
-    const refDefault = TARIFS_PREFABRIQUES['brique_15'];
+    const refDefault = TARIFS_PREFABRIQUES['agglo_15'];
     articles.push({
       nom: refDefault.nom,
       quantite: qteParDefaut,
@@ -193,10 +212,7 @@ ${articles.map(a => `• ${a.quantite.toLocaleString('fr-FR')} ${a.nom} : ${(a.p
 ⭐️ *NET À PAYER TTC :* *${totalTTC.toLocaleString('fr-FR')} FCFA*
 ----------------------------------
 
-✨ *Avantages 2CGC inclus :*
-✓ Agglos pressés et séchés en usine, à Daloa
-✓ Arêtes nettes & calibrage robotisé
-✓ Facture officielle avec mentions fiscales (RCCM & CC N° 8104005 C)
+🧾 Facture avec mentions fiscales (RCCM CI DAL 2013 B. 20779, CC N° 8104005 C)
 
 💬 *Pour confirmer votre commande :*
 Répondez simplement *"Commander ${refProforma}"* ou contactez nos dirigeants au +225 07 07 62 17 99.`;
@@ -208,7 +224,7 @@ Répondez simplement *"Commander ${refProforma}"* ou contactez nos dirigeants au
 Je suis le service automatisé 2CGC. Comment puis-je vous aider ?
 
 Vous pouvez me demander directement :
-1️⃣ *"Un devis pour 2000 briques de 15"*
+1️⃣ *"Un devis pour 2000 agglos de 15"*
 2️⃣ *"Une proforma pour 300m² de pavés Z-7"*
 3️⃣ *"Commander 500 hourdis de 15"*
 
