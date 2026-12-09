@@ -235,12 +235,17 @@ interface Resultat {
 function LecteurParametres({
   onProduit,
   onCategorie,
+  onLivraison,
 }: {
   onProduit: (produit: Produit, quantite: number | null) => void;
   onCategorie: (categorie: Categorie) => void;
+  onLivraison: (livraisonId: string) => void;
 }) {
   const searchParams = useSearchParams();
   useEffect(() => {
+    // Depuis une page ville : la zone de livraison arrive deja cochee.
+    const livraison = searchParams.get("livraison");
+    if (livraison && LIVRAISONS.some((z) => z.id === livraison)) onLivraison(livraison);
     // Depuis une carte de famille du catalogue (hourdis, paves) : on ouvre
     // l'onglet, le visiteur choisit la reference et la quantite.
     const cat = searchParams.get("categorie");
@@ -251,7 +256,7 @@ function LecteurParametres({
     if (!produit) return;
     const quantite = parseInt(searchParams.get("quantite") || "", 10);
     onProduit(produit, Number.isFinite(quantite) && quantite > 0 ? Math.min(quantite, QUANTITE_MAX) : null);
-  }, [searchParams, onProduit, onCategorie]);
+  }, [searchParams, onProduit, onCategorie, onLivraison]);
   return null;
 }
 
@@ -311,6 +316,11 @@ export default function DevisClient({ lang }: DevisClientProps) {
     },
     [isEn],
   );
+
+  const choisirLivraisonDepuisUrl = useCallback((id: string) => {
+    setLivraisonId(id);
+    setErreurs((e) => sans(e, "livraison"));
+  }, []);
 
   const ajouterDepuisUrl = useCallback(
     (produit: Produit, quantite: number | null) => {
@@ -590,9 +600,17 @@ export default function DevisClient({ lang }: DevisClientProps) {
         {annonce}
       </p>
 
-      <Suspense fallback={null}>
-        <LecteurParametres onProduit={ajouterDepuisUrl} onCategorie={choisirCategorieDepuisUrl} />
-      </Suspense>
+      {/* Lu apres le brouillon : ce que l'URL demande (produit, zone) ne doit
+          pas etre ecrase par la restauration de sessionStorage. */}
+      {brouillonLu && (
+        <Suspense fallback={null}>
+          <LecteurParametres
+            onProduit={ajouterDepuisUrl}
+            onCategorie={choisirCategorieDepuisUrl}
+            onLivraison={choisirLivraisonDepuisUrl}
+          />
+        </Suspense>
+      )}
 
       <section className="bg-[#002B5B] text-white pt-28 pb-10 px-4">
         <div className="max-w-6xl mx-auto">

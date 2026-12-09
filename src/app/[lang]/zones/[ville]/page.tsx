@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { locales, type Locale, hasLocale } from "@/lib/dictionaries";
-import { ZONES, getZoneBySlug, getZoneSlugs } from "@/lib/zones-data";
+import { getZoneBySlug, getZoneSlugs, livraisonDeZone, phraseTransport } from "@/lib/zones-data";
 import ZoneClient from "./ZoneClient";
 import JsonLdBreadcrumb from "@/components/JsonLdBreadcrumb";
 
@@ -82,6 +82,7 @@ export default async function ZonePage({ params }: ZonePageProps) {
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://2cgc-industrie.com";
+  const livraison = livraisonDeZone(zone);
 
   // Schema.org spécifique à la zone locale
   const localSchema = {
@@ -116,6 +117,18 @@ export default async function ZonePage({ params }: ZonePageProps) {
       "@type": "OfferCatalog",
       "name": `Produits Béton livrés à ${zone.name}`,
     },
+    // Le prix du camion, le meme que sur la page et au devis.
+    ...(livraison
+      ? {
+          "offers": {
+            "@type": "Offer",
+            "name": locale === "fr" ? "Transport par camion de 15 t" : "Transport per 15 t truck",
+            "price": livraison.tarifParCamion,
+            "priceCurrency": "XOF",
+            "description": phraseTransport(zone)[locale],
+          },
+        }
+      : {}),
   };
 
   return (

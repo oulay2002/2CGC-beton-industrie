@@ -1,4 +1,15 @@
-// src/lib/zones-data.ts — Données des zones de livraison pour le SEO local
+// src/lib/zones-data.ts — Les villes livrees depuis l'usine de Daloa.
+//
+// Chaque ville se rattache a une zone de livraisons.ts : le tarif du camion
+// vient de la, jamais d'ici, pour que la page ville et le devis disent la
+// meme chose. Une ville sans zone (livraisonId null) est livree, mais son
+// transport se chiffre sur devis.
+//
+// Les textes ne disent que le verifiable : la geographie, ce que l'usine
+// fabrique, comment elle livre. Ni cadence de production, ni flotte, ni
+// delai promis : l'usine confirme le delai dans sa reponse au devis.
+
+import { LIVRAISONS } from "./livraisons";
 
 export interface ZoneData {
   slug: string;
@@ -8,16 +19,50 @@ export interface ZoneData {
   lat: number;
   lng: number;
   distanceFromDaloa: number; // km
-  deliveryDelay: { fr: string; en: string };
+  /** Zone de livraisons.ts ; null = transport chiffre sur devis. */
+  livraisonId: string | null;
   description: { fr: string; en: string };
   metaTitle: { fr: string; en: string };
   metaDescription: { fr: string; en: string };
   heroTitle: { fr: string; en: string };
-  heroSubtitle: { fr: string; en: string };
   localContent: { fr: string; en: string };
 }
 
-export const ZONES: ZoneData[] = [
+type ZoneBrute = Omit<ZoneData, "metaDescription">;
+
+const fcfaFr = (n: number) => n.toLocaleString("fr-FR");
+const fcfaEn = (n: number) => n.toLocaleString("en-US");
+
+/** La zone de livraison d'une ville, ou null si le transport est sur devis. */
+export const livraisonDeZone = (zone: Pick<ZoneData, "livraisonId">) =>
+  LIVRAISONS.find((l) => l.id === zone.livraisonId) ?? null;
+
+/** La phrase de transport, la meme au devis, en meta et sur la page. */
+export function phraseTransport(zone: Pick<ZoneData, "livraisonId">): { fr: string; en: string } {
+  const l = livraisonDeZone(zone);
+  if (!l) {
+    return { fr: "Transport chiffré sur devis", en: "Transport priced on quote" };
+  }
+  if (l.tarifParCamion === 0) {
+    return { fr: "Livraison offerte en ville et sa périphérie", en: "Free delivery in town and its outskirts" };
+  }
+  return {
+    fr: `Transport ${fcfaFr(l.tarifParCamion)} FCFA par camion de 15 t, déchargement compris`,
+    en: `Transport ${fcfaEn(l.tarifParCamion)} FCFA per 15 t truck, unloading included`,
+  };
+}
+
+function metaDescription(z: ZoneBrute): { fr: string; en: string } {
+  const t = phraseTransport(z);
+  const distanceFr = z.distanceFromDaloa === 0 ? "usine de Daloa" : `à ${z.distanceFromDaloa} km de l’usine de Daloa`;
+  const distanceEn = z.distanceFromDaloa === 0 ? "the Daloa plant" : `${z.distanceFromDaloa} km from the Daloa plant`;
+  return {
+    fr: `Agglos, hourdis et pavés 2CGC livrés à ${z.name}, ${distanceFr}. ${t.fr}. Prix affichés, devis en ligne.`,
+    en: `2CGC blocks, floor blocks and pavers delivered to ${z.name}, ${distanceEn}. ${t.en}. Prices shown, online quote.`,
+  };
+}
+
+const BRUTES: ZoneBrute[] = [
   {
     slug: "daloa",
     name: "Daloa",
@@ -25,30 +70,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.8774,
     lng: -6.4502,
     distanceFromDaloa: 0,
-    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
+    livraisonId: "daloa_ville",
     description: {
-      fr: "Siège de 2CGC et usine principale de préfabrication béton. Livraison directe depuis notre parc industriel du Quartier Commerce.",
-      en: "2CGC headquarters and main precast concrete factory. Direct delivery from our industrial park in the Commerce district.",
+      fr: "Siège et usine de 2CGC au Quartier Commerce de Daloa. Livraison offerte en ville et dans sa périphérie, retrait possible à l’usine.",
+      en: "2CGC head office and plant in the Commerce district of Daloa. Free delivery in town and its outskirts, pickup at the plant possible.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Daloa | Agglos, Hourdis, Pavés — 2CGC",
-      en: "Precast Concrete in Daloa | Blocks, Floor Beams, Pavers — 2CGC",
-    },
-    metaDescription: {
-      fr: "2CGC, fabricant de agglos pleins & creux, hourdis et pavés autobloquants à Daloa. Usine industrielle, livraison par camion-grue, devis gratuit en ligne.",
-      en: "2CGC, manufacturer of solid & hollow blocks, floor beams and interlocking pavers in Daloa. Industrial factory, crane-truck delivery, free online quote.",
+      fr: "Préfabriqués béton à Daloa | Agglos, hourdis, pavés — 2CGC",
+      en: "Precast concrete in Daloa | Blocks, floor blocks, pavers — 2CGC",
     },
     heroTitle: {
-      fr: "Votre Fournisseur Béton de Référence à Daloa",
-      en: "Your Leading Concrete Supplier in Daloa",
-    },
-    heroSubtitle: {
-      fr: "Usine de préfabrication industrielle · Livraison par camion-grue · Depuis 2013",
-      en: "Industrial precast factory · Crane-truck delivery · Since 2013",
+      fr: "Agglos, hourdis et pavés fabriqués à Daloa",
+      en: "Blocks, floor blocks and pavers made in Daloa",
     },
     localContent: {
-      fr: "Implantée au Quartier Commerce de Daloa depuis 2013, l'usine 2CGC CHEICKNA produit plus de 50 000 blocs par mois grâce à sa presse hydraulique de dernière génération. Nos clients à Daloa bénéficient d'une livraison directe depuis le parc industriel, avec un déchargement camion-grue sur chantier. Nous approvisionnons les grands projets immobiliers du Haut-Sassandra : résidences, commerces, bâtiments publics et infrastructures routières.",
-      en: "Located in the Commerce district of Daloa since 2013, the 2CGC CHEICKNA factory produces over 50,000 blocks per month using state-of-the-art hydraulic press technology. Our Daloa customers benefit from direct delivery from the industrial park, with crane-truck unloading on site. We supply major real estate projects in Haut-Sassandra: residences, commercial buildings, public facilities and road infrastructure.",
+      fr: "L’usine 2CGC est installée au Quartier Commerce de Daloa depuis 2013. Elle presse les agglos pleins, creux et à double alvéoles, les hourdis français et américains et les pavés autobloquants dont les prix sont affichés au catalogue. À Daloa et dans sa périphérie, la livraison par camion-grue est offerte, déchargement sur chantier compris ; vous pouvez aussi venir retirer votre commande à l’usine avec votre propre camion.",
+      en: "The 2CGC plant has operated in the Commerce district of Daloa since 2013. It presses solid, hollow and double-cavity blocks, French and American floor blocks and interlocking pavers, all priced in the catalogue. In Daloa and its outskirts, crane-truck delivery is free, unloading on site included; you can also collect your order at the plant with your own truck.",
     },
   },
   {
@@ -58,63 +95,47 @@ export const ZONES: ZoneData[] = [
     lat: 6.8206,
     lng: -5.2764,
     distanceFromDaloa: 130,
-    deliveryDelay: { fr: "Livraison sous 48h", en: "Delivery within 48h" },
+    livraisonId: null,
     description: {
-      fr: "Capitale politique de la Côte d'Ivoire, en pleine expansion immobilière. 2CGC approvisionne les chantiers de Yamoussoukro en agglos et hourdis depuis Daloa.",
-      en: "Political capital of Ivory Coast, experiencing major real estate growth. 2CGC supplies construction sites in Yamoussoukro with blocks and floor beams from Daloa.",
+      fr: "Capitale politique de la Côte d’Ivoire, à 130 km à l’est de Daloa par Bouaflé. Transport chiffré sur devis.",
+      en: "Political capital of Ivory Coast, 130 km east of Daloa via Bouaflé. Transport priced on quote.",
     },
     metaTitle: {
-      fr: "Livraison Agglos & Béton à Yamoussoukro | 2CGC depuis Daloa",
-      en: "Block & Concrete Delivery to Yamoussoukro | 2CGC from Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos, hourdis et pavés à Yamoussoukro sous 48h depuis l'usine 2CGC Daloa. Devis gratuit, tarifs compétitifs, flotte camion-grue dédiée.",
-      en: "Delivery of blocks, floor beams and pavers to Yamoussoukro within 48h from the 2CGC Daloa factory. Free quote, competitive pricing, dedicated crane-truck fleet.",
+      fr: "Livraison agglos & béton à Yamoussoukro | 2CGC depuis Daloa",
+      en: "Block & concrete delivery to Yamoussoukro | 2CGC from Daloa",
     },
     heroTitle: {
-      fr: "Béton Préfabriqué Livré à Yamoussoukro",
-      en: "Precast Concrete Delivered to Yamoussoukro",
-    },
-    heroSubtitle: {
-      fr: "130 km depuis Daloa · Livraison sous 48h · Flotte dédiée",
-      en: "130 km from Daloa · Delivery within 48h · Dedicated fleet",
+      fr: "Agglos, hourdis et pavés livrés à Yamoussoukro",
+      en: "Blocks, floor blocks and pavers delivered to Yamoussoukro",
     },
     localContent: {
-      fr: "La capitale politique ivoirienne connaît un essor immobilier remarquable. 2CGC accompagne les entreprises de BTP et promoteurs de Yamoussoukro avec des préfabriqués béton de qualité industrielle, livrés sous 48h directement sur chantier. Notre flotte camion-grue assure le transport sécurisé sur l'axe Daloa–Yamoussoukro. Nous fournissons agglos pleins pour murs porteurs, agglos creux pour cloisons, hourdis pour planchers et pavés autobloquants pour voiries et aménagements urbains.",
-      en: "The Ivorian political capital is experiencing remarkable real estate growth. 2CGC supports construction companies and property developers in Yamoussoukro with industrial-quality precast concrete, delivered within 48h directly to the construction site. Our crane-truck fleet ensures secure transport on the Daloa–Yamoussoukro route. We supply solid blocks for load-bearing walls, hollow blocks for partitions, floor beams and interlocking pavers for roads and urban developments.",
+      fr: "Yamoussoukro, capitale politique du pays, est à 130 km de l’usine de Daloa par la route de Bouaflé. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. La ville n’est pas dans la grille de transport affichée : le tarif du camion est chiffré sur devis, appelez le 07 07 62 17 99 ou décrivez votre chantier dans le formulaire, et l’usine confirme le délai dans sa réponse.",
+      en: "Yamoussoukro, the country’s political capital, is 130 km from the Daloa plant via the Bouaflé road. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. The city is outside the published transport grid: the truck price is quoted on request, call 07 07 62 17 99 or describe your site in the form, and the plant confirms the lead time in its reply.",
     },
   },
   {
     slug: "abidjan",
     name: "Abidjan",
-    region: "District Autonome d'Abidjan",
-    lat: 5.3600,
+    region: "District Autonome d’Abidjan",
+    lat: 5.36,
     lng: -4.0083,
     distanceFromDaloa: 380,
-    deliveryDelay: { fr: "Livraison sous 72h", en: "Delivery within 72h" },
+    livraisonId: "abidjan",
     description: {
-      fr: "Capitale économique de la Côte d'Ivoire et plus grand marché du BTP. 2CGC livre ses préfabriqués béton sur les chantiers d'Abidjan.",
-      en: "Economic capital of Ivory Coast and largest construction market. 2CGC delivers precast concrete to construction sites in Abidjan.",
+      fr: "Capitale économique, à 380 km de Daloa. Transport par camion de 15 t vers le District d’Abidjan au tarif affiché.",
+      en: "Economic capital, 380 km from Daloa. 15 t truck transport to the District of Abidjan at the published rate.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton Abidjan | Livraison Agglos & Hourdis — 2CGC",
-      en: "Precast Concrete Abidjan | Block & Beam Delivery — 2CGC",
-    },
-    metaDescription: {
-      fr: "Fournisseur de agglos, hourdis et pavés pour Abidjan. Livraison 72h depuis l'usine 2CGC Daloa. Devis en ligne immédiat.",
-      en: "Supplier of blocks, floor beams and pavers for Abidjan. 72h delivery from the 2CGC Daloa factory. Instant online quote.",
+      fr: "Préfabriqués béton Abidjan | Livraison agglos & hourdis — 2CGC",
+      en: "Precast concrete Abidjan | Block & floor block delivery — 2CGC",
     },
     heroTitle: {
-      fr: "Votre Fournisseur Béton pour les Chantiers d'Abidjan",
-      en: "Your Concrete Supplier for Abidjan Construction Sites",
-    },
-    heroSubtitle: {
-      fr: "380 km depuis Daloa · Livraison sous 72h · Grands volumes",
-      en: "380 km from Daloa · Delivery within 72h · Large volumes",
+      fr: "Agglos, hourdis et pavés livrés à Abidjan depuis Daloa",
+      en: "Blocks, floor blocks and pavers delivered to Abidjan from Daloa",
     },
     localContent: {
-      fr: "Abidjan, moteur économique de la Côte d'Ivoire, concentre les plus grands chantiers du pays. 2CGC approvisionne la capitale économique en préfabriqués béton de qualité industrielle : agglos pleins pour les immeubles R+3 et plus, hourdis pour planchers haute portée, et pavés autobloquants pour les aménagements urbains. Notre logistique sur l'axe Daloa–Abidjan permet une livraison sous 72h pour les commandes de gros volumes.",
-      en: "Abidjan, the economic engine of Ivory Coast, hosts the country's largest construction projects. 2CGC supplies the economic capital with industrial-quality precast concrete: solid blocks for R+3 buildings and above, floor beams for high-span floors, and interlocking pavers for urban developments. Our logistics on the Daloa–Abidjan route allow delivery within 72h for large volume orders.",
+      fr: "Abidjan est à 380 km de l’usine de Daloa par Yamoussoukro. 2CGC y achemine ses agglos, hourdis et pavés par camion de 15 t, vers Cocody, Yopougon, le Port ou toute autre commune du District, déchargement sur chantier compris. Sur cette distance, le transport pèse dans le prix : remplissez le camion, l’outil de devis compte les rotations et affiche le total, et l’usine confirme le délai dans sa réponse.",
+      en: "Abidjan is 380 km from the Daloa plant via Yamoussoukro. 2CGC ships its blocks, floor blocks and pavers there by 15 t truck, to Cocody, Yopougon, the Port or any other commune of the District, unloading on site included. Over this distance transport weighs on the price: fill the truck, the quote tool counts the trips and shows the total, and the plant confirms the lead time in its reply.",
     },
   },
   {
@@ -124,30 +145,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.9904,
     lng: -5.7445,
     distanceFromDaloa: 85,
-    deliveryDelay: { fr: "Livraison sous 24–48h", en: "Delivery within 24–48h" },
+    livraisonId: "zone_moyenne",
     description: {
-      fr: "Ville stratégique sur l'axe Daloa–Yamoussoukro. 2CGC assure une couverture rapide des chantiers de Bouaflé et de la région de la Marahoué.",
-      en: "Strategic city on the Daloa–Yamoussoukro route. 2CGC provides fast coverage of construction sites in Bouaflé and the Marahoué region.",
+      fr: "Chef-lieu de la Marahoué, sur la route Daloa–Yamoussoukro à 85 km de l’usine.",
+      en: "Capital of the Marahoué region, on the Daloa–Yamoussoukro road 85 km from the plant.",
     },
     metaTitle: {
-      fr: "Agglos & Matériaux Béton à Bouaflé | 2CGC Daloa",
-      en: "Blocks & Concrete Materials in Bouaflé | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos pleins, creux, hourdis et pavés à Bouaflé sous 24–48h. Usine 2CGC Daloa, devis gratuit.",
-      en: "Delivery of solid blocks, hollow blocks, floor beams and pavers to Bouaflé within 24–48h. 2CGC Daloa factory, free quote.",
+      fr: "Agglos & matériaux béton à Bouaflé | 2CGC Daloa",
+      en: "Blocks & concrete materials in Bouaflé | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Matériaux de Construction Livrés à Bouaflé",
-      en: "Building Materials Delivered to Bouaflé",
-    },
-    heroSubtitle: {
-      fr: "85 km depuis Daloa · Livraison sous 24–48h",
-      en: "85 km from Daloa · Delivery within 24–48h",
+      fr: "Agglos, hourdis et pavés livrés à Bouaflé",
+      en: "Blocks, floor blocks and pavers delivered to Bouaflé",
     },
     localContent: {
-      fr: "Bouaflé, carrefour stratégique de la région de la Marahoué, bénéficie d'un approvisionnement rapide depuis notre usine de Daloa. Les chantiers de construction, rénovation et aménagement à Bouaflé sont livrés sous 24 à 48 heures en agglos, hourdis et pavés de qualité industrielle. 2CGC accompagne les professionnels du BTP et les particuliers de Bouaflé avec des prix compétitifs et un service de livraison sur chantier.",
-      en: "Bouaflé, a strategic crossroads in the Marahoué region, benefits from rapid supply from our Daloa factory. Construction, renovation and development sites in Bouaflé are delivered within 24 to 48 hours with industrial-quality blocks, floor beams and pavers. 2CGC supports construction professionals and individuals in Bouaflé with competitive prices and on-site delivery service.",
+      fr: "Bouaflé, chef-lieu de la région de la Marahoué, est à 85 km de Daloa sur la route de Yamoussoukro. Les chantiers de la ville reçoivent les agglos pleins et creux, les hourdis et les pavés de l’usine par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Bouaflé, capital of the Marahoué region, is 85 km from Daloa on the Yamoussoukro road. Sites in town receive the plant’s solid and hollow blocks, floor blocks and pavers by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -157,30 +170,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.4928,
     lng: -6.5877,
     distanceFromDaloa: 45,
-    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
+    livraisonId: "zone_proche",
     description: {
-      fr: "Ville voisine de Daloa dans le Haut-Sassandra. Livraison par camion-grue pour tous les chantiers d'Issia.",
-      en: "Neighboring city of Daloa in Haut-Sassandra. Crane-truck delivery for all construction sites in Issia.",
+      fr: "Ville du Haut-Sassandra à 45 km au sud de Daloa. Livraison par camion de 15 t au tarif de la zone proche.",
+      en: "Haut-Sassandra town 45 km south of Daloa. 15 t truck delivery at the near-zone rate.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Issia | Livraison Camion-Grue — 2CGC",
-      en: "Precast Concrete in Issia | Crane-Truck Delivery — 2CGC",
-    },
-    metaDescription: {
-      fr: "Agglos, hourdis et pavés livrés à Issia depuis l'usine 2CGC Daloa, à 45 km. Camion-grue, devis en ligne.",
-      en: "Blocks, floor beams and pavers delivered to Issia from the 2CGC Daloa factory, 45 km away. Crane truck, online quote.",
+      fr: "Préfabriqués béton à Issia | Livraison camion-grue — 2CGC",
+      en: "Precast concrete in Issia | Crane-truck delivery — 2CGC",
     },
     heroTitle: {
-      fr: "Béton & Agglos Livrés à Issia depuis Daloa",
-      en: "Concrete & Blocks Delivered to Issia from Daloa",
-    },
-    heroSubtitle: {
-      fr: "45 km depuis Daloa · Livraison par camion-grue",
-      en: "45 km from Daloa · Crane-truck delivery",
+      fr: "Agglos, hourdis et pavés livrés à Issia",
+      en: "Blocks, floor blocks and pavers delivered to Issia",
     },
     localContent: {
-      fr: "À seulement 45 km de notre usine de Daloa, Issia est livrée rapidement, par camion-grue. Les chantiers d'Issia et de ses environs sont approvisionnés en agglos pleins et creux, hourdis français et américains, ainsi qu'en pavés autobloquants. Notre proximité nous permet d'offrir les meilleurs tarifs de livraison de la région du Haut-Sassandra.",
-      en: "Just 45 km from our Daloa factory, Issia gets fast crane-truck delivery. Construction sites in Issia and its surroundings are supplied with solid blocks, hollow blocks, French and American floor beams, and interlocking pavers. Our proximity allows us to offer the best delivery rates in the Haut-Sassandra region.",
+      fr: "Issia est à 45 km au sud de Daloa, dans le même Haut-Sassandra que l’usine. Les agglos pleins et creux, les hourdis français et américains et les pavés autobloquants y sont livrés par camion de 15 t, déchargement sur chantier compris. C’est la zone de transport la moins chère après Daloa ; le tarif du camion est affiché sur cette page et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Issia is 45 km south of Daloa, in the same Haut-Sassandra region as the plant. Solid and hollow blocks, French and American floor blocks and interlocking pavers are delivered there by 15 t truck, unloading on site included. It is the cheapest transport zone after Daloa; the truck rate is shown on this page and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -190,30 +195,22 @@ export const ZONES: ZoneData[] = [
     lat: 7.3779,
     lng: -6.4735,
     distanceFromDaloa: 60,
-    deliveryDelay: { fr: "Livraison sous 24–48h", en: "Delivery within 24–48h" },
+    livraisonId: "zone_proche",
     description: {
-      fr: "Ville du Haut-Sassandra au nord de Daloa. 2CGC assure la livraison de matériaux de construction à Vavoua.",
-      en: "Haut-Sassandra city north of Daloa. 2CGC delivers construction materials to Vavoua.",
+      fr: "Ville du Haut-Sassandra à 60 km au nord de Daloa, sur la route de Séguéla.",
+      en: "Haut-Sassandra town 60 km north of Daloa, on the Séguéla road.",
     },
     metaTitle: {
-      fr: "Matériaux Béton à Vavoua | Livraison depuis Daloa — 2CGC",
-      en: "Concrete Materials in Vavoua | Delivery from Daloa — 2CGC",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos et hourdis à Vavoua sous 24–48h. 2CGC Daloa, fabricant de préfabriqués béton. Devis gratuit et livraison sur chantier.",
-      en: "Delivery of blocks and floor beams to Vavoua within 24–48h. 2CGC Daloa, precast concrete manufacturer. Free quote and on-site delivery.",
+      fr: "Matériaux béton à Vavoua | Livraison depuis Daloa — 2CGC",
+      en: "Concrete materials in Vavoua | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton pour Vavoua et sa Région",
-      en: "Precast Concrete for Vavoua and Region",
-    },
-    heroSubtitle: {
-      fr: "60 km depuis Daloa · Livraison sous 24–48h",
-      en: "60 km from Daloa · Delivery within 24–48h",
+      fr: "Agglos, hourdis et pavés livrés à Vavoua",
+      en: "Blocks, floor blocks and pavers delivered to Vavoua",
     },
     localContent: {
-      fr: "Vavoua, située à 60 km au nord de Daloa dans le Haut-Sassandra, est approvisionnée régulièrement par la flotte 2CGC. Les projets de construction et d'aménagement à Vavoua bénéficient de notre gamme complète de préfabriqués béton livrés sous 24 à 48 heures. De l'agglo plein pour fondations au pavé décoratif pour cours et terrasses, 2CGC couvre tous les besoins de vos chantiers à Vavoua.",
-      en: "Vavoua, located 60 km north of Daloa in Haut-Sassandra, is regularly supplied by the 2CGC fleet. Construction and development projects in Vavoua benefit from our full range of precast concrete delivered within 24 to 48 hours. From solid blocks for foundations to decorative pavers for courtyards and terraces, 2CGC covers all your construction needs in Vavoua.",
+      fr: "Vavoua est à 60 km au nord de Daloa, sur la route de Séguéla. 2CGC y livre les agglos, hourdis et pavés de son catalogue par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif de la zone proche, affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Vavoua is 60 km north of Daloa, on the Séguéla road. 2CGC delivers the blocks, floor blocks and pavers of its catalogue there by 15 t truck, unloading on site included. Transport is counted per truck at the near-zone rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -223,30 +220,22 @@ export const ZONES: ZoneData[] = [
     lat: 4.7485,
     lng: -6.6363,
     distanceFromDaloa: 280,
-    deliveryDelay: { fr: "Livraison sous 72h", en: "Delivery within 72h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Port principal du sud-ouest ivoirien. 2CGC approvisionne les grands chantiers portuaires et immobiliers de San Pedro.",
-      en: "Main port in southwestern Ivory Coast. 2CGC supplies major port and real estate projects in San Pedro.",
+      fr: "Port du Bas-Sassandra, à 280 km au sud de Daloa. Transport par camion de 15 t au tarif de la zone éloignée.",
+      en: "Port of Bas-Sassandra, 280 km south of Daloa. 15 t truck transport at the far-zone rate.",
     },
     metaTitle: {
-      fr: "Agglos & Béton à San Pedro | Livraison 2CGC depuis Daloa",
-      en: "Blocks & Concrete in San Pedro | 2CGC Delivery from Daloa",
-    },
-    metaDescription: {
-      fr: "Fournisseur de préfabriqués béton pour San Pedro. Agglos, hourdis, pavés livrés sous 72h depuis l'usine 2CGC Daloa. Devis en ligne.",
-      en: "Precast concrete supplier for San Pedro. Blocks, floor beams, pavers delivered within 72h from the 2CGC Daloa factory. Certified quality, online quote.",
+      fr: "Agglos & béton à San Pedro | Livraison 2CGC depuis Daloa",
+      en: "Blocks & concrete in San Pedro | 2CGC delivery from Daloa",
     },
     heroTitle: {
-      fr: "Matériaux Béton pour San Pedro et le Bas-Sassandra",
-      en: "Concrete Materials for San Pedro and Bas-Sassandra",
-    },
-    heroSubtitle: {
-      fr: "280 km depuis Daloa · Livraison sous 72h · Grands volumes",
-      en: "280 km from Daloa · Delivery within 72h · Large volumes",
+      fr: "Agglos, hourdis et pavés livrés à San Pedro",
+      en: "Blocks, floor blocks and pavers delivered to San Pedro",
     },
     localContent: {
-      fr: "San Pedro, deuxième port de Côte d'Ivoire et pôle économique du Bas-Sassandra, connaît une croissance rapide des constructions. 2CGC fournit les chantiers de San Pedro en préfabriqués béton de qualité industrielle avec une livraison sous 72h. Notre capacité de production de plus de 50 000 blocs/mois nous permet de répondre aux commandes de gros volumes nécessaires aux projets portuaires, résidentiels et commerciaux de San Pedro.",
-      en: "San Pedro, Ivory Coast's second port and economic hub of Bas-Sassandra, is experiencing rapid construction growth. 2CGC supplies San Pedro construction sites with industrial-quality precast concrete delivered within 72h. Our production capacity of over 50,000 blocks/month allows us to meet the large volume orders needed for San Pedro's port, residential and commercial projects.",
+      fr: "San Pedro, port du sud-ouest ivoirien, est à 280 km de l’usine de Daloa par Issia et Soubré. 2CGC y achemine ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif affiché sur cette page ; sur cette distance, un camion complet revient moins cher à l’agglo, et l’outil de devis compte les rotations pour vous.",
+      en: "San Pedro, the port of south-western Ivory Coast, is 280 km from the Daloa plant via Issia and Soubré. 2CGC ships its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page; over this distance a full truck costs less per block, and the quote tool counts the trips for you.",
     },
   },
   {
@@ -256,33 +245,24 @@ export const ZONES: ZoneData[] = [
     lat: 7.6939,
     lng: -5.0308,
     distanceFromDaloa: 200,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: null,
     description: {
-      fr: "Deuxième ville de Côte d'Ivoire. 2CGC dessert les chantiers de Bouaké avec sa gamme complète de préfabriqués.",
-      en: "Second largest city in Ivory Coast. 2CGC serves Bouaké construction sites with its full range of precast products.",
+      fr: "Deuxième ville du pays, dans le Gbêkê, à 200 km de Daloa. Transport chiffré sur devis.",
+      en: "Second city of the country, in Gbêkê, 200 km from Daloa. Transport priced on quote.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Bouaké | Livraison 2CGC depuis Daloa",
-      en: "Precast Concrete in Bouaké | 2CGC Delivery from Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos, hourdis et pavés à Bouaké sous 48–72h depuis l'usine 2CGC Daloa. Deuxième ville du pays, 200 km, tarifs compétitifs.",
-      en: "Delivery of blocks, floor beams and pavers to Bouaké within 48–72h from the 2CGC Daloa factory. Second largest city, 200 km, competitive pricing.",
+      fr: "Préfabriqués béton à Bouaké | Livraison 2CGC depuis Daloa",
+      en: "Precast concrete in Bouaké | 2CGC delivery from Daloa",
     },
     heroTitle: {
-      fr: "Béton Préfabriqué Livré à Bouaké",
-      en: "Precast Concrete Delivered to Bouaké",
-    },
-    heroSubtitle: {
-      fr: "200 km depuis Daloa · Livraison sous 48–72h",
-      en: "200 km from Daloa · Delivery within 48–72h",
+      fr: "Agglos, hourdis et pavés livrés à Bouaké",
+      en: "Blocks, floor blocks and pavers delivered to Bouaké",
     },
     localContent: {
-      fr: "Bouaké, deuxième ville de Côte d'Ivoire et carrefour du centre du pays, est desservie par 2CGC avec des livraisons régulières de préfabriqués béton sous 48 à 72 heures. Les entreprises de BTP et promoteurs immobiliers de Bouaké comptent sur nos préfabriqués pour leurs projets de construction. Du parpaing à l'hourdis en passant par les pavés autobloquants, tous nos produits sont disponibles pour la région de Gbêkê.",
-      en: "Bouaké, Ivory Coast's second largest city and central crossroads, is served by 2CGC with regular deliveries of precast concrete within 48 to 72 hours. Construction companies and property developers in Bouaké rely on our precast products for their building projects. From blocks to floor beams and interlocking pavers, all our products are available for the Gbêkê region.",
+      fr: "Bouaké, deuxième ville de Côte d’Ivoire, est à 200 km de l’usine de Daloa. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. La ville n’est pas dans la grille de transport affichée : le tarif du camion est chiffré sur devis, appelez le 07 07 62 17 99 ou décrivez votre chantier dans le formulaire, et l’usine confirme le délai dans sa réponse.",
+      en: "Bouaké, Ivory Coast’s second city, is 200 km from the Daloa plant. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. The city is outside the published transport grid: the truck price is quoted on request, call 07 07 62 17 99 or describe your site in the form, and the plant confirms the lead time in its reply.",
     },
   },
-  // --- NOUVELLES ZONES DESSERVIES (GRAND OUEST, MARAHOUÉ & WORODOUGOU) ---
   {
     slug: "guiglo",
     aliases: ["gioglo"],
@@ -291,30 +271,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.5439,
     lng: -7.4939,
     distanceFromDaloa: 135,
-    deliveryDelay: { fr: "Livraison sous 48h", en: "Delivery within 48h" },
+    livraisonId: "zone_moyenne",
     description: {
-      fr: "Chef-lieu de la région du Cavally dans l'ouest ivoirien. 2CGC approvisionne les chantiers de Guiglo en agglos et hourdis depuis Daloa.",
-      en: "Capital of the Cavally region in western Ivory Coast. 2CGC supplies construction sites in Guiglo with blocks and floor beams from Daloa.",
+      fr: "Chef-lieu du Cavally, à 135 km à l’ouest de Daloa par Duékoué.",
+      en: "Capital of the Cavally region, 135 km west of Daloa via Duékoué.",
     },
     metaTitle: {
-      fr: "Agglos & Préfabriqués Béton à Guiglo | 2CGC Daloa",
-      en: "Concrete Blocks & Precast in Guiglo | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos pleins, creux, hourdis et pavés à Guiglo sous 48h depuis l'usine 2CGC Daloa. Devis gratuit.",
-      en: "Delivery of solid, hollow blocks, floor beams and pavers to Guiglo within 48h from 2CGC Daloa. Free quote.",
+      fr: "Agglos & préfabriqués béton à Guiglo | 2CGC Daloa",
+      en: "Concrete blocks & precast in Guiglo | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Béton Préfabriqué Livré à Guiglo",
-      en: "Precast Concrete Delivered to Guiglo",
-    },
-    heroSubtitle: {
-      fr: "135 km depuis Daloa · Région du Cavally · Livraison sous 48h",
-      en: "135 km from Daloa · Cavally Region · Delivery within 48h",
+      fr: "Agglos, hourdis et pavés livrés à Guiglo",
+      en: "Blocks, floor blocks and pavers delivered to Guiglo",
     },
     localContent: {
-      fr: "Guiglo, carrefour stratégique du Cavally et du Grand Ouest ivoirien, connaît un développement soutenu de ses infrastructures publiques et résidentielles. 2CGC assure l'approvisionnement des chantiers de Guiglo et de ses environs en agglos pleins, hourdis de plancher et pavés carrossables, avec une livraison sécurisée par camion-grue sous 48h depuis notre usine de Daloa.",
-      en: "Guiglo, strategic crossroads of Cavally and the Grand West, experiences steady infrastructure and residential growth. 2CGC provides supply to Guiglo sites with solid blocks, floor beams, and drivable pavers delivered by crane-truck within 48h from our Daloa plant.",
+      fr: "Guiglo, chef-lieu de la région du Cavally, est à 135 km de Daloa par la route de Duékoué. Les chantiers de la ville reçoivent les agglos, hourdis et pavés de l’usine par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Guiglo, capital of the Cavally region, is 135 km from Daloa via the Duékoué road. Sites in town receive the plant’s blocks, floor blocks and pavers by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -324,30 +296,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.7417,
     lng: -7.3497,
     distanceFromDaloa: 100,
-    deliveryDelay: { fr: "Livraison sous 24–48h", en: "Delivery within 24–48h" },
+    livraisonId: "zone_moyenne",
     description: {
-      fr: "Carrefour commercial majeur de la région du Guémon et porte du Grand Ouest. 2CGC dessert tous les chantiers de Duékoué en agglos et pavés.",
-      en: "Major commercial crossroads of the Guémon region. 2CGC serves all construction sites in Duékoué with blocks and pavers.",
+      fr: "Chef-lieu du Guémon, à 100 km à l’ouest de Daloa sur la route de Man.",
+      en: "Capital of the Guémon region, 100 km west of Daloa on the Man road.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Duékoué | Livraison Rapide — 2CGC",
-      en: "Precast Concrete in Duékoué | Fast Delivery — 2CGC",
-    },
-    metaDescription: {
-      fr: "Fournisseur de agglos, hourdis et pavés pour Duékoué. Livraison 24–48h depuis l'usine 2CGC Daloa (100 km). Devis en ligne.",
-      en: "Supplier of blocks, floor beams and pavers for Duékoué. 24–48h delivery from 2CGC Daloa (100 km). Online quote.",
+      fr: "Préfabriqués béton à Duékoué | Livraison depuis Daloa — 2CGC",
+      en: "Precast concrete in Duékoué | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
-      fr: "Fournisseur Béton de Référence à Duékoué",
-      en: "Leading Concrete Supplier in Duékoué",
-    },
-    heroSubtitle: {
-      fr: "100 km depuis Daloa · Axe direct · Livraison sous 24–48h",
-      en: "100 km from Daloa · Direct route · Delivery within 24–48h",
+      fr: "Agglos, hourdis et pavés livrés à Duékoué",
+      en: "Blocks, floor blocks and pavers delivered to Duékoué",
     },
     localContent: {
-      fr: "Située à 100 km de Daloa sur l'axe principal du Grand Ouest, la ville de Duékoué bénéficie d'une liaison logistique directe avec l'usine 2CGC. Nos camions approvisionnent rapidement les chantiers résidentiels, commerciaux et industriels de la région du Guémon avec des matériaux prêts pour les élévations porteuses et fondations.",
-      en: "Located 100 km from Daloa on the main western axis, Duékoué benefits from direct logistics links with the 2CGC factory. Our trucks promptly supply residential, commercial and industrial sites across Guémon with materials ready for load-bearing elevations and foundations.",
+      fr: "Duékoué, chef-lieu de la région du Guémon, est à 100 km à l’ouest de Daloa sur la route de Man. 2CGC y livre les agglos pleins et creux, les hourdis et les pavés de son catalogue par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif affiché sur cette page ; l’usine confirme le délai dans sa réponse au devis.",
+      en: "Duékoué, capital of the Guémon region, is 100 km west of Daloa on the Man road. 2CGC delivers the solid and hollow blocks, floor blocks and pavers of its catalogue there by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page; the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -355,32 +319,24 @@ export const ZONES: ZoneData[] = [
     name: "Danané",
     region: "Tonkpi",
     lat: 7.2596,
-    lng: -8.1550,
+    lng: -8.155,
     distanceFromDaloa: 270,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Pôle commercial et frontalier du Tonkpi aux portes du Libéria et de la Guinée. 2CGC assure la livraison de matériaux de construction et préfabriqués béton à Danané.",
-      en: "Commercial and cross-border hub of Tonkpi bordering Liberia and Guinea. 2CGC delivers building materials and precast concrete to Danané.",
+      fr: "Ville frontalière du Tonkpi, à 270 km de Daloa par Man, aux portes du Libéria et de la Guinée.",
+      en: "Border town of Tonkpi, 270 km from Daloa via Man, near Liberia and Guinea.",
     },
     metaTitle: {
-      fr: "Agglos & Matériaux Béton à Danané | 2CGC Daloa",
-      en: "Concrete Blocks & Materials in Danané | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de préfabriqués béton à Danané (Tonkpi) sous 48–72h. Agglos pleines, hourdis, pavés depuis l'usine 2CGC de Daloa. Devis gratuit.",
-      en: "Precast concrete delivery to Danané (Tonkpi) within 48–72h. solid blocks, floor beams, pavers from 2CGC Daloa factory. Free quote.",
+      fr: "Agglos & matériaux béton à Danané | 2CGC Daloa",
+      en: "Concrete blocks & materials in Danané | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Matériaux Béton Livrés à Danané",
-      en: "Concrete Materials Delivered to Danané",
-    },
-    heroSubtitle: {
-      fr: "270 km depuis Daloa · Région du Tonkpi · Livraison sous 48–72h",
-      en: "270 km from Daloa · Tonkpi Region · Delivery within 48–72h",
+      fr: "Agglos, hourdis et pavés livrés à Danané",
+      en: "Blocks, floor blocks and pavers delivered to Danané",
     },
     localContent: {
-      fr: "Danané, pôle d'échanges frontalier du Tonkpi, requiert des matériaux de construction robustes et durables. 2CGC achemine ses agglos pleins, hourdis de plancher et pavés carrossables pour accompagner les projets d'édification d'immeubles, de villas et d'infrastructures à Danané.",
-      en: "Danané, a vital border trade center in Tonkpi, demands durable building materials. 2CGC ships solid blocks, floor beams and drivable pavers to support construction of buildings, villas and infrastructure in Danané.",
+      fr: "Danané, dans le Tonkpi, est à 270 km de l’usine de Daloa par Duékoué et Man, près des frontières du Libéria et de la Guinée. 2CGC y achemine ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif de la zone éloignée, affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Danané, in Tonkpi, is 270 km from the Daloa plant via Duékoué and Man, near the Liberian and Guinean borders. 2CGC ships its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the far-zone rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -390,30 +346,22 @@ export const ZONES: ZoneData[] = [
     lat: 7.4125,
     lng: -7.5538,
     distanceFromDaloa: 190,
-    deliveryDelay: { fr: "Livraison sous 48h", en: "Delivery within 48h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Chef-lieu du district des Montagnes et métropole de l'ouest ivoirien. 2CGC dessert les chantiers de Man avec sa flotte dédiée.",
-      en: "Capital of the Montagnes district and western metropolis. 2CGC serves construction sites in Man with its dedicated fleet.",
+      fr: "Chef-lieu du Tonkpi et du district des Montagnes, à 190 km à l’ouest de Daloa.",
+      en: "Capital of Tonkpi and of the Montagnes district, 190 km west of Daloa.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Man | Agglos & Hourdis — 2CGC",
-      en: "Precast Concrete in Man | Blocks & Floor Beams — 2CGC",
-    },
-    metaDescription: {
-      fr: "Fabricant et fournisseur de préfabriqués béton pour la ville de Man. Livraison sous 48h depuis Daloa. Agglos, hourdis, pavés autobloquants.",
-      en: "Precast concrete manufacturer for Man. 48h delivery from Daloa. Blocks, floor beams, interlocking pavers. Free online quote.",
+      fr: "Préfabriqués béton à Man | Agglos & hourdis — 2CGC",
+      en: "Precast concrete in Man | Blocks & floor blocks — 2CGC",
     },
     heroTitle: {
-      fr: "Votre Partenaire Béton pour les Chantiers de Man",
-      en: "Your Concrete Partner for Man Construction Sites",
-    },
-    heroSubtitle: {
-      fr: "190 km depuis Daloa · District des Montagnes · Livraison sous 48h",
-      en: "190 km from Daloa · Montagnes District · Delivery within 48h",
+      fr: "Agglos, hourdis et pavés livrés à Man",
+      en: "Blocks, floor blocks and pavers delivered to Man",
     },
     localContent: {
-      fr: "La ville aux 18 montagnes connaît un dynamisme architectural fort avec la construction de complexes hôteliers, résidences et bâtiments administratifs. 2CGC approvisionne les professionnels et particuliers de Man en agglos pleins, hourdis légers pour planchers et pavés autobloquants, transportés et déchargés avec camion-grue sur site.",
-      en: "Man, the city of 18 mountains, is undergoing major architectural growth with hotels, residences and public buildings. 2CGC supplies professionals and private builders in Man with solid blocks, lightweight floor beams, and interlocking pavers, with crane-truck unloading on site.",
+      fr: "Man, chef-lieu du Tonkpi, est à 190 km à l’ouest de Daloa par Duékoué. Les chantiers de la ville reçoivent les agglos pleins et creux, les hourdis français et américains et les pavés autobloquants de l’usine par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Man, capital of Tonkpi, is 190 km west of Daloa via Duékoué. Sites in town receive the plant’s solid and hollow blocks, French and American floor blocks and interlocking pavers by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -423,30 +371,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.5714,
     lng: -8.0033,
     distanceFromDaloa: 195,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Ville carrefour de la région du Cavally à l'ouest de Guiglo. 2CGC livre agglos sur vos chantiers à Bloléquin.",
-      en: "Crossroads city in the Cavally region west of Guiglo. 2CGC delivers blocks to your construction sites in Bloléquin.",
+      fr: "Ville du Cavally à l’ouest de Guiglo, à 195 km de Daloa.",
+      en: "Cavally town west of Guiglo, 195 km from Daloa.",
     },
     metaTitle: {
-      fr: "Matériaux Béton à Bloléquin | 2CGC depuis Daloa",
-      en: "Concrete Materials in Bloléquin | 2CGC from Daloa",
-    },
-    metaDescription: {
-      fr: "Fourniture et livraison de agglos, hourdis et pavés à Bloléquin sous 48–72h depuis l'usine 2CGC Daloa. Devis personnalisé et transport sur chantier.",
-      en: "Supply and delivery of blocks, floor beams and pavers to Bloléquin within 48–72h from 2CGC Daloa. Custom quote and jobsite transport.",
+      fr: "Matériaux béton à Bloléquin | 2CGC depuis Daloa",
+      en: "Concrete materials in Bloléquin | 2CGC from Daloa",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton Livrés à Bloléquin",
-      en: "Precast Concrete Delivered to Bloléquin",
-    },
-    heroSubtitle: {
-      fr: "195 km depuis Daloa · Cavally · Livraison sous 48–72h",
-      en: "195 km from Daloa · Cavally · Delivery within 48–72h",
+      fr: "Agglos, hourdis et pavés livrés à Bloléquin",
+      en: "Blocks, floor blocks and pavers delivered to Bloléquin",
     },
     localContent: {
-      fr: "Bloléquin, ville carrefour de la région du Cavally sur la route internationale, bénéficie des solutions de préfabrication béton industrielle 2CGC. Nos agglos et pavés sont formulés pour résister aux contraintes climatiques et mécaniques des chantiers de l'extrême ouest.",
-      en: "Bloléquin, a junction city in Cavally along the international highway, benefits from 2CGC industrial precast concrete solutions. Our blocks and pavers are engineered to withstand climate and mechanical demands in the western corridor.",
+      fr: "Bloléquin, dans le Cavally, est à 195 km de l’usine de Daloa par Duékoué et Guiglo. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif de la zone éloignée, affiché sur cette page ; l’usine confirme le délai dans sa réponse au devis.",
+      en: "Bloléquin, in Cavally, is 195 km from the Daloa plant via Duékoué and Guiglo. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the far-zone rate shown on this page; the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -457,30 +397,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.9192,
     lng: -8.2131,
     distanceFromDaloa: 300,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: null,
     description: {
-      fr: "Bassin minier et agricole du Tonkpi. 2CGC approvisionne les projets d'infrastructures et bâtiments à Zouan-Hounien en béton préfabriqué.",
-      en: "Mining and agricultural basin of Tonkpi. 2CGC supplies infrastructure and building projects in Zouan-Hounien with precast concrete.",
+      fr: "Ville du Tonkpi au sud de Danané, à 300 km de Daloa. Transport chiffré sur devis.",
+      en: "Tonkpi town south of Danané, 300 km from Daloa. Transport priced on quote.",
     },
     metaTitle: {
-      fr: "Béton Préfabriqué à Zouan-Hounien | 2CGC Daloa",
-      en: "Precast Concrete in Zouan-Hounien | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos, hourdis et pavés à Zouan-Hounien sous 48–72h depuis Daloa. 2CGC, spécialiste du BTP en Côte d'Ivoire.",
-      en: "Industrial blocks, floor beams and pavers delivered to Zouan-Hounien within 48–72h from Daloa. 2CGC construction specialist.",
+      fr: "Béton préfabriqué à Zouan-Hounien | 2CGC Daloa",
+      en: "Precast concrete in Zouan-Hounien | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton pour Zouan-Hounien",
-      en: "Precast Concrete for Zouan-Hounien",
-    },
-    heroSubtitle: {
-      fr: "300 km depuis Daloa · Région du Tonkpi · Grands projets",
-      en: "300 km from Daloa · Tonkpi Region · Large projects",
+      fr: "Agglos, hourdis et pavés livrés à Zouan-Hounien",
+      en: "Blocks, floor blocks and pavers delivered to Zouan-Hounien",
     },
     localContent: {
-      fr: "Avec son activité économique et minière florissante, Zouan-Hounien exige des matériaux de haute technicité. 2CGC répond aux besoins des entreprises minières, prestataires de travaux et promoteurs avec des agglos pleins et des pavés pour voiries lourdes.",
-      en: "With its flourishing economic and mining activity, Zouan-Hounien demands high-spec building materials. 2CGC meets the needs of mining firms, contractors and developers with solid blocks and pavers.",
+      fr: "Zouan-Hounien, dans le Tonkpi, est à 300 km de l’usine de Daloa, au sud de Danané. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. La ville n’est pas dans la grille de transport affichée : le tarif du camion est chiffré sur devis, appelez le 07 07 62 17 99 ou décrivez votre chantier dans le formulaire, et l’usine confirme le délai dans sa réponse.",
+      en: "Zouan-Hounien, in Tonkpi, is 300 km from the Daloa plant, south of Danané. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. The town is outside the published transport grid: the truck price is quoted on request, call 07 07 62 17 99 or describe your site in the form, and the plant confirms the lead time in its reply.",
     },
   },
   {
@@ -490,30 +422,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.5794,
     lng: -8.4314,
     distanceFromDaloa: 245,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Département frontalier du Cavally dans l'extrême ouest. 2CGC assure la livraison sécurisée de préfabriqués béton pour tous vos chantiers à Toulépleu.",
-      en: "Border department of Cavally in the extreme west. 2CGC ensures safe delivery of precast concrete for all jobsites in Toulépleu.",
+      fr: "Ville frontalière du Cavally, à 245 km à l’ouest de Daloa.",
+      en: "Border town of Cavally, 245 km west of Daloa.",
     },
     metaTitle: {
-      fr: "Livraison Agglos & Béton à Toulépleu | 2CGC Daloa",
-      en: "Concrete & Block Delivery to Toulépleu | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Agglos, agglos, hourdis et pavés livrés à Toulépleu sous 48–72h depuis l'usine 2CGC Daloa. Devis gratuit, déchargement camion-grue sur chantier.",
-      en: "Blocks, floor beams and pavers delivered to Toulépleu within 48–72h from 2CGC Daloa factory. Free quote, crane unloading on site.",
+      fr: "Livraison agglos & béton à Toulépleu | 2CGC Daloa",
+      en: "Concrete & block delivery to Toulépleu | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Matériaux Béton Haute Résistance à Toulépleu",
-      en: "High-Strength Concrete Materials in Toulépleu",
-    },
-    heroSubtitle: {
-      fr: "245 km depuis Daloa · Cavally · Livraison sous 48–72h",
-      en: "245 km from Daloa · Cavally · Delivery within 48–72h",
+      fr: "Agglos, hourdis et pavés livrés à Toulépleu",
+      en: "Blocks, floor blocks and pavers delivered to Toulépleu",
     },
     localContent: {
-      fr: "Pour désenclaver les projets de construction à Toulépleu, 2CGC met à disposition sa logistique industrielle. Nos agglos et hourdis sont acheminés directement sur site pour les édifices publics, écoles, infrastructures et résidences privées.",
-      en: "To support construction projects in Toulépleu with top industrial quality, 2CGC provides heavy-duty logistics. Our blocks and floor beams are brought directly to jobsites for public buildings, schools, infrastructure, and private homes.",
+      fr: "Toulépleu, dans le Cavally près de la frontière du Libéria, est à 245 km de l’usine de Daloa par Guiglo. 2CGC y achemine ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Toulépleu, in Cavally near the Liberian border, is 245 km from the Daloa plant via Guiglo. 2CGC ships its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -523,30 +447,22 @@ export const ZONES: ZoneData[] = [
     lat: 7.9611,
     lng: -6.6731,
     distanceFromDaloa: 140,
-    deliveryDelay: { fr: "Livraison sous 48h", en: "Delivery within 48h" },
+    livraisonId: "zone_moyenne",
     description: {
-      fr: "Chef-lieu de la région du Worodougou et grand pôle économique du nord-ouest. 2CGC dessert Séguéla en agglos pleins, hourdis et pavés.",
-      en: "Capital of the Worodougou region and economic hub of the northwest. 2CGC serves Séguéla with solid blocks, floor beams and pavers.",
+      fr: "Chef-lieu du Worodougou, à 140 km au nord de Daloa par Vavoua.",
+      en: "Capital of the Worodougou region, 140 km north of Daloa via Vavoua.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Séguéla | 2CGC depuis Daloa",
-      en: "Precast Concrete in Séguéla | 2CGC from Daloa",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos pleins, hourdis et pavés à Séguéla sous 48h depuis Daloa (140 km). Tarifs usine.",
-      en: "Delivery of solid blocks, floor beams and pavers to Séguéla within 48h from Daloa (140 km). Factory pricing.",
+      fr: "Préfabriqués béton à Séguéla | 2CGC depuis Daloa",
+      en: "Precast concrete in Séguéla | 2CGC from Daloa",
     },
     heroTitle: {
-      fr: "Fournisseur Béton pour Séguéla et le Worodougou",
-      en: "Concrete Supplier for Séguéla and Worodougou",
-    },
-    heroSubtitle: {
-      fr: "140 km depuis Daloa · Axe Vavoua–Séguéla · Livraison sous 48h",
-      en: "140 km from Daloa · Vavoua–Séguéla route · Delivery within 48h",
+      fr: "Agglos, hourdis et pavés livrés à Séguéla",
+      en: "Blocks, floor blocks and pavers delivered to Séguéla",
     },
     localContent: {
-      fr: "Séguéla, métropole en plein essor minier et urbain dans le Worodougou, est reliée directement à Daloa via l'axe bitumé de Vavoua. 2CGC fournit les agglos de fondation, hourdis de plancher et pavés autobloquants nécessaires aux grands travaux d'aménagement de Séguéla.",
-      en: "Séguéla, a booming mining and urban center in Worodougou, connects directly to Daloa via the paved Vavoua road. 2CGC supplies foundation blocks, floor beams and pavers needed for major building works in Séguéla.",
+      fr: "Séguéla, chef-lieu de la région du Worodougou, est à 140 km au nord de Daloa par Vavoua. Les chantiers de la ville reçoivent les agglos, hourdis et pavés de l’usine par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif affiché sur cette page ; l’usine confirme le délai dans sa réponse au devis.",
+      en: "Séguéla, capital of the Worodougou region, is 140 km north of Daloa via Vavoua. Sites in town receive the plant’s blocks, floor blocks and pavers by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page; the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -557,30 +473,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.9833,
     lng: -6.2833,
     distanceFromDaloa: 22,
-    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
+    livraisonId: "zone_proche",
     description: {
-      fr: "Sous-préfecture du Haut-Sassandra à 22 km de Daloa sur l'axe Bouaflé. Livraison par camion-grue pour tous vos chantiers.",
-      en: "Subprefecture of Haut-Sassandra 22 km from Daloa on the Bouaflé road. Crane-truck delivery for all jobsites.",
+      fr: "Sous-préfecture du Haut-Sassandra à 22 km de Daloa sur la route de Bouaflé.",
+      en: "Haut-Sassandra sub-prefecture 22 km from Daloa on the Bouaflé road.",
     },
     metaTitle: {
-      fr: "Agglos & Béton à Gonaté | À 22 km de l’usine — 2CGC",
-      en: "Blocks & Concrete in Gonaté | 22 km from the Plant — 2CGC",
-    },
-    metaDescription: {
-      fr: "Livraison par camion-grue de agglos, hourdis et pavés à Gonaté. Usine 2CGC Daloa à seulement 22 km. Tarifs directs usine.",
-      en: "Crane-truck delivery of blocks, floor beams and pavers to Gonaté. 2CGC Daloa factory just 22 km away. Direct factory prices.",
+      fr: "Agglos & béton à Gonaté | À 22 km de l’usine — 2CGC",
+      en: "Blocks & concrete in Gonaté | 22 km from the plant — 2CGC",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton Livrés à Gonaté depuis Daloa",
-      en: "Precast Concrete Delivered to Gonaté from Daloa",
-    },
-    heroSubtitle: {
-      fr: "22 km depuis l'usine Daloa · Livraison par camion-grue",
-      en: "22 km from Daloa factory · Crane-truck delivery",
+      fr: "Agglos, hourdis et pavés livrés à Gonaté",
+      en: "Blocks, floor blocks and pavers delivered to Gonaté",
     },
     localContent: {
-      fr: "À seulement 22 km de nos installations de Daloa sur la route nationale vers Bouaflé, Gonaté bénéficie d'une réactivité logistique maximale. Les chantiers de construction y sont livrés rapidement avec nos agglos, hourdis et pavés au meilleur tarif transport du marché.",
-      en: "Only 22 km from our Daloa plant on the national road to Bouaflé, Gonaté enjoys ultra-fast delivery. Construction sites are supplied quickly with our blocks, floor beams and pavers at minimal freight costs.",
+      fr: "Gonaté est à 22 km de l’usine de Daloa, sur la route de Bouaflé. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif de la zone proche, affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Gonaté is 22 km from the Daloa plant, on the Bouaflé road. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the near-zone rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -590,30 +498,22 @@ export const ZONES: ZoneData[] = [
     lat: 6.9272,
     lng: -6.0467,
     distanceFromDaloa: 55,
-    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
+    livraisonId: "zone_proche",
     description: {
-      fr: "Ville carrefour dynamique de la Marahoué entre Daloa et Bouaflé. 2CGC assure un approvisionnement rapide sous 24h pour tous vos chantiers à Bonon.",
-      en: "Dynamic crossroads city in Marahoué between Daloa and Bouaflé. 2CGC provides fast delivery within 24h to all jobsites in Bonon.",
+      fr: "Ville de la Marahoué entre Daloa et Bouaflé, à 55 km de l’usine.",
+      en: "Marahoué town between Daloa and Bouaflé, 55 km from the plant.",
     },
     metaTitle: {
-      fr: "Agglos & Matériaux Béton à Bonon | 2CGC Daloa",
-      en: "Concrete Blocks & Materials in Bonon | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Fournisseur de agglos pleins, creux, hourdis et pavés à Bonon sous 24h depuis Daloa (55 km). Devis en ligne.",
-      en: "Supplier of blocks, floor beams and pavers to Bonon within 24h from Daloa (55 km). Online quote.",
+      fr: "Agglos & matériaux béton à Bonon | 2CGC Daloa",
+      en: "Concrete blocks & materials in Bonon | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Matériaux Béton Livrés à Bonon",
-      en: "Concrete Materials Delivered to Bonon",
-    },
-    heroSubtitle: {
-      fr: "55 km depuis Daloa · Axe A6 direct · Livraison sous 24h",
-      en: "55 km from Daloa · Direct A6 route · Delivery within 24h",
+      fr: "Agglos, hourdis et pavés livrés à Bonon",
+      en: "Blocks, floor blocks and pavers delivered to Bonon",
     },
     localContent: {
-      fr: "Située sur le corridor Daloa–Yamoussoukro à 55 km de l'usine 2CGC, Bonon connaît une forte croissance de ses constructions privées, commerciales et agricoles. 2CGC y livre sous 24 heures l'ensemble de ses gammes de blocs béton et pavés avec déchargement sécurisé sur chantier.",
-      en: "Located on the Daloa–Yamoussoukro corridor 55 km from the 2CGC plant, Bonon experiences rapid growth in private and commercial construction. 2CGC delivers its full range of concrete blocks and pavers within 24 hours.",
+      fr: "Bonon, dans la Marahoué, est à 55 km de Daloa sur la route de Bouaflé. Les chantiers de la ville reçoivent les agglos pleins et creux, les hourdis et les pavés de l’usine par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif de la zone proche, affiché sur cette page ; l’usine confirme le délai dans sa réponse au devis.",
+      en: "Bonon, in Marahoué, is 55 km from Daloa on the Bouaflé road. Sites in town receive the plant’s solid and hollow blocks, floor blocks and pavers by 15 t truck, unloading on site included. Transport is counted per truck at the near-zone rate shown on this page; the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -623,30 +523,22 @@ export const ZONES: ZoneData[] = [
     lat: 7.1511,
     lng: -6.2978,
     distanceFromDaloa: 40,
-    deliveryDelay: { fr: "Livraison sous 24 à 48h", en: "Delivery within 24 to 48h" },
+    livraisonId: "zone_proche",
     description: {
-      fr: "Important carrefour du Haut-Sassandra au nord-est de Daloa. 2CGC approvisionne rapidement les chantiers de Bédiala en agglos et hourdis.",
-      en: "Important crossroads of Haut-Sassandra northeast of Daloa. 2CGC rapidly supplies Bédiala construction sites with blocks and floor beams.",
+      fr: "Sous-préfecture du Haut-Sassandra à 40 km au nord-est de Daloa.",
+      en: "Haut-Sassandra sub-prefecture 40 km north-east of Daloa.",
     },
     metaTitle: {
-      fr: "Préfabriqués Béton à Bédiala | Livraison 24h — 2CGC",
-      en: "Precast Concrete in Bédiala | 24h Delivery — 2CGC",
-    },
-    metaDescription: {
-      fr: "Livraison de agglos et hourdis à Bédiala sous 24h depuis l'usine 2CGC Daloa (40 km). Devis gratuit.",
-      en: "Delivery of blocks and floor beams to Bédiala within 24h from 2CGC Daloa (40 km). Free quote.",
+      fr: "Préfabriqués béton à Bédiala | Livraison depuis Daloa — 2CGC",
+      en: "Precast concrete in Bédiala | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton pour Bédiala",
-      en: "Precast Concrete for Bédiala",
-    },
-    heroSubtitle: {
-      fr: "40 km depuis Daloa · Haut-Sassandra · Livraison 24h",
-      en: "40 km from Daloa · Haut-Sassandra · 24h delivery",
+      fr: "Agglos, hourdis et pavés livrés à Bédiala",
+      en: "Blocks, floor blocks and pavers delivered to Bédiala",
     },
     localContent: {
-      fr: "À seulement 40 km au nord-est de Daloa, Bédiala profite de notre proximité immédiate pour recevoir agglos pleins et creux et hourdis sous 24h ouvrées. Notre service logistique dessert régulièrement les maîtres d'œuvre et particuliers de la commune.",
-      en: "Just 40 km northeast of Daloa, Bédiala benefits from our immediate proximity to receive solid blocks, hollow blocks and floor beams within 24 business hours. Our logistics team regularly serves builders across the commune.",
+      fr: "Bédiala est à 40 km au nord-est de Daloa, dans le Haut-Sassandra. 2CGC y livre ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif de la zone proche, affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Bédiala is 40 km north-east of Daloa, in Haut-Sassandra. 2CGC delivers its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the near-zone rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -657,30 +549,22 @@ export const ZONES: ZoneData[] = [
     lat: 7.4267,
     lng: -6.0494,
     distanceFromDaloa: 100,
-    deliveryDelay: { fr: "Livraison sous 24–48h", en: "Delivery within 24–48h" },
+    livraisonId: "zone_moyenne",
     description: {
-      fr: "Grand centre urbain et agro-industriel de la Marahoué. 2CGC livre ses préfabriqués béton haute performance sur les chantiers de Zuénoula.",
-      en: "Major urban and agro-industrial center of Marahoué. 2CGC delivers high-performance precast concrete to Zuénoula construction sites.",
+      fr: "Ville de la Marahoué au nord de Bouaflé, à 100 km de Daloa.",
+      en: "Marahoué town north of Bouaflé, 100 km from Daloa.",
     },
     metaTitle: {
-      fr: "Agglos & Béton à Zuénoula | 2CGC Daloa",
-      en: "Concrete & Blocks in Zuénoula | 2CGC Daloa",
-    },
-    metaDescription: {
-      fr: "Fournisseur de agglos, hourdis et pavés pour Zuénoula. Livraison 24–48h depuis l'usine 2CGC Daloa. Tarifs direct usine, devis en ligne.",
-      en: "Supplier of blocks, floor beams and pavers for Zuénoula. 24–48h delivery from 2CGC Daloa. Factory direct prices, online quote.",
+      fr: "Agglos & béton à Zuénoula | 2CGC Daloa",
+      en: "Concrete & blocks in Zuénoula | 2CGC Daloa",
     },
     heroTitle: {
-      fr: "Béton Préfabriqué Livré à Zuénoula",
-      en: "Precast Concrete Delivered to Zuénoula",
-    },
-    heroSubtitle: {
-      fr: "100 km depuis Daloa · Marahoué · Livraison sous 24–48h",
-      en: "100 km from Daloa · Marahoué · Delivery within 24–48h",
+      fr: "Agglos, hourdis et pavés livrés à Zuénoula",
+      en: "Blocks, floor blocks and pavers delivered to Zuénoula",
     },
     localContent: {
-      fr: "Bassin agro-industriel de premier plan dans la Marahoué, Zuénoula fait appel aux préfabriqués 2CGC pour ses entrepôts, logements de fonction, commerces et résidences. Nos blocs sont pressés et séchés en usine pour des édifices soumis à un usage intensif.",
-      en: "A premier agro-industrial basin in Marahoué, Zuénoula relies on 2CGC precast products for warehouses, staff housing, shops and residences. Our blocks are pressed and dried at the plant for buildings under intensive use.",
+      fr: "Zuénoula, dans la Marahoué, est à 100 km de l’usine de Daloa. 2CGC y livre les agglos, hourdis et pavés de son catalogue par camion de 15 t, déchargement sur chantier compris. Le transport est compté par camion au tarif affiché sur cette page ; l’usine confirme le délai dans sa réponse au devis.",
+      en: "Zuénoula, in Marahoué, is 100 km from the Daloa plant. 2CGC delivers the blocks, floor blocks and pavers of its catalogue there by 15 t truck, unloading on site included. Transport is counted per truck at the rate shown on this page; the plant confirms the lead time in its reply to your quote.",
     },
   },
   {
@@ -690,33 +574,27 @@ export const ZONES: ZoneData[] = [
     lat: 8.4828,
     lng: -6.6025,
     distanceFromDaloa: 200,
-    deliveryDelay: { fr: "Livraison sous 48–72h", en: "Delivery within 48–72h" },
+    livraisonId: "zone_eloignee",
     description: {
-      fr: "Département du Worodougou au nord de Séguéla. 2CGC approvisionne les chantiers de Kani en préfabriqués béton industriels.",
-      en: "Worodougou department north of Séguéla. 2CGC supplies Kani jobsites with industrial precast concrete.",
+      fr: "Ville du Worodougou au nord de Séguéla, à 200 km de Daloa.",
+      en: "Worodougou town north of Séguéla, 200 km from Daloa.",
     },
     metaTitle: {
-      fr: "Matériaux Béton à Kani | Livraison depuis Daloa — 2CGC",
-      en: "Concrete Materials in Kani | Delivery from Daloa — 2CGC",
-    },
-    metaDescription: {
-      fr: "Agglos pleines, hourdis et pavés livrés à Kani (Worodougou) sous 48–72h depuis Daloa. Usine 2CGC, devis en ligne.",
-      en: "Solid blocks, floor beams and pavers delivered to Kani within 48–72h from Daloa. 2CGC plant, online quote.",
+      fr: "Matériaux béton à Kani | Livraison depuis Daloa — 2CGC",
+      en: "Concrete materials in Kani | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
-      fr: "Préfabriqués Béton pour les Chantiers de Kani",
-      en: "Precast Concrete for Kani Construction Sites",
-    },
-    heroSubtitle: {
-      fr: "200 km depuis Daloa · Région du Worodougou · Livraison 48–72h",
-      en: "200 km from Daloa · Worodougou Region · 48–72h delivery",
+      fr: "Agglos, hourdis et pavés livrés à Kani",
+      en: "Blocks, floor blocks and pavers delivered to Kani",
     },
     localContent: {
-      fr: "Située au nord de Séguéla dans le Worodougou, la ville de Kani est approvisionnée par les camions 2CGC pour tous travaux de génie civil et de bâtiment. Notre capacité de production industrielle permet d'acheminer des volumes importants de agglos et de pavés dans des délais maîtrisés.",
-      en: "Located north of Séguéla in Worodougou, Kani is supplied by 2CGC trucks for civil engineering and building projects. Our industrial production capacity allows us to ship large volumes of blocks and pavers on dependable schedules.",
+      fr: "Kani, dans le Worodougou au nord de Séguéla, est à 200 km de l’usine de Daloa par Vavoua. 2CGC y achemine ses agglos, hourdis et pavés par camion de 15 t, déchargement sur chantier compris. Le transport se compte par camion au tarif de la zone éloignée, affiché sur cette page, et l’usine confirme le délai dans sa réponse au devis.",
+      en: "Kani, in Worodougou north of Séguéla, is 200 km from the Daloa plant via Vavoua. 2CGC ships its blocks, floor blocks and pavers there by 15 t truck, unloading on site included. Transport is counted per truck at the far-zone rate shown on this page, and the plant confirms the lead time in its reply to your quote.",
     },
   },
 ];
+
+export const ZONES: ZoneData[] = BRUTES.map((z) => ({ ...z, metaDescription: metaDescription(z) }));
 
 export const getZoneBySlug = (slug: string): ZoneData | undefined => {
   const normalized = slug.toLowerCase().trim();
@@ -735,4 +613,3 @@ export const getZoneSlugs = (): string[] => {
   }
   return slugs;
 };
-
