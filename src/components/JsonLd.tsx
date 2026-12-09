@@ -1,5 +1,7 @@
 import { Locale } from "@/lib/dictionaries";
 import { ZONES } from "@/lib/zones-data";
+import { HOURDIS_CATALOGUE } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 
 interface JsonLdProps {
   lang: Locale;
@@ -113,32 +115,37 @@ export default function JsonLd({ lang }: JsonLdProps) {
             {
               "@type": "OfferCatalog",
               "name": isFr ? "Hourdis de plancher" : "Floor blocks (hourdis)",
-              "itemListElement": [
-                {
-                  "@type": "Product",
-                  "name": isFr ? "Hourdis de plancher" : "Floor blocks (hourdis)",
-                  "image": `${siteUrl}/images/produits/page_1_img_15.jpeg`,
-                  "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": isFr
-                    ? "Entrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes, poids et prix sur demande."
-                    : "Infill blocks for joist floors, 12, 15, 16 and 20 cm thick. Dimensions, weights and prices on request."
+              "itemListElement": HOURDIS_CATALOGUE.map((h) => ({
+                "@type": "Product",
+                "name": isFr ? h.nom : h.nomEn,
+                "image": `${siteUrl}${h.image}`,
+                "brand": { "@type": "Brand", "name": "2CGC" },
+                "description": `${isFr ? h.description : h.descriptionEn} ${h.dimensions.replace("mm", " mm")}${h.poidsKg !== null ? `, ${h.poidsKg} kg` : ""}.`,
+                "offers": {
+                  "@type": "Offer",
+                  "price": String(h.prix),
+                  "priceCurrency": "XOF",
+                  "priceValidUntil": "2027-12-31"
                 }
-              ]
+              }))
             },
             {
               "@type": "OfferCatalog",
               "name": isFr ? "Pavés autobloquants" : "Interlocking pavers",
-              "itemListElement": [
-                {
-                  "@type": "Product",
-                  "name": isFr ? "Pavés autobloquants" : "Interlocking pavers",
-                  "image": `${siteUrl}/images/produits/page_3_img_3.jpeg`,
-                  "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": isFr
-                    ? "Quatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² sur demande."
-                    : "Four shapes, Z-7, Z-13, Z-14 and Z-6-s, colours on request. Dimensions and price per m² on request."
+              "itemListElement": PAVES_CATALOGUE.map((f) => ({
+                "@type": "Product",
+                "name": isFr ? f.nom : f.nomEn,
+                "image": `${siteUrl}${f.image}`,
+                "brand": { "@type": "Brand", "name": "2CGC" },
+                "description": `${isFr ? f.description : f.descriptionEn} ${f.dimensions.replace("mm", " mm")}.`,
+                "offers": {
+                  "@type": "AggregateOffer",
+                  "lowPrice": String(f.prixNonColore),
+                  "highPrice": String(f.prixColore),
+                  "priceCurrency": "XOF",
+                  "offerCount": f.variantes.length
                 }
-              ]
+              }))
             }
           ]
         }

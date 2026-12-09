@@ -12,6 +12,7 @@ import { CheckCircle2, Download, Loader2, Lock, MessageCircle, Plus, X } from "l
 import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_3D, AGGLOS_CATALOGUE, agglosParM2, analyserCotes } from "@/lib/catalogue-agglos";
 import { HOURDIS_CATALOGUE, POIDS_HOURDIS_ESTIME_KG } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 import { genererPDF, type DevisData } from "@/lib/generer-pdf";
 import { TVA_RATE } from "@/lib/utils";
 import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
@@ -51,7 +52,8 @@ interface Produit {
   poidsKg: number;
   /** Vrai quand le poids vient du catalogue ; sinon il sert au tonnage sans s'afficher. */
   poidsVerifie: boolean;
-  image: string;
+  /** Photo du catalogue, ou null quand le PDF n'en montre pas pour ce coloris. */
+  image: string | null;
 }
 
 /** Une ligne de la demande : la quantite reste vide tant qu'elle n'est pas saisie. */
@@ -111,37 +113,44 @@ const HOURDIS: Produit[] = HOURDIS_CATALOGUE.map((h) => ({
   image: h.image,
 }));
 
-// Les paves gardent les prix du PDF (7 500 colores, 6 500 non colores).
-// Leur poids au m2 n'y figure pas : 140 kg est une estimation pour le
-// tonnage (60 mm de beton), jamais affichee.
-const PAVES: Produit[] = [
-  { id: "12", nom: "Pavé Z-7 Rouge", nomEn: "Z-7 paver, red", prix: 7500, image: "/images/produits/page_3_img_3.jpeg" },
-  { id: "13", nom: "Pavé Z-7 Bleu", nomEn: "Z-7 paver, blue", prix: 7500, image: "/images/produits/page_3_img_4.jpeg" },
-  { id: "14", nom: "Pavé Z-7 Vert", nomEn: "Z-7 paver, green", prix: 7500, image: "/images/produits/page_3_img_5.jpeg" },
-  { id: "15", nom: "Pavé Z-7 Jaune", nomEn: "Z-7 paver, yellow", prix: 7500, image: "/images/produits/page_4_img_3.jpeg" },
-  { id: "16", nom: "Pavé Z-7 Gris", nomEn: "Z-7 paver, grey", prix: 6500, image: "/images/produits/page_4_img_4.jpeg" },
-  { id: "24", nom: "Pavé Z-7 Mixte", nomEn: "Z-7 paver, mixed", prix: 7500, image: "/images/produits/page_7_img_4.jpeg" },
-  { id: "17", nom: "Pavé Z-13 Bleu", nomEn: "Z-13 paver, blue", prix: 7500, image: "/images/produits/page_5_img_3.jpeg" },
-  { id: "18", nom: "Pavé Z-13 Gris", nomEn: "Z-13 paver, grey", prix: 6500, image: "/images/produits/page_5_img_3.jpeg" },
-  { id: "21", nom: "Pavé Z-13 Mixte", nomEn: "Z-13 paver, mixed", prix: 7500, image: "/images/produits/page_6_img_3.jpeg" },
-  { id: "19", nom: "Pavé Z-14 Gris", nomEn: "Z-14 paver, grey", prix: 6500, image: "/images/produits/page_5_img_4.jpeg" },
-  { id: "20", nom: "Pavé Z-14 Jaune", nomEn: "Z-14 paver, yellow", prix: 7500, image: "/images/produits/page_5_img_5.jpeg" },
-  { id: "22", nom: "Pavé Z-6-s Rouge", nomEn: "Z-6-s paver, red", prix: 7500, image: "/images/produits/page_6_img_4.jpeg" },
-  { id: "23", nom: "Pavé Z-6-s Gris", nomEn: "Z-6-s paver, grey", prix: 6500, image: "/images/produits/page_7_img_3.jpeg" },
-].map((p) => ({
-  ...p,
-  categorie: "paves" as const,
-  nomCatalogue: p.nom,
-  usage: "Allées, cours et parkings",
-  usageEn: "Paths, yards and parking areas",
-  unite: "m²",
-  uniteEn: "sqm",
-  poidsKg: 140,
-  poidsVerifie: false,
-}));
+// Les paves viennent du catalogue PDF : une ligne par coloris, au prix au
+// m2 du PDF, les cotes etant celles de la forme. Leur poids au m2 n'y
+// figure pas : 140 kg est une estimation pour le tonnage (60 mm de beton),
+// jamais affichee.
+const PAVES: Produit[] = PAVES_CATALOGUE.flatMap((forme) =>
+  forme.variantes.map((v) => ({
+    id: v.id,
+    categorie: "paves" as const,
+    nom: `${forme.nom} ${v.coloris}`,
+    nomEn: `${forme.nomEn}, ${v.colorisEn}`,
+    nomCatalogue: `${forme.nom} ${v.coloris}`,
+    usage: "Allées, cours et parkings",
+    usageEn: "Paths, yards and parking areas",
+    cotes: cotesEnCm(forme.dimensions),
+    prix: v.prix,
+    unite: "m²",
+    uniteEn: "sqm",
+    poidsKg: 140,
+    poidsVerifie: false,
+    image: v.image,
+  })),
+);
 
 const PRODUITS: Produit[] = [...AGGLOS, ...HOURDIS, ...PAVES];
 const PRODUIT_PAR_ID = new Map(PRODUITS.map((p) => [p.id, p]));
+
+/** La photo du produit, ou sa reference quand le catalogue n'en montre pas pour ce coloris. */
+function Vignette({ produit }: { produit: Produit }) {
+  const classes = "w-14 h-14 rounded-xl bg-[#F5F5F0] border border-[#E2E8F0] flex-shrink-0";
+  if (!produit.image) {
+    return (
+      <span aria-hidden="true" className={`${classes} flex items-center justify-center chiffre text-xs font-bold text-[#4B5563]`}>
+        {produit.nomCatalogue.replace(/^Pavé\s+/, "").split(" ")[0]}
+      </span>
+    );
+  }
+  return <img src={produit.image} alt="" width={56} height={56} loading="lazy" className={`${classes} object-contain`} />;
+}
 
 const CATEGORIES: { id: Categorie; fr: string; en: string }[] = [
   { id: "agglos", fr: "Agglos", en: "Blocks" },
@@ -379,6 +388,8 @@ export default function DevisClient({ lang }: DevisClientProps) {
 
   const nomProduit = (p: Produit) => (isEn ? p.nomEn : p.nom);
   const uniteProduit = (p: Produit) => (isEn ? p.uniteEn : p.unite);
+  // Les cotes sont calculees une fois pour tous ; la virgule decimale se met ici.
+  const cotesProduit = (p: Produit) => (p.cotes && !isEn ? p.cotes.replace(/\./g, ",") : p.cotes);
   const nomLivraison = (z: Livraison) => (isEn ? z.en : z.fr);
 
   const valider = (coordonnees: boolean) => {
@@ -718,19 +729,12 @@ export default function DevisClient({ lang }: DevisClientProps) {
                           {ligne ? (
                             <div className="rounded-2xl border-2 border-[#002B5B] bg-white p-3 sm:p-4">
                               <div className="flex items-start gap-3">
-                                <img
-                                  src={p.image}
-                                  alt=""
-                                  width={56}
-                                  height={56}
-                                  loading="lazy"
-                                  className="w-14 h-14 rounded-xl object-contain bg-[#F5F5F0] border border-[#E2E8F0] flex-shrink-0"
-                                />
+                                <Vignette produit={p} />
                                 <div className="flex-1 min-w-0">
                                   <p className="font-bold text-[#002B5B] leading-tight">{nomProduit(p)}</p>
                                   <p className="text-sm text-[#4B5563] mt-0.5">{isEn ? p.usageEn : p.usage}</p>
                                   <p className="chiffre text-sm text-[#4B5563] mt-1">
-                                    {p.cotes && <><span className="whitespace-nowrap">{p.cotes}</span> · </>}
+                                    {p.cotes && <><span className="whitespace-nowrap">{cotesProduit(p)}</span> · </>}
                                     {p.poidsVerifie && <><span className="whitespace-nowrap">{p.poidsKg} kg</span> · </>}
                                     <span className="whitespace-nowrap"><span className="font-bold text-[#002B5B]">{fcfa(p.prix)}</span> / {uniteProduit(p)}</span>
                                   </p>
@@ -788,19 +792,12 @@ export default function DevisClient({ lang }: DevisClientProps) {
                               onClick={() => ajouter(p)}
                               className="group w-full h-full flex items-center gap-3 text-left p-3 rounded-2xl border-2 border-[#E2E8F0] bg-white hover:border-[#002B5B] transition-colors motion-reduce:transition-none"
                             >
-                              <img
-                                src={p.image}
-                                alt=""
-                                width={56}
-                                height={56}
-                                loading="lazy"
-                                className="w-14 h-14 rounded-xl object-contain bg-[#F5F5F0] border border-[#E2E8F0] flex-shrink-0"
-                              />
+                              <Vignette produit={p} />
                               <span className="flex-1 min-w-0">
                                 <span className="block font-bold text-[#002B5B] leading-tight">{nomProduit(p)}</span>
                                 <span className="block text-sm text-[#4B5563] mt-0.5">{isEn ? p.usageEn : p.usage}</span>
                                 <span className="chiffre block text-sm text-[#4B5563] mt-1">
-                                  {p.cotes && <><span className="whitespace-nowrap">{p.cotes}</span> · </>}
+                                  {p.cotes && <><span className="whitespace-nowrap">{cotesProduit(p)}</span> · </>}
                                   {p.poidsVerifie && <><span className="whitespace-nowrap">{p.poidsKg} kg</span> · </>}
                                   <span className="whitespace-nowrap"><span className="font-bold text-[#002B5B]">{fcfa(p.prix)}</span> / {uniteProduit(p)}</span>
                                 </span>

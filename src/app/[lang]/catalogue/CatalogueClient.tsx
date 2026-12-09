@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_CATALOGUE, AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos";
+import { HOURDIS_CATALOGUE } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
 import { ArrowRight, Download } from "lucide-react";
 
@@ -27,40 +29,19 @@ const TELEPHONE = ENTREPRISE_INFO.telephone1;
 const TELEPHONE_LIEN = "tel:" + TELEPHONE.replace(/[^0-9+]/g, "");
 const WHATSAPP_LIEN = "https://wa.me/" + TELEPHONE.replace(/[^0-9]/g, "");
 
-// Hourdis et paves sortent bien de l'usine, mais aucune reference n'a encore
-// ete mesuree ni photographiee piece par piece. Tant que ce n'est pas fait,
-// une carte par famille, sans prix ni couleur dans le nom : le catalogue ne
-// montre pas une photo turquoise sous un nom "Rouge".
-const FAMILLES = [
-  {
-    id: "hourdis" as const,
-    image: "/images/produits/page_1_img_15.jpeg",
-    fr: {
-      nom: "Hourdis de plancher",
-      texte:
-        "Entrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes et poids communiqués sur demande ; l'estimation se fait dans la demande de devis.",
-    },
-    en: {
-      nom: "Floor blocks (hourdis)",
-      texte:
-        "Infill blocks for joist floors, 12, 15, 16 and 20 cm thick. Dimensions and weights on request; the estimate is made in the quote request.",
-    },
-  },
-  {
-    id: "paves" as const,
-    image: "/images/produits/page_3_img_3.jpeg",
-    fr: {
-      nom: "Pavés autobloquants",
-      texte:
-        "Quatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² communiqués sur demande ; l'estimation se fait dans la demande de devis.",
-    },
-    en: {
-      nom: "Interlocking pavers",
-      texte:
-        "Four shapes, Z-7, Z-13, Z-14 and Z-6-s, colours on request. Dimensions and price per m² on request; the estimate is made in the quote request.",
-    },
-  },
-];
+// Hourdis et paves viennent du meme catalogue PDF que les agglos : quatre
+// hourdis chiffres piece par piece, quatre formes de paves avec leurs deux
+// prix au m2. Le coloris du pave se choisit dans la demande de devis.
+const HOURDIS = HOURDIS_CATALOGUE;
+const PAVES = PAVES_CATALOGUE;
+
+// Le nombre de references de chaque onglet, affiche a cote de son nom.
+const COMPTES: Record<Filtre, number | null> = {
+  tous: null,
+  agglos: AGGLOS.length,
+  hourdis: HOURDIS.length,
+  paves: PAVES.length,
+};
 
 const NOMS_EN: Record<string, string> = {
   "Agglo 20 Plein": "Solid block 20",
@@ -88,11 +69,12 @@ const DESCRIPTIONS_EN: Record<string, string> = {
   "27": "Double-cell hollow block, load-bearing format.",
 };
 
-/** "450x200x200mm" -> "45 × 20 × 20 cm", comme sur la page devis. */
-function formaterCotes(dimensions: string): string {
+/** "450x200x200mm" -> "45 × 20 × 20 cm", comme sur la page devis ; « 24,5 » en francais. */
+function formaterCotes(dimensions: string, isFr: boolean): string {
   const m = dimensions.match(/([0-9]+)x([0-9]+)x([0-9]+)/);
   if (!m) return dimensions;
-  return `${Number(m[1]) / 10} × ${Number(m[2]) / 10} × ${Number(m[3]) / 10} cm`;
+  const cm = (v: string) => (Number(v) / 10).toLocaleString(isFr ? "fr-FR" : "en-GB");
+  return `${cm(m[1])} × ${cm(m[2])} × ${cm(m[3])} cm`;
 }
 
 // Le filtre vit dans l'URL : un retour depuis le devis, un lien du pied de
@@ -115,7 +97,8 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
   const grilleRef = useRef<HTMLDivElement>(null);
 
   const agglosVisibles = filtre === "tous" || filtre === "agglos" ? AGGLOS : [];
-  const famillesVisibles = FAMILLES.filter((f) => filtre === "tous" || f.id === filtre);
+  const hourdisVisibles = filtre === "tous" || filtre === "hourdis" ? HOURDIS : [];
+  const pavesVisibles = filtre === "tous" || filtre === "paves" ? PAVES : [];
 
   const changerFiltre = useCallback((f: Filtre) => {
     setFiltre(f);
@@ -136,8 +119,8 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
   const t = {
     titre: isFr ? "Catalogue 2CGC" : "2CGC catalogue",
     desc: isFr
-      ? `${AGGLOS.length} agglos, cotes et poids relevés à l'usine de Daloa, avec leur prix unitaire hors taxes. Hourdis et pavés sur demande.`
-      : `${AGGLOS.length} concrete blocks, measured and weighed at the Daloa plant, with their unit price before tax. Floor blocks and pavers on request.`,
+      ? `${AGGLOS.length} agglos, ${HOURDIS.length} hourdis et ${PAVES.length} formes de pavés : cotes, poids et prix hors taxes relevés au catalogue de l'usine de Daloa.`
+      : `${AGGLOS.length} concrete blocks, ${HOURDIS.length} floor blocks and ${PAVES.length} paver shapes: dimensions, weights and prices before tax, from the Daloa plant catalogue.`,
     categories: isFr ? "Catégorie" : "Category",
     filtres: {
       tous: isFr ? "Tout" : "All",
@@ -147,11 +130,11 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
     } satisfies Record<Filtre, string>,
     etat: {
       tous: isFr
-        ? `${AGGLOS.length} agglos mesurés · hourdis et pavés sur demande`
-        : `${AGGLOS.length} measured blocks · floor blocks and pavers on request`,
+        ? `${AGGLOS.length} agglos · ${HOURDIS.length} hourdis · ${PAVES.length} formes de pavés`
+        : `${AGGLOS.length} blocks · ${HOURDIS.length} floor blocks · ${PAVES.length} paver shapes`,
       agglos: isFr ? `${AGGLOS.length} agglos mesurés à l'usine` : `${AGGLOS.length} blocks measured at the plant`,
-      hourdis: isFr ? "Sur demande : cotes et photos par référence à venir" : "On request: dimensions and photos per reference to come",
-      paves: isFr ? "Sur demande : cotes et photos par référence à venir" : "On request: dimensions and photos per reference to come",
+      hourdis: isFr ? `${HOURDIS.length} hourdis, cotes et prix du catalogue` : `${HOURDIS.length} floor blocks, catalogue dimensions and prices`,
+      paves: isFr ? `${PAVES.length} formes de pavés, prix au m² coloré ou non coloré` : `${PAVES.length} paver shapes, price per m² coloured or uncoloured`,
     } satisfies Record<Filtre, string>,
     dims: isFr ? "Cotes" : "Dimensions",
     poids: isFr ? "Poids" : "Weight",
@@ -162,7 +145,11 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
     ecrire: isFr ? "écrivez sur WhatsApp" : "write on WhatsApp",
     htUnite: isFr ? "FCFA HT / unité" : "CFA before tax / unit",
     ttc: isFr ? "FCFA TTC (TVA 18 %)" : "CFA incl. 18% VAT",
-    surDemande: isFr ? "Sur demande" : "On request",
+    htM2: isFr ? "FCFA HT / m²" : "CFA before tax / m²",
+    colore: isFr ? "coloré" : "coloured",
+    nonColore: isFr ? "non coloré" : "uncoloured",
+    ttcPaves: isFr ? "TTC :" : "Incl. VAT:",
+    ttcSuffixe: isFr ? "FCFA (TVA 18 %)" : "CFA (18% VAT)",
     cta: isFr ? "Demander un devis" : "Request a quote",
     ctaTitle: isFr ? "Besoin d'un devis ?" : "Need a quote?",
     ctaDesc: isFr
@@ -209,13 +196,13 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                   }`}
                 >
                   <span>{t.filtres[f]}</span>
-                  {f === "agglos" && (
+                  {COMPTES[f] !== null && (
                     <span
                       className={`chiffre text-xs px-1.5 py-0.5 rounded-full ${
                         actif ? "bg-[#FFD700] text-[#002B5B]" : "bg-[#002B5B]/10 text-[#002B5B]"
                       }`}
                     >
-                      {AGGLOS.length}
+                      {COMPTES[f]}
                     </span>
                   )}
                 </button>
@@ -261,7 +248,7 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                     <dl className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 chiffre">
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#4B5563]">{t.dims}</dt>
-                        <dd className="font-bold text-[#002B5B]">{formaterCotes(produit.specs.dimensions)}</dd>
+                        <dd className="font-bold text-[#002B5B]">{formaterCotes(produit.specs.dimensions, isFr)}</dd>
                       </div>
                       <div className="flex justify-between gap-3">
                         <dt className="text-[#4B5563]">{t.poids}</dt>
@@ -307,34 +294,123 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
               );
             })}
 
-            {famillesVisibles.map((famille) => {
-              const texte = isFr ? famille.fr : famille.en;
+            {hourdisVisibles.map((h) => {
+              const nom = isFr ? h.nom : h.nomEn;
               return (
                 <article
-                  key={famille.id}
+                  key={h.id}
+                  data-reveal
+                  className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
+                >
+                  <div className="h-44 bg-slate-50 p-4 flex items-center justify-center">
+                    <img
+                      src={h.image}
+                      alt={nom}
+                      loading="lazy"
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="p-4 flex flex-col flex-1">
+                    <h2 className="font-black text-[#002B5B] text-base mb-1">{nom}</h2>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1 [text-wrap:pretty]">
+                      {isFr ? h.description : h.descriptionEn}
+                    </p>
+
+                    <dl className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 chiffre">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#4B5563]">{t.dims}</dt>
+                        <dd className="font-bold text-[#002B5B]">{formaterCotes(h.dimensions, isFr)}</dd>
+                      </div>
+                      {h.poidsKg !== null && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[#4B5563]">{t.poids}</dt>
+                          <dd className="font-bold text-[#002B5B]">{h.poidsKg} kg</dd>
+                        </div>
+                      )}
+                    </dl>
+
+                    <div className="mb-3 pt-2 border-t border-slate-100">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="chiffre text-xl font-black text-[#002B5B]">{formaterPrix(h.prix)}</span>
+                        <span className="text-xs text-[#4B5563]">{t.htUnite}</span>
+                      </div>
+                      <div className="text-xs text-[#4B5563]">
+                        <span className="chiffre font-semibold text-[#002B5B]">
+                          {formaterPrix(Math.round(h.prix * (1 + TAUX_TVA)))}
+                        </span>{" "}
+                        {t.ttc}
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/${lang}/devis?produit=${encodeURIComponent(h.id)}`}
+                      aria-label={`${t.cta} : ${nom}`}
+                      className="w-full min-h-[44px] bg-[#002B5B] hover:bg-[#003D80] text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors duration-200 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <span>{t.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+
+            {pavesVisibles.map((forme) => {
+              const nom = isFr ? forme.nom : forme.nomEn;
+              return (
+                <article
+                  key={forme.id}
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
                   <div className="h-44 bg-slate-50 overflow-hidden">
                     <img
-                      src={famille.image}
-                      alt={texte.nom}
+                      src={forme.image}
+                      alt={nom}
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
-                    <h2 className="font-black text-[#002B5B] text-base mb-1">{texte.nom}</h2>
-                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1 [text-wrap:pretty]">{texte.texte}</p>
+                    <h2 className="font-black text-[#002B5B] text-base mb-1">{nom}</h2>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1 [text-wrap:pretty]">
+                      {isFr ? forme.description : forme.descriptionEn}
+                    </p>
+
+                    <dl className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 chiffre">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#4B5563]">{t.dims}</dt>
+                        <dd className="font-bold text-[#002B5B]">{formaterCotes(forme.dimensions, isFr)}</dd>
+                      </div>
+                    </dl>
 
                     <div className="mb-3 pt-2 border-t border-slate-100">
-                      <span className="text-xs uppercase tracking-wider font-bold text-[#4B5563]">{t.surDemande}</span>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="chiffre text-xl font-black text-[#002B5B]">{formaterPrix(forme.prixColore)}</span>
+                        <span className="text-xs text-[#4B5563]">{t.htM2} · {t.colore}</span>
+                      </div>
+                      <div className="text-xs text-[#4B5563]">
+                        <span className="chiffre font-semibold text-[#002B5B]">{formaterPrix(forme.prixNonColore)}</span>{" "}
+                        {t.htM2} · {t.nonColore}
+                      </div>
+                      <div className="text-xs text-[#4B5563]">
+                        {t.ttcPaves}{" "}
+                        <span className="chiffre font-semibold text-[#002B5B]">
+                          {formaterPrix(Math.round(forme.prixColore * (1 + TAUX_TVA)))}
+                        </span>{" "}
+                        /{" "}
+                        <span className="chiffre font-semibold text-[#002B5B]">
+                          {formaterPrix(Math.round(forme.prixNonColore * (1 + TAUX_TVA)))}
+                        </span>{" "}
+                        {t.ttcSuffixe}
+                      </div>
                     </div>
 
                     <Link
-                      href={`/${lang}/devis?categorie=${famille.id}`}
-                      aria-label={`${t.cta} : ${texte.nom}`}
+                      href={`/${lang}/devis?categorie=paves`}
+                      aria-label={`${t.cta} : ${nom}`}
                       className="w-full min-h-[44px] bg-[#002B5B] hover:bg-[#003D80] text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors duration-200 inline-flex items-center justify-center gap-1.5"
                     >
                       <span>{t.cta}</span>

@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { Bot, Lightbulb, Mail, MessageCircle, Phone, Send, X, Zap } from 'lucide-react';
 import { dateCourante, delaiEntre, maintenant } from '@/lib/horodatage';
+import { HOURDIS_CATALOGUE, PRIX_HOURDIS } from '@/lib/catalogue-hourdis';
+import { PAVES_CATALOGUE, PRIX_PAVES } from '@/lib/catalogue-paves';
 
 interface Message {
   id: number;
@@ -21,6 +23,18 @@ const SUGGESTIONS = [
 ];
 
 // Base de connaissances : correspondance par mots-cles, sans modele de langage
+// Les lignes hourdis et paves sont ecrites depuis les modules du catalogue :
+// le chatbot ne peut pas dire autre chose que la page catalogue.
+const fcfa = (n: number) => n.toLocaleString('fr-FR');
+const cotesCm = (d: string) => d.replace(/mm$/, '').split('x').map((v) => (Number(v) / 10).toLocaleString('fr-FR')).join(' × ') + ' cm';
+const LIGNES_HOURDIS = HOURDIS_CATALOGUE.map(
+  (h) => `• ${h.nom}, ${cotesCm(h.dimensions)}${h.poidsKg !== null ? `, ${h.poidsKg} kg` : ''} - **${fcfa(h.prix)} FCFA**`,
+).join('\n');
+const LIGNES_PAVES = PAVES_CATALOGUE.map((f) => {
+  const coloris = f.variantes.filter((v) => v.prix === f.prixColore).map((v) => v.coloris.toLowerCase()).join(', ');
+  return `• ${f.nom}, ${cotesCm(f.dimensions)} : ${coloris} **${fcfa(f.prixColore)} FCFA**, non coloré **${fcfa(f.prixNonColore)} FCFA**`;
+}).join('\n');
+
 const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   {
     motsCles: ['bonjour', 'salut', 'hello', 'hi', 'coucou'],
@@ -28,11 +42,11 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['pdf', 'télécharger', 'telecharger', 'brochure', 'fiche technique', 'document', 'fiche'],
-    reponse: "**Catalogue 2CGC (PDF) :**\n\nVous pouvez télécharger notre brochure avec les dimensions, poids et tarifs HT des agglos :\n\n [Télécharger le catalogue PDF (8 pages)](/catalogue-produits-2cgc.pdf)\n\nBesoin d'un prix ? Utilisez notre [demande de devis en ligne](/devis).",
+    reponse: "**Catalogue 2CGC (PDF) :**\n\nVous pouvez télécharger notre brochure avec les dimensions, poids et tarifs HT des agglos, hourdis et pavés :\n\n [Télécharger le catalogue PDF (8 pages)](/catalogue-produits-2cgc.pdf)\n\nBesoin d'un prix ? Utilisez notre [demande de devis en ligne](/devis).",
   },
   {
     motsCles: ['produit', 'catalogue', 'gamme', 'matériaux', 'matériau'],
-    reponse: "**Notre gamme 2CGC :**\n\n• **Agglos** (260 à 570 FCFA HT/unité) - dix références mesurées à l'usine : formats 10, 12, 15 et 20, pleins, creux et double alvéoles\n• **Hourdis de plancher** - 12, 15, 16 et 20 cm d'épaisseur, cotes et prix sur demande\n• **Pavés autobloquants** - formes Z-7, Z-13, Z-14 et Z-6-s, coloris, cotes et prix sur demande\n\n [Consulter le catalogue en ligne](/catalogue)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
+    reponse: `**Notre gamme 2CGC :**\n\n• **Agglos** (260 à 570 FCFA HT/unité) - dix références mesurées à l'usine : formats 10, 12, 15 et 20, pleins, creux et double alvéoles\n• **Hourdis de plancher** (${fcfa(PRIX_HOURDIS.min)} à ${fcfa(PRIX_HOURDIS.max)} FCFA HT/unité) - 12, 15, 16 et 20 cm, types français et américain\n• **Pavés autobloquants** (${fcfa(PRIX_PAVES.nonColore)} à ${fcfa(PRIX_PAVES.colore)} FCFA HT/m²) - formes Z-7, Z-13, Z-14 et Z-6-s, colorés ou non\n\n [Consulter le catalogue en ligne](/catalogue)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)`,
   },
   {
     motsCles: ['brique', 'briques', 'agglo', 'aggloméré', 'parpaing', 'bloc'],
@@ -40,15 +54,15 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['hourdis', 'plancher'],
-    reponse: "**Hourdis de plancher :**\n\nEntrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes et poids communiqués sur demande ; l'estimation se fait dans la demande de devis.\n\n [Demander un devis hourdis](/devis?categorie=hourdis)",
+    reponse: `**Hourdis de plancher (prix HT / unité) :**\n\n${LIGNES_HOURDIS}\n\nTypes français (12 et 15 cm) et américain (16 et 20 cm), fabriqués à Daloa.\n\n [Voir les hourdis](/catalogue?cat=hourdis)\n [Demander un devis hourdis](/devis?categorie=hourdis)`,
   },
   {
     motsCles: ['pavé', 'pave', 'autobloquant', 'terrasse', 'voirie'],
-    reponse: "**Pavés autobloquants :**\n\nQuatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² communiqués sur demande ; l'estimation se fait dans la demande de devis.\n\n [Demander un devis pavés](/devis?categorie=paves)",
+    reponse: `**Pavés autobloquants (prix HT au m²) :**\n\n${LIGNES_PAVES}\n\nLe coloris se choisit dans la demande de devis.\n\n [Voir les pavés](/catalogue?cat=paves)\n [Demander un devis pavés](/devis?categorie=paves)`,
   },
   {
     motsCles: ['prix', 'tarif', 'coût', 'cout', 'combien', 'fcfa'],
-    reponse: "**Tarifs 2CGC (HT) :**\n\n• Agglos : de **260 à 570 FCFA / unité**, dix références mesurées\n• Hourdis et pavés : cotes et prix sur demande, estimation dans la demande de devis\n• TVA 18 % en sus\n\n [Demander un devis en ligne](/devis)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
+    reponse: `**Tarifs 2CGC (HT) :**\n\n• Agglos : de **260 à 570 FCFA / unité**, dix références mesurées\n• Hourdis : de **${fcfa(PRIX_HOURDIS.min)} à ${fcfa(PRIX_HOURDIS.max)} FCFA / unité**\n• Pavés : **${fcfa(PRIX_PAVES.colore)} FCFA / m²** colorés, **${fcfa(PRIX_PAVES.nonColore)} FCFA / m²** non colorés\n• TVA 18 % en sus\n\n [Demander un devis en ligne](/devis)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)`,
   },
   {
     motsCles: ['devis', 'estimation', 'calculer'],
