@@ -71,7 +71,7 @@ export default function CGUPage() {
               </div>
             </div>
             <p>
-              Les présentes CGU définissent les modalités d'accès au portail, de calcul technique via nos configurateurs de devis, ainsi que les conditions encadrant la fourniture des éléments de maçonnerie et préfabriqués béton (Agglos, Pavés, Hourdis, Bordures).
+              Les présentes CGU définissent les modalités d'accès au portail, de calcul technique via nos calculateurs, de demande de devis en ligne, ainsi que les conditions encadrant la fourniture des éléments de maçonnerie et préfabriqués béton (Agglos, Pavés, Hourdis, Bordures).
             </p>
           </section>
 
