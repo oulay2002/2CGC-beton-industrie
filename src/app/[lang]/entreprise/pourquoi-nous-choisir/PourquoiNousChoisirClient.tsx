@@ -249,8 +249,8 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
               </h2>
               <p className="text-white/70 text-sm leading-relaxed">
                 {isEn
-                  ? "Get an immediate online estimate with our quote configurator or contact our management directly."
-                  : "Obtenez une estimation immédiate avec notre configurateur en ligne ou contactez directement nos dirigeants."}
+                  ? "Request a quote online or contact our management directly."
+                  : "Demandez un devis en ligne ou contactez directement nos dirigeants."}
               </p>
             </div>
 

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   title: "2CGC - Cheickna Construction et Génie Civil | Daloa",
   description:
-    "Leader des préfabriqués béton, calculateurs de chantier, devis proforma et suivi des commandes à Daloa et en Côte d'Ivoire.",
+    "Agglos, hourdis et pavés fabriqués à Daloa. Calculateurs de chantier, demande de devis en ligne et livraison en Côte d'Ivoire.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

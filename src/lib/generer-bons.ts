@@ -534,7 +534,7 @@ export function genererBonLivraison(data: BonData) {
       doc.setTextColor(22, 101, 52);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(6.8);
-      doc.text('✓ Signature électronique certifiée sur mobile', 112, finalY + 42);
+      doc.text('Signature électronique enregistrée sur mobile', 112, finalY + 42);
     } catch {
       doc.text('Signature enregistrée', 112, finalY + 26);
     }

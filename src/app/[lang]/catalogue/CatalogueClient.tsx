@@ -23,7 +23,7 @@ import {
 const CATEGORIES_FR = [
   {
     id: "agglos",
-    nom: "Briques & Agglomérés",
+    nom: "Agglos",
     icon: Boxes,
     description: "Blocs de béton pleins, creux et double alvéoles",
     image: "/images/produits/photos-site/bloc-10.jpg",
@@ -122,16 +122,16 @@ const PRODUITS_EN = PRODUITS_FR.map((p) => {
     "27": "Double-cell hollow block, load-bearing format.",
   };
   const nomMap: Record<string, string> = {
-    "Brique 20 Pleine": "Solid Block 20",
-    "Brique 20 Creuse": "Hollow Block 20",
-    "Brique 15 Pleine": "Solid Block 15",
-    "Brique 15 Creuse": "Hollow Block 15",
-    "Brique 12 Pleine": "Solid Block 12",
-    "Brique 12 Creuse": "Hollow Block 12",
+    "Agglo 20 Plein": "Solid Block 20",
+    "Agglo 20 Creux": "Hollow Block 20",
+    "Agglo 15 Plein": "Solid Block 15",
+    "Agglo 15 Creux": "Hollow Block 15",
+    "Agglo 12 Plein": "Solid Block 12",
+    "Agglo 12 Creux": "Hollow Block 12",
     "Agglo 12 Double Alvéoles": "Double-Cell Block 12",
     "Agglo 15 Double Alvéoles": "Double-Cell Block 15",
     "Agglo 20 Double Alvéoles": "Double-Cell Block 20",
-    "Brique 10 Creuse": "Hollow Block 10",
+    "Agglo 10 Creux": "Hollow Block 10",
     "Hourdis 15 Français": "French Floor Beam 15",
     "Hourdis 12 Français": "French Floor Beam 12",
     "Hourdis 16 Américain": "American Floor Beam 16",
@@ -182,9 +182,9 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
       : `${produitsFiltres.length} product${produitsFiltres.length > 1 ? "s" : ""} shown`,
     ctaTitle: isFr ? "Besoin d'un devis sur-mesure ?" : "Need a custom estimate?",
     ctaDesc: isFr
-      ? "Utilisez notre configurateur de devis proforma pour calculer vos besoins exacts en béton et transport."
-      : "Use our proforma quote configurator to calculate your exact concrete and delivery needs.",
-    ctaBtn: isFr ? "Configurer mon devis en ligne" : "Configure my quote online",
+      ? "Demandez un devis en ligne : estimation aux prix catalogue, transport compris selon votre zone, confirmation par 2CGC."
+      : "Request a quote online: estimate at catalogue prices, delivery included for your area, confirmed by 2CGC.",
+    ctaBtn: isFr ? "Demander un devis" : "Request a quote",
   };
 
   return (

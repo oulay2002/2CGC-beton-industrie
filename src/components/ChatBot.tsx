@@ -15,7 +15,7 @@ interface Message {
 const SUGGESTIONS = [
   "Contacter les dirigeants",
   "Quels sont vos produits ?",
-  "Tarifs des briques & pavés",
+  "Tarifs des agglos & pavés",
   "Télécharger Catalogue PDF",
   "Comment obtenir un devis ?",
 ];
@@ -24,7 +24,7 @@ const SUGGESTIONS = [
 const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   {
     motsCles: ['bonjour', 'salut', 'hello', 'hi', 'coucou'],
-    reponse: "Bonjour et bienvenue chez 2CGC ! Je suis votre conseiller technique et commercial à Daloa. Comment puis-je vous accompagner aujourd'hui ? Dimensions des blocs, devis proforma, disponibilité des stocks ou livraison sur votre chantier ?",
+    reponse: "Bonjour et bienvenue chez 2CGC ! Je suis votre conseiller technique et commercial à Daloa. Comment puis-je vous accompagner aujourd'hui ? Dimensions des agglos, demande de devis, disponibilité des stocks ou livraison sur votre chantier ?",
   },
   {
     motsCles: ['pdf', 'télécharger', 'telecharger', 'brochure', 'fiche technique', 'document', 'fiche'],
@@ -32,11 +32,11 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['produit', 'catalogue', 'gamme', 'matériaux', 'matériau'],
-    reponse: "**Notre gamme complète 2CGC (27 références) :**\n\n• **Briques & Agglomérés** (260 à 570 FCFA/unité) - Formats 10, 12, 15 et 20 (Pleines, Creuses & Double Alvéoles)\n• **Hourdis** (380 à 700 FCFA/unité) - Modèles Français (12, 15) et Américains (16, 20)\n• **Pavés Autobloquants** (6 500 à 7 500 FCFA/m²) - Modèles Z-7, Z-13, Z-14 et Z-6-s (différentes couleurs)\n\n [Consulter le catalogue en ligne](/catalogue)\n [ Télécharger le Catalogue PDF officiel](/catalogue-produits-2cgc.pdf)",
+    reponse: "**Notre gamme complète 2CGC (27 références) :**\n\n• **Agglos** (260 à 570 FCFA/unité) - Formats 10, 12, 15 et 20 (pleins, creux et double alvéoles)\n• **Hourdis** (380 à 700 FCFA/unité) - Modèles Français (12, 15) et Américains (16, 20)\n• **Pavés Autobloquants** (6 500 à 7 500 FCFA/m²) - Modèles Z-7, Z-13, Z-14 et Z-6-s (différentes couleurs)\n\n [Consulter le catalogue en ligne](/catalogue)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['brique', 'briques', 'agglo', 'aggloméré', 'parpaing', 'bloc'],
-    reponse: "**Nos Briques & Agglomérés (dimensions & prix HT) :**\n\n• Brique 20 Pleine (36 kg) - **570 FCFA**\n• Brique 20 Creuse (18 kg) - **470 FCFA**\n• Brique 15 Pleine (28 kg) - **460 FCFA**\n• Brique 15 Creuse (16 kg) - **330 FCFA**\n• Brique 12 Pleine (20 kg) - **430 FCFA**\n• Brique 12 Creuse (14 kg) - **300 FCFA**\n• Brique 10 Creuse (12 kg) - **260 FCFA**\n• Agglo 12 Double Alvéoles (14 kg) - **285 FCFA**\n• Agglo 15 Double Alvéoles (16 kg) - **320 FCFA**\n• Agglo 20 Double Alvéoles (20 kg) - **485 FCFA**\n\n Stock disponible immédiatement à notre usine de Daloa !\n [Télécharger les fiches techniques PDF](/catalogue-produits-2cgc.pdf)",
+    reponse: "**Nos agglos (poids et prix HT) :**\n\n• Agglo 20 plein (36 kg) - **570 FCFA**\n• Agglo 20 creux (18 kg) - **470 FCFA**\n• Agglo 15 plein (28 kg) - **460 FCFA**\n• Agglo 15 creux (16 kg) - **330 FCFA**\n• Agglo 12 plein (20 kg) - **430 FCFA**\n• Agglo 12 creux (14 kg) - **300 FCFA**\n• Agglo 10 creux (12 kg) - **260 FCFA**\n• Agglo 12 Double Alvéoles (14 kg) - **285 FCFA**\n• Agglo 15 Double Alvéoles (16 kg) - **320 FCFA**\n• Agglo 20 Double Alvéoles (20 kg) - **485 FCFA**\n\n Fabriqués à notre usine de Daloa.\n [Télécharger les fiches techniques PDF](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['hourdis', 'plancher'],
@@ -48,11 +48,11 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['prix', 'tarif', 'coût', 'cout', 'combien', 'fcfa'],
-    reponse: "**Tarifs indicatifs 2CGC (HT) :**\n\n• Briques : de **260 à 570 FCFA / unité**\n• Hourdis : de **380 à 700 FCFA / unité**\n• Pavés autobloquants : de **6 500 à 7 500 FCFA / m²**\n\n [Télécharger le barème complet en PDF](/catalogue-produits-2cgc.pdf)\n [Générer un devis instantané gratuit](/devis)",
+    reponse: "**Tarifs indicatifs 2CGC (HT) :**\n\n• Agglos : de **260 à 570 FCFA / unité**\n• Hourdis : de **380 à 700 FCFA / unité**\n• Pavés autobloquants : de **6 500 à 7 500 FCFA / m²**\n\n [Télécharger le barème complet en PDF](/catalogue-produits-2cgc.pdf)\n [Demander un devis en ligne](/devis)",
   },
   {
     motsCles: ['devis', 'estimation', 'calculer'],
-    reponse: "**Obtenir un devis est simple et gratuit !**\n\n3 étapes :\n1. Rendez-vous sur notre [configurateur de devis](/devis)\n2. Sélectionnez vos produits et quantités\n3. Téléchargez votre devis PDF instantanément\n\n **Alternative rapide :** Utilisez nos calculateurs gratuits :\n• [Calculateur de blocs/m²](/calculateurs/blocs-m2)\n• [Estimateur de temps de chantier](/calculateurs/temps-chantier)\n\n **Client B2B ?** Connectez-vous pour bénéficier de tarifs négociés !",
+    reponse: "**Obtenir un devis est simple et gratuit !**\n\n3 étapes :\n1. Rendez-vous sur notre [demande de devis en ligne](/devis)\n2. Sélectionnez vos produits, quantités et zone de livraison\n3. Vous recevez une estimation aux prix catalogue, puis 2CGC vous confirme le devis définitif\n\n **Alternative rapide :** Utilisez nos calculateurs gratuits :\n• [Calculateur de blocs/m²](/calculateurs/blocs-m2)\n• [Estimateur de temps de chantier](/calculateurs/temps-chantier)\n\n **Client B2B ?** Connectez-vous pour bénéficier de tarifs négociés !",
   },
   {
     motsCles: ['livraison', 'délai', 'delai', 'transport', 'camion'],

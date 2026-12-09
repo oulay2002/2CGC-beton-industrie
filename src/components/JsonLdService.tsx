@@ -13,7 +13,7 @@ const SERVICES = {
       en: "2CGC Precast Concrete Product Catalog",
     },
     description: {
-      fr: "Gamme complète de briques pleines et creuses, hourdis de plancher et pavés autobloquants. Fiches techniques, dimensions et tarifs.",
+      fr: "Gamme complète de agglos pleins et creux, hourdis de plancher et pavés autobloquants. Fiches techniques, dimensions et tarifs.",
       en: "Full range of solid and hollow blocks, floor beams and interlocking pavers. Technical specifications, dimensions and pricing.",
     },
     serviceType: {
@@ -41,7 +41,7 @@ const SERVICES = {
       en: "Construction Site Calculators — 2CGC",
     },
     description: {
-      fr: "Outils gratuits de calcul : nombre de briques par m², estimateur de temps de chantier. Résultats instantanés.",
+      fr: "Outils gratuits de calcul : nombre de agglos par m², estimateur de temps de chantier. Résultats instantanés.",
       en: "Free calculation tools: blocks per m², construction time estimator. Instant results.",
     },
     serviceType: {

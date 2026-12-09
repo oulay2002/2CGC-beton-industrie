@@ -31,7 +31,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
 
   const products = [
     {
-      name: isEn ? "Solid Blocks 20x20x50" : "Briques Pleines 20x20x50",
+      name: isEn ? "Solid blocks 20 × 20 × 45" : "Agglos pleins 20 × 20 × 45",
       desc: isEn
         ? "Heavy-duty load-bearing walls for multi-story buildings and civil foundations."
         : "Murs porteurs pour immeubles R+1 à R+4 et fondations génie civil.",
@@ -39,7 +39,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
       price: "570 FCFA",
     },
     {
-      name: isEn ? "Hollow Blocks 20 & 15" : "Briques Creuses 20 & 15",
+      name: isEn ? "Hollow blocks 20 and 15" : "Agglos creux 20 et 15",
       desc: isEn
         ? "Lightweight, thermal and acoustic insulation for standard partition walls."
         : "Allègement de structure et isolation thermique pour cloisons et élévations.",
@@ -373,8 +373,8 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
             </h3>
             <p className="text-white/70 text-sm leading-relaxed">
               {isEn
-                ? `Receive an instant proforma quote with transport costs adapted to ${zone.name}. Our sales engineers assist you from order to site drop-off.`
-                : `Recevez un devis proforma instantané avec frais de transport adaptés à ${zone.name}. Nos technico-commerciaux vous accompagnent de la commande au déchargement.`}
+                ? `Request a quote with delivery costs adapted to ${zone.name}. Our sales engineers assist you from order to site drop-off.`
+                : `Demandez un devis avec les frais de transport adaptés à ${zone.name}. Nos technico-commerciaux vous accompagnent de la commande au déchargement.`}
             </p>
           </div>
 

@@ -99,7 +99,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
   const scenarios = [
     {
       label: '📝 Demande de Devis',
-      text: 'Je souhaite un devis pour 2000 briques de 15 creuses livrées à Daloa',
+      text: 'Je souhaite un devis pour 2000 agglos de 15 creux livrées à Daloa',
       icon: FileText,
     },
     {
@@ -249,7 +249,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
             value={inputMessage}
             onChange={e => setInputMessage(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Écrivez un message WhatsApp (ex: devis 1000 briques de 15)..."
+            placeholder="Écrivez un message WhatsApp (ex: devis 1000 agglos de 15)..."
             className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 placeholder-slate-500"
           />
           <button

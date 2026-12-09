@@ -17,8 +17,8 @@ export default function CalculateursClient({ lang }: CalculateursClientProps) {
       titre: isEn ? "Blocks & Pavers / m² Calculator" : "Calculateur de Blocs / m²",
       badge: isEn ? "Structural Works & Masonry" : "Gros-Œuvre & Maçonnerie",
       description: isEn
-        ? "Determine exactly how many blocks, bricks, or pavers you need for your wall or roadway surfaces, with automatic calculation of the breakage safety factor."
-        : "Déterminez exactement le nombre de briques, agglos ou pavés nécessaires pour vos surfaces murales ou de voirie, avec intégration automatique du coefficient de casse.",
+        ? "Determine exactly how many blocks or pavers you need for your wall or roadway surfaces, with automatic calculation of the breakage safety factor."
+        : "Déterminez exactement le nombre de agglos ou pavés nécessaires pour vos surfaces murales ou de voirie, avec intégration automatique du coefficient de casse.",
       Icone: Blocks,
       caracteristiques: isEn
         ? [
@@ -70,9 +70,9 @@ export default function CalculateursClient({ lang }: CalculateursClientProps) {
         { type: "Z-13 Pavers (130×130×60)", ratio: "~60 units / m²", usage: "Pedestrian pathways & garden terraces" },
       ]
     : [
-        { type: "Briques 20x20x50", ratio: "10 unités / m²", usage: "Murs porteurs et façades extérieures" },
-        { type: "Briques 15x20x50", ratio: "10 unités / m²", usage: "Murs de séparation et clôtures" },
-        { type: "Briques 12 & 10 Creuses", ratio: "10 unités / m²", usage: "Cloisons légères et doublages" },
+        { type: "Agglos 20 × 20 × 45", ratio: "10 unités / m²", usage: "Murs porteurs et façades extérieures" },
+        { type: "Agglos 15 × 20 × 45", ratio: "10 unités / m²", usage: "Murs de séparation et clôtures" },
+        { type: "Agglos creux 12 et 10", ratio: "10 unités / m²", usage: "Cloisons légères et doublages" },
         { type: "Hourdis 15 Français", ratio: "~8 unités / m²", usage: "Planchers d'étage standard" },
         { type: "Pavés Z-7 (240×240×60)", ratio: "~35 unités / m²", usage: "Parkings et voiries carrossables" },
         { type: "Pavés Z-13 (130×130×60)", ratio: "~60 unités / m²", usage: "Allées piétonnes et terrasses" },
@@ -214,8 +214,8 @@ export default function CalculateursClient({ lang }: CalculateursClientProps) {
             </h4>
             <p className="text-white/70 text-sm max-w-lg">
               {isEn
-                ? "Go directly to our quotation configurator to receive an official quote with 18% VAT and instant PDF download."
-                : "Accédez directement à notre configurateur de devis pour obtenir un chiffrage officiel avec TVA (18%) et téléchargement PDF immédiat."}
+                ? "Go straight to our quote request form: you get an estimate at catalogue prices, and 2CGC confirms the final quote."
+                : "Accédez directement à notre demande de devis : vous recevez une estimation aux prix catalogue, puis 2CGC vous confirme le devis définitif."}
             </p>
           </div>
           <Link

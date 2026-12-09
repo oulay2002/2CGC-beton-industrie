@@ -67,14 +67,14 @@ export default function JsonLd({ lang }: JsonLdProps) {
           "itemListElement": [
             {
               "@type": "OfferCatalog",
-              "name": isFr ? "Briques & Agglomérés Béton" : "Concrete Blocks",
+              "name": isFr ? "Agglos béton" : "Concrete blocks",
               "itemListElement": [
                 {
                   "@type": "Product",
-                  "name": "Brique 20 Pleine",
-                  "image": `${siteUrl}/images/products/brique-20-pleine.jpg`,
+                  "name": "Agglo 20 Plein",
+                  "image": `${siteUrl}/images/produits/page_0_img_12.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Brique pleine 450x200x200mm pour murs porteurs et fondations",
+                  "description": "Agglo plein 450x200x200 mm pour murs porteurs et fondations",
                   "offers": {
                     "@type": "Offer",
                     "price": "570",
@@ -85,10 +85,10 @@ export default function JsonLd({ lang }: JsonLdProps) {
                 },
                 {
                   "@type": "Product",
-                  "name": "Brique 20 Creuse",
-                  "image": `${siteUrl}/images/products/brique-20-creuse.jpg`,
+                  "name": "Agglo 20 Creux",
+                  "image": `${siteUrl}/images/produits/page_0_img_13.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Brique creuse 450x200x200mm pour élévations standards",
+                  "description": "Agglo creux 450x200x200 mm pour murs d'élévation",
                   "offers": {
                     "@type": "Offer",
                     "price": "470",
@@ -99,10 +99,10 @@ export default function JsonLd({ lang }: JsonLdProps) {
                 },
                 {
                   "@type": "Product",
-                  "name": "Brique 15 Creuse",
-                  "image": `${siteUrl}/images/products/brique-15-creuse.jpg`,
+                  "name": "Agglo 15 Creux",
+                  "image": `${siteUrl}/images/produits/page_0_img_15.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Brique creuse 450x150x200mm légère",
+                  "description": "Agglo creux 450x150x200 mm, léger",
                   "offers": {
                     "@type": "Offer",
                     "price": "330",
@@ -120,7 +120,7 @@ export default function JsonLd({ lang }: JsonLdProps) {
                 {
                   "@type": "Product",
                   "name": "Hourdis 15 Français",
-                  "image": `${siteUrl}/images/products/hourdis-15.jpg`,
+                  "image": `${siteUrl}/images/produits/page_1_img_15.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
                   "description": "Hourdis 500x150x200mm pour planchers hourdis",
                   "offers": {
@@ -140,7 +140,7 @@ export default function JsonLd({ lang }: JsonLdProps) {
                 {
                   "@type": "Product",
                   "name": "Pavé Z-7 Rouge / Gris / Jaune",
-                  "image": `${siteUrl}/images/products/pave-z7.jpg`,
+                  "image": `${siteUrl}/images/produits/page_3_img_3.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
                   "description": "Pavé autobloquant 240x240x60mm carrossable",
                   "offers": {

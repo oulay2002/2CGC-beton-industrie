@@ -82,7 +82,7 @@ Un conseiller commercial va vous recontacter dans les plus brefs délais.
 🔗 Consultez notre catalogue complet : https://2cgc-industrie.com/catalogue
 
 En attendant, voici nos tarifs indicatifs :
-• Briques : à partir de 260 FCFA/unité
+• Agglos : à partir de 260 FCFA/unité
 • Hourdis : à partir de 380 FCFA/unité  
 • Pavés autobloquants : à partir de 6 500 FCFA/m²
 
@@ -105,7 +105,7 @@ Avez-vous des questions sur nos produits ou nos conditions de livraison ?
 
 💡 Nous pouvons vous proposer :
 • Une visite de notre site de production à Daloa
-• Des échantillons gratuits de nos briques et pavés
+• Des échantillons gratuits de nos agglos et pavés
 • Un délai de livraison garanti sous 48h
 
 📞 Répondez à cet email ou appelez le +225 07 07 62 17 99 / +225 07 07 85 76 29
@@ -255,7 +255,7 @@ Bonjour {nom},
 
 Cette semaine : *-5% sur toute commande* supérieure à 500 000 FCFA.
 
-• Briques, Hourdis, Pavés — tout est disponible
+• Agglos, hourdis, pavés — tout est disponible
 • Livraison sur chantier incluse (Daloa & environs)
 
 Dites-moi si vous êtes intéressé 👇`,

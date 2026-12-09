@@ -18,7 +18,7 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
         : "Entreprises Générales de BTP & Promoteurs",
       description: isEn
         ? "They entrust us with the continuous supply of blocks and beams for their residential, commercial and industrial programs."
-        : "Ils nous confient l'approvisionnement continu en briques et hourdis de leurs programmes résidentiels, tertiaires et industriels.",
+        : "Ils nous confient l'approvisionnement continu en agglos et hourdis de leurs programmes résidentiels, tertiaires et industriels.",
       Icone: HardHat,
       exemples: [
         {

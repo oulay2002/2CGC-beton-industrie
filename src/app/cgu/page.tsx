@@ -100,13 +100,13 @@ export default function CGUPage() {
           <section className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-black text-[#002B5B] flex items-center gap-3">
               <span className="w-8 h-8 rounded-xl bg-[#002B5B]/10 text-[#002B5B] flex items-center justify-center text-sm font-black">3</span>
-              Devis Proforma, Tarifs &amp; Fiscalité
+              Demande de devis, Tarifs &amp; Fiscalité
             </h2>
             <p>
-              Les devis générés via notre configurateur en ligne constituent des <strong>Factures Proforma</strong> conformes aux usages commerciaux du BTP en Côte d'Ivoire :
+              Les montants affichés par le formulaire de demande de devis en ligne sont des <strong>estimations aux prix catalogue hors taxes</strong>. Ils ne constituent ni une commande ni une facture : 2CGC établit le devis définitif, ou la facture proforma, après étude de la demande.
             </p>
             <ul className="list-disc pl-6 space-y-1 text-sm text-gray-600">
-              <li><strong>Validité :</strong> Sauf mention contraire, tout devis proforma est valable pour une durée de 30 jours calendaires à compter de sa date d'émission.</li>
+              <li><strong>Validité :</strong> Sauf mention contraire, un devis établi par 2CGC est valable 30 jours calendaires à compter de sa date d'émission.</li>
               <li><strong>TVA (18%) :</strong> Les prix des matériaux et du transport sont exprimés en Francs CFA (XOF) Hors Taxes (HT) et soumis au taux officiel de TVA de 18% conformément au code général des impôts ivoirien.</li>
               <li><strong>Remises B2B :</strong> Les remises négociées avec nos clients réguliers s'appliquent automatiquement lors de leur connexion avec leur compte professionnel.</li>
             </ul>

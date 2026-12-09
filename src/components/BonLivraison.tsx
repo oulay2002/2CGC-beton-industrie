@@ -309,8 +309,8 @@ export default function BonLivraison({
         {/* Footer actions */}
         <div className="border-t border-slate-200 pt-5">
           <div className="flex items-center gap-2 text-xs text-slate-500 mb-4">
-            <span className="text-emerald-600 font-bold">Certificat d'authenticité :</span>
-            <span>Bordereau enregistré et archivé sous certificat 2CGC certifié conforme.</span>
+            <span className="text-emerald-600 font-bold">Archivage :</span>
+            <span>Bordereau enregistré et archivé par 2CGC.</span>
           </div>
           <div className="flex flex-wrap gap-3">
             <button

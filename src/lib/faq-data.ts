@@ -33,12 +33,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     cat: "produits",
     q: {
-      fr: "Quelle est la résistance mécanique des briques et agglos 2CGC ?",
+      fr: "Quelle est la résistance mécanique des agglos 2CGC ?",
       en: "What is the mechanical strength of 2CGC concrete blocks?",
     },
     a: {
-      fr: "Nos briques pleines 20x20x50 et 15x20x50 sont pressées à la presse vibrante et séchées avant livraison ; elles servent aux murs porteurs et aux élévations R+1 et plus. Les briques creuses servent aux cloisons et aux élévations courantes. Nous n’affichons pas de valeur de résistance sans rapport d’essai : demandez-nous la fiche technique de la référence qui vous intéresse.",
-      en: "Our solid 20x20x50 and 15x20x50 blocks are made on a vibrating press and dried before delivery; they are used for load-bearing walls and multi-storey elevations. Hollow blocks are used for partitions and standard walls. We do not publish a strength figure without a test report: ask us for the data sheet of the reference you need.",
+      fr: "Nos agglos pleins 20 × 20 × 45 et 15 × 20 × 45 sont pressées à la presse vibrante et séchées avant livraison ; elles servent aux murs porteurs et aux élévations R+1 et plus. Les agglos creux servent aux cloisons et aux élévations courantes. Nous n’affichons pas de valeur de résistance sans rapport d’essai : demandez-nous la fiche technique de la référence qui vous intéresse.",
+      en: "Our solid 20 × 20 × 45 and 15 × 20 × 45 blocks are made on a vibrating press and dried before delivery; they are used for load-bearing walls and multi-storey elevations. Hollow blocks are used for partitions and standard walls. We do not publish a strength figure without a test report: ask us for the data sheet of the reference you need.",
     },
   },
   {
@@ -48,8 +48,8 @@ export const FAQ_ITEMS: FaqItem[] = [
       en: "How to get an official proforma quote and download it as PDF?",
     },
     a: {
-      fr: "Vous pouvez utiliser notre configurateur de devis en ligne en sélectionnant vos produits et quantités : le montant HT, la TVA (18%) et le total TTC sont calculés instantanément, et vous pouvez télécharger votre devis PDF officiel ou le transmettre directement sur WhatsApp à nos dirigeants.",
-      en: "You can use our online quotation configurator by selecting your products and quantities: the pre-tax amount, VAT (18%) and total TTC are calculated instantly. You can then download your official PDF invoice or send it directly via WhatsApp to our directors.",
+      fr: "Remplissez notre demande de devis en ligne en sélectionnant vos produits, quantités et zone de livraison : vous recevez une estimation aux prix catalogue hors taxes, par e-mail ou WhatsApp. 2CGC vous confirme ensuite le devis définitif, avec la TVA (18 %).",
+      en: "Fill in our online quote request with your products, quantities and delivery area: you receive an estimate at pre-tax catalogue prices by e-mail or WhatsApp. 2CGC then confirms the final quote, including 18% VAT.",
     },
   },
   {

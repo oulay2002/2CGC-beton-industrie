@@ -42,7 +42,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Catalogue Produits',
         short_name: 'Catalogue',
-        description: 'Parcourir les briques, pavés, bordures et hourdis 2CGC',
+        description: 'Parcourir les agglos, pavés, bordures et hourdis 2CGC',
         url: '/catalogue',
         icons: [{ src: '/icon-192.png', sizes: '192x192' }],
       },
@@ -56,7 +56,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Calculateurs Chantier',
         short_name: 'Calculateurs',
-        description: 'Calculer le nombre de briques ou blocs nécessaires au m²',
+        description: 'Calculer le nombre de agglos ou blocs nécessaires au m²',
         url: '/calculateurs',
         icons: [{ src: '/icon-192.png', sizes: '192x192' }],
       },

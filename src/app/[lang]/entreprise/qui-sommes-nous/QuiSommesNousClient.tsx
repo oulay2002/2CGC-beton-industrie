@@ -54,7 +54,7 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
     {
       valeur: "27",
       label: isEn ? "Catalogue references" : "Références au catalogue",
-      detail: isEn ? "Blocks, beam blocks, pavers" : "Briques, hourdis, pavés",
+      detail: isEn ? "Blocks, floor blocks, pavers" : "Agglos, hourdis, pavés",
     },
     {
       valeur: "10",
@@ -151,8 +151,8 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#002B5B] tracking-tight">
               {isEn
-                ? "Building sustainably with materials meeting international standards"
-                : "Bâtir durablement avec des matériaux conformes aux normes internationales"}
+                ? "Building to last with materials made in Daloa"
+                : "Bâtir durablement avec des matériaux fabriqués à Daloa"}
             </h2>
             <p className="text-gray-600 leading-relaxed text-base">
               {isEn ? (
@@ -398,8 +398,8 @@ export default function QuiSommesNousClient({ lang }: QuiSommesNousClientProps) 
               </div>
               <p className="text-white/70 text-xs">
                 {isEn
-                  ? "Use our online configurator to calculate your needs for blocks, beams and pavers with official 18% VAT included."
-                  : "Utilisez notre configurateur en ligne pour chiffrer vos besoins en briques, hourdis et pavés avec TVA 18% incluse."}
+                  ? "Use our online form to estimate your needs for blocks, floor beams and pavers; 2CGC confirms the final quote."
+                  : "Utilisez notre formulaire en ligne pour estimer vos besoins en agglos, hourdis et pavés ; 2CGC vous confirme le devis définitif."}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Link
