@@ -59,8 +59,8 @@ export const FAQ_ITEMS: FaqItem[] = [
       en: "What is the difference between French and American type floor beams (hourdis)?",
     },
     a: {
-      fr: "Les hourdis type français (hauteurs 12 cm et 15 cm) possèdent un profil traditionnel à alvéoles droites adapté aux poutrelles standard. Les hourdis type américain (16 cm et 20 cm) offrent des sections plus épaisses pour planchers à plus grande portée et charges lourdes.",
-      en: "French-type floor beams (12 cm and 15 cm heights) feature a traditional straight-void profile designed for standard floor joists. American-type beams (16 cm and 20 cm) offer thicker sections for longer spans and heavier floor loads.",
+      fr: "Ce sont deux profils d'entrevous pour planchers à poutrelles. Au catalogue 2CGC, les hourdis français font 12 et 15 cm d'épaisseur (50 × 12 × 20 et 50 × 15 × 20 cm, 18 et 19 kg) et les américains 16 et 20 cm (50 × 16 × 20 et 50 × 20 × 20 cm). L'épaisseur à retenir est celle du plancher prévu par votre maçon ou votre bureau d'études.",
+      en: "They are two profiles of infill block for joist floors. In the 2CGC catalogue, French-type blocks are 12 and 15 cm thick (50 × 12 × 20 and 50 × 15 × 20 cm, 18 and 19 kg) and American-type blocks 16 and 20 cm (50 × 16 × 20 and 50 × 20 × 20 cm). The thickness to choose is the one your mason or design office specified for the floor.",
     },
   },
   {
