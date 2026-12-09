@@ -226,16 +226,26 @@ interface Resultat {
  * Lit `?produit=` et `?quantite=` une fois monte. Isole dans son propre
  * Suspense pour que le reste de la page se rende cote serveur.
  */
-function LecteurParametres({ onProduit }: { onProduit: (produit: Produit, quantite: number | null) => void }) {
+function LecteurParametres({
+  onProduit,
+  onCategorie,
+}: {
+  onProduit: (produit: Produit, quantite: number | null) => void;
+  onCategorie: (categorie: Categorie) => void;
+}) {
   const searchParams = useSearchParams();
   useEffect(() => {
+    // Depuis une carte de famille du catalogue (hourdis, paves) : on ouvre
+    // l'onglet, le visiteur choisit la reference et la quantite.
+    const cat = searchParams.get("categorie");
+    if (cat && CATEGORIES.some((c) => c.id === cat)) onCategorie(cat as Categorie);
     const param = searchParams.get("produit");
     if (!param) return;
     const produit = trouverProduit(param);
     if (!produit) return;
     const quantite = parseInt(searchParams.get("quantite") || "", 10);
     onProduit(produit, Number.isFinite(quantite) && quantite > 0 ? Math.min(quantite, QUANTITE_MAX) : null);
-  }, [searchParams, onProduit]);
+  }, [searchParams, onProduit, onCategorie]);
   return null;
 }
 
@@ -283,6 +293,18 @@ export default function DevisClient({ lang }: DevisClientProps) {
       // Stockage plein ou interdit : la page fonctionne sans brouillon.
     }
   }, [lignes, livraisonId, client, categorie, brouillonLu, resultat]);
+
+  const choisirCategorieDepuisUrl = useCallback(
+    (c: Categorie) => {
+      setCategorie(c);
+      setAnnonce(
+        isEn
+          ? "Category opened from the catalogue. Choose your references and quantities."
+          : "Catégorie ouverte depuis le catalogue. Choisissez vos références et vos quantités.",
+      );
+    },
+    [isEn],
+  );
 
   const ajouterDepuisUrl = useCallback(
     (produit: Produit, quantite: number | null) => {
@@ -561,7 +583,7 @@ export default function DevisClient({ lang }: DevisClientProps) {
       </p>
 
       <Suspense fallback={null}>
-        <LecteurParametres onProduit={ajouterDepuisUrl} />
+        <LecteurParametres onProduit={ajouterDepuisUrl} onCategorie={choisirCategorieDepuisUrl} />
       </Suspense>
 
       <section className="bg-[#002B5B] text-white pt-28 pb-10 px-4">

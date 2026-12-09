@@ -112,7 +112,7 @@ export default function Footer({ lang, dict }: FooterProps) {
             <ul className="space-y-1.5 text-white/65 text-[11px] xl:text-xs">
               <li>
                 <Link
-                  href={`/${lang}/catalogue`}
+                  href={`/${lang}/catalogue?cat=agglos`}
                   className="hover:text-white transition-colors hover:translate-x-0.5 inline-block"
                 >
                   {dict.briquesPleines}
@@ -120,7 +120,7 @@ export default function Footer({ lang, dict }: FooterProps) {
               </li>
               <li>
                 <Link
-                  href={`/${lang}/catalogue`}
+                  href={`/${lang}/catalogue?cat=agglos`}
                   className="hover:text-white transition-colors hover:translate-x-0.5 inline-block"
                 >
                   {dict.briquesCreuses}
@@ -128,7 +128,7 @@ export default function Footer({ lang, dict }: FooterProps) {
               </li>
               <li>
                 <Link
-                  href={`/${lang}/catalogue`}
+                  href={`/${lang}/catalogue?cat=hourdis`}
                   className="hover:text-white transition-colors hover:translate-x-0.5 inline-block"
                 >
                   {dict.hourdis}
@@ -136,7 +136,7 @@ export default function Footer({ lang, dict }: FooterProps) {
               </li>
               <li>
                 <Link
-                  href={`/${lang}/catalogue`}
+                  href={`/${lang}/catalogue?cat=paves`}
                   className="hover:text-white transition-colors hover:translate-x-0.5 inline-block"
                 >
                   {dict.paves}

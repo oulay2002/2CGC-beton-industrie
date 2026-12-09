@@ -1,321 +1,209 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
-import {
-  Boxes,
-  Grid,
-  Layers,
-  Search,
-  Download,
-  Eye,
-  FileSpreadsheet,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 
 // ─── Données produits ─────────────────────────────────────────────────────────
 
-const CATEGORIES_FR = [
+type Filtre = "tous" | "agglos" | "hourdis" | "paves";
+const FILTRES: Filtre[] = ["tous", "agglos", "hourdis", "paves"];
+const TAUX_TVA = 0.18;
+
+// Les dix agglos vivent dans `catalogue-agglos` : le hero les montre en
+// volume, le devis les reprend, et deux listes qui doivent concorder
+// finissent par diverger.
+const AGGLOS = AGGLOS_CATALOGUE;
+
+// Hourdis et paves sortent bien de l'usine, mais aucune reference n'a encore
+// ete mesuree ni photographiee piece par piece. Tant que ce n'est pas fait,
+// une carte par famille, sans prix ni couleur dans le nom : le catalogue ne
+// montre pas une photo turquoise sous un nom "Rouge".
+const FAMILLES = [
   {
-    id: "agglos",
-    nom: "Agglos",
-    icon: Boxes,
-    description: "Blocs de béton pleins, creux et double alvéoles",
-    image: "/images/produits/photos-site/bloc-10.jpg",
-  },
-  {
-    id: "hourdis",
-    nom: "Hourdis de Plancher",
-    icon: Layers,
-    description: "Éléments d'allègement de plancher en béton",
+    id: "hourdis" as const,
     image: "/images/produits/page_1_img_15.jpeg",
+    fr: {
+      nom: "Hourdis de plancher",
+      texte:
+        "Entrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes et poids communiqués sur demande ; l'estimation se fait dans la demande de devis.",
+    },
+    en: {
+      nom: "Floor blocks (hourdis)",
+      texte:
+        "Infill blocks for joist floors, 12, 15, 16 and 20 cm thick. Dimensions and weights on request; the estimate is made in the quote request.",
+    },
   },
   {
-    id: "paves",
-    nom: "Pavés Décoratifs",
-    icon: Grid,
-    description: "Pavés autobloquants et carrossables",
+    id: "paves" as const,
     image: "/images/produits/page_3_img_3.jpeg",
+    fr: {
+      nom: "Pavés autobloquants",
+      texte:
+        "Quatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² communiqués sur demande ; l'estimation se fait dans la demande de devis.",
+    },
+    en: {
+      nom: "Interlocking pavers",
+      texte:
+        "Four shapes, Z-7, Z-13, Z-14 and Z-6-s, colours on request. Dimensions and price per m² on request; the estimate is made in the quote request.",
+    },
   },
 ];
 
-const CATEGORIES_EN = [
-  {
-    id: "agglos",
-    nom: "Blocks & Aggregates",
-    icon: Boxes,
-    description: "Solid, hollow and double-cell concrete blocks",
-    image: "/images/produits/photos-site/bloc-10.jpg",
-  },
-  {
-    id: "hourdis",
-    nom: "Floor Beams",
-    icon: Layers,
-    description: "Concrete floor lightening elements",
-    image: "/images/produits/page_1_img_15.jpeg",
-  },
-  {
-    id: "paves",
-    nom: "Interlocking Pavers",
-    icon: Grid,
-    description: "Traffic-resistant paving stones",
-    image: "/images/produits/page_3_img_3.jpeg",
-  },
-];
+const NOMS_EN: Record<string, string> = {
+  "Agglo 20 Plein": "Solid block 20",
+  "Agglo 20 Creux": "Hollow block 20",
+  "Agglo 15 Plein": "Solid block 15",
+  "Agglo 15 Creux": "Hollow block 15",
+  "Agglo 12 Plein": "Solid block 12",
+  "Agglo 12 Creux": "Hollow block 12",
+  "Agglo 10 Creux": "Hollow block 10",
+  "Agglo 12 Double Alvéoles": "Double-cell block 12",
+  "Agglo 15 Double Alvéoles": "Double-cell block 15",
+  "Agglo 20 Double Alvéoles": "Double-cell block 20",
+};
 
-const PRODUITS_FR = [
-  // Les dix agglos vivent dans `catalogue-agglos` : le hero les montre en
-  // volume, et deux listes qui doivent concorder finissent par diverger.
-  ...AGGLOS_CATALOGUE,
-  { id: "8", categorie: "hourdis", image: "/images/produits/page_1_img_15.jpeg", nom: "Hourdis 15 Français", description: "Hourdis standard pour planchers à poutrelles.", prix: 430, unite: "unité", specs: { dimensions: "500x150x200mm", poids: "19 kg" } },
-  { id: "9", categorie: "hourdis", image: "/images/produits/page_2_img_2.jpeg", nom: "Hourdis 12 Français", description: "Hourdis mince pour planchers bas.", prix: 380, unite: "unité", specs: { dimensions: "500x120x200mm", poids: "18 kg" } },
-  { id: "10", categorie: "hourdis", image: "/images/produits/page_2_img_6.jpeg", nom: "Hourdis 16 Américain", description: "Hourdis haute capacité type américain.", prix: 600, unite: "unité", specs: { dimensions: "500x160x200mm", poids: "17 kg" } },
-  { id: "11", categorie: "hourdis", image: "/images/produits/page_2_img_10.jpeg", nom: "Hourdis 20 Américain", description: "Grand hourdis pour charges lourdes.", prix: 700, unite: "unité", specs: { dimensions: "500x200x200mm", poids: "NC" } },
-  { id: "12", categorie: "paves", image: "/images/produits/page_3_img_3.jpeg", nom: "Pavé Z-7 Rouge", description: "Pavé en Z couleur rouge carrossable.", prix: 7500, unite: "m²", specs: { dimensions: "240x240x60mm", poids: "NC" } },
-  { id: "13", categorie: "paves", image: "/images/produits/page_3_img_4.jpeg", nom: "Pavé Z-7 Bleu", description: "Pavé en Z couleur bleue résistant UV.", prix: 7500, unite: "m²", specs: { dimensions: "240x240x60mm", poids: "NC" } },
-  { id: "14", categorie: "paves", image: "/images/produits/page_3_img_5.jpeg", nom: "Pavé Z-7 Vert", description: "Pavé en Z couleur verte haute densité.", prix: 7500, unite: "m²", specs: { dimensions: "240x240x60mm", poids: "NC" } },
-  { id: "15", categorie: "paves", image: "/images/produits/page_4_img_3.jpeg", nom: "Pavé Z-7 Jaune", description: "Pavé en Z couleur jaune pour marquages.", prix: 7500, unite: "m²", specs: { dimensions: "240x240x60mm", poids: "NC" } },
-  { id: "16", categorie: "paves", image: "/images/produits/page_4_img_4.jpeg", nom: "Pavé Z-7 Gris", description: "Pavé en Z gris brut intemporel.", prix: 6500, unite: "m²", specs: { dimensions: "240x240x60mm", poids: "NC" } },
-  { id: "17", categorie: "paves", image: "/images/produits/page_5_img_3.jpeg", nom: "Pavé Z-13 Bleu", description: "Petit pavé bleu décoratif pour allées.", prix: 7500, unite: "m²", specs: { dimensions: "130x130x60mm", poids: "NC" } },
-  { id: "18", categorie: "paves", image: "/images/produits/page_5_img_3.jpeg", nom: "Pavé Z-13 Gris", description: "Petit pavé gris brut antidérapant.", prix: 6500, unite: "m²", specs: { dimensions: "130x130x60mm", poids: "NC" } },
-  { id: "19", categorie: "paves", image: "/images/produits/page_5_img_4.jpeg", nom: "Pavé Z-14 Gris", description: "Pavé ovale gris brut pour bordures.", prix: 6500, unite: "m²", specs: { dimensions: "245x130x80mm", poids: "NC" } },
-  { id: "20", categorie: "paves", image: "/images/produits/page_5_img_5.jpeg", nom: "Pavé Z-14 Jaune", description: "Pavé ovale couleur jaune lumineux.", prix: 7500, unite: "m²", specs: { dimensions: "245x130x80mm", poids: "NC" } },
-  { id: "21", categorie: "paves", image: "/images/produits/page_6_img_3.jpeg", nom: "Pavé Z-13 Mixte", description: "Pavés assortis multi-couleurs élégants.", prix: 7500, unite: "m²", specs: { dimensions: "Mixte", poids: "NC" } },
-  { id: "22", categorie: "paves", image: "/images/produits/page_6_img_4.jpeg", nom: "Pavé Z-6-s Rouge", description: "Pavé rectangulaire rouge carrossable.", prix: 7500, unite: "m²", specs: { dimensions: "245x130x80mm", poids: "NC" } },
-  { id: "23", categorie: "paves", image: "/images/produits/page_7_img_3.jpeg", nom: "Pavé Z-6-s Gris", description: "Pavé rectangulaire gris brut haute charge.", prix: 6500, unite: "m²", specs: { dimensions: "245x130x80mm", poids: "NC" } },
-  { id: "24", categorie: "paves", image: "/images/produits/page_7_img_4.jpeg", nom: "Pavé Z-7 Mixte", description: "Pavé en Z multi-couleurs pour parkings.", prix: 7500, unite: "m²", specs: { dimensions: "Mixte", poids: "NC" } },
-];
+const DESCRIPTIONS_EN: Record<string, string> = {
+  "1": "Robust solid block for load-bearing walls and foundations.",
+  "2": "Hollow block for partitions and elevation walls.",
+  "3": "Solid block for reinforced intermediate walls.",
+  "4": "Lightweight and versatile hollow block.",
+  "5": "Thin solid block for partition walls.",
+  "6": "Economical thin hollow block.",
+  "7": "Very thin hollow block for partition linings.",
+  "25": "Double-cell hollow block, thin format for partitions.",
+  "26": "Double-cell hollow block for elevation walls.",
+  "27": "Double-cell hollow block, load-bearing format.",
+};
 
-const PRODUITS_EN = PRODUITS_FR.map((p) => {
-  const descMap: Record<string, string> = {
-    "1": "Robust solid block for load-bearing walls and foundations.",
-    "2": "Hollow block for partitions and elevation walls.",
-    "3": "Solid block for reinforced intermediate walls.",
-    "4": "Lightweight and versatile hollow block.",
-    "5": "Thin solid block for acoustic walls.",
-    "6": "Economical thin hollow block.",
-    "7": "Very thin hollow block for partition linings.",
-    "8": "Standard beam block for joist concrete floors.",
-    "9": "Thin beam block for low floors.",
-    "10": "High capacity American-type beam block.",
-    "11": "Large beam block for heavy floor loads.",
-    "12": "Red Z-shaped driveable paver.",
-    "13": "UV-resistant blue Z-shaped paver.",
-    "14": "High-density green Z-shaped paver.",
-    "15": "Yellow Z-shaped paver for demarcation.",
-    "16": "Timeless raw grey Z-shaped paver.",
-    "17": "Small decorative blue paver for paths.",
-    "18": "Anti-slip small raw grey paver.",
-    "19": "Oval raw grey paver for borders.",
-    "20": "Bright yellow oval paver.",
-    "21": "Assorted multi-colour pavers for decorative areas.",
-    "22": "Rectangular red driveable paver.",
-    "23": "Rectangular raw grey heavy-load paver.",
-    "24": "Multi-colour Z-shaped paver for parking lots.",
-    "25": "Double-cell hollow block, thin format for partitions.",
-    "26": "Double-cell hollow block for elevation walls.",
-    "27": "Double-cell hollow block, load-bearing format.",
-  };
-  const nomMap: Record<string, string> = {
-    "Agglo 20 Plein": "Solid Block 20",
-    "Agglo 20 Creux": "Hollow Block 20",
-    "Agglo 15 Plein": "Solid Block 15",
-    "Agglo 15 Creux": "Hollow Block 15",
-    "Agglo 12 Plein": "Solid Block 12",
-    "Agglo 12 Creux": "Hollow Block 12",
-    "Agglo 12 Double Alvéoles": "Double-Cell Block 12",
-    "Agglo 15 Double Alvéoles": "Double-Cell Block 15",
-    "Agglo 20 Double Alvéoles": "Double-Cell Block 20",
-    "Agglo 10 Creux": "Hollow Block 10",
-    "Hourdis 15 Français": "French Floor Beam 15",
-    "Hourdis 12 Français": "French Floor Beam 12",
-    "Hourdis 16 Américain": "American Floor Beam 16",
-    "Hourdis 20 Américain": "American Floor Beam 20",
-  };
-  return {
-    ...p,
-    nom: nomMap[p.nom] ?? p.nom,
-    description: descMap[p.id] ?? p.description,
-    unite: p.unite === "unité" ? "unit" : p.unite,
-  };
-});
+/** "450x200x200mm" -> "45 × 20 × 20 cm", comme sur la page devis. */
+function formaterCotes(dimensions: string): string {
+  const m = dimensions.match(/([0-9]+)x([0-9]+)x([0-9]+)/);
+  if (!m) return dimensions;
+  return `${Number(m[1]) / 10} × ${Number(m[2]) / 10} × ${Number(m[3]) / 10} cm`;
+}
+
+// Le filtre vit dans l'URL : un retour depuis le devis, un lien du pied de
+// page ou un partage WhatsApp retombent sur la bonne famille. Lu ici, dans
+// un enfant sous Suspense, pour que le reste de la page se rende cote serveur.
+function LecteurFiltre({ onFiltre }: { onFiltre: (f: Filtre) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const cat = searchParams.get("cat");
+    if (cat && cat !== "tous" && FILTRES.includes(cat as Filtre)) onFiltre(cat as Filtre);
+  }, [searchParams, onFiltre]);
+  return null;
+}
 
 // ─── Composant client ─────────────────────────────────────────────────────────
 
 export default function CatalogueClient({ lang }: { lang: Locale }) {
   const isFr = lang === "fr";
-  const categories = isFr ? CATEGORIES_FR : CATEGORIES_EN;
-  const produits = isFr ? PRODUITS_FR : PRODUITS_EN;
+  const [filtre, setFiltre] = useState<Filtre>("tous");
+  const grilleRef = useRef<HTMLDivElement>(null);
 
-  const [filtre, setFiltre] = useState<string>("tous");
-  const produitsFiltres =
-    filtre === "tous" ? produits : produits.filter((p) => p.categorie === filtre);
+  const agglosVisibles = filtre === "tous" || filtre === "agglos" ? AGGLOS : [];
+  const famillesVisibles = FAMILLES.filter((f) => filtre === "tous" || f.id === filtre);
+
+  const changerFiltre = useCallback((f: Filtre) => {
+    setFiltre(f);
+    const url = new URL(window.location.href);
+    if (f === "tous") url.searchParams.delete("cat");
+    else url.searchParams.set("cat", f);
+    window.history.replaceState(window.history.state, "", url);
+    // Si le haut de la grille est deja passe sous la barre, on y revient :
+    // sinon le visiteur reste au milieu d'une liste qui n'existe plus.
+    const grille = grilleRef.current;
+    if (grille && grille.getBoundingClientRect().top < 0) {
+      grille.scrollIntoView({ block: "start" });
+    }
+  }, []);
+
+  const formaterPrix = (n: number) => n.toLocaleString(isFr ? "fr-FR" : "en-US");
 
   const t = {
-    heroBadge: isFr ? "Usine de Daloa • Préfabriqués Béton" : "Daloa Plant • Precast Concrete",
-    heroSub: isFr ? "Gamme 2CGC CHEICKNA" : "2CGC CHEICKNA range",
-    title: "Catalogue Officiel 2CGC",
+    titre: isFr ? "Catalogue 2CGC" : "2CGC catalogue",
     desc: isFr
-      ? `${produits.length} références avec dimensions exactes et poids unitaires.`
-      : `${produits.length} references with exact dimensions and unit weights.`,
-    telecharger: isFr ? "Télécharger PDF (2 Mo)" : "Download PDF (2 MB)",
-    consulter: isFr ? "Consulter en ligne" : "View online",
-    bannerText: isFr
-      ? "Besoin d'un support imprimable ? Le catalogue officiel <strong>2CGC CHEICKNA</strong> contient toutes les dimensions, poids unitaires et prix HT."
-      : "Need a printable catalog? The official <strong>2CGC CHEICKNA</strong> catalog contains all dimensions, unit weights and pre-tax prices.",
-    bannerCta: isFr ? "Télécharger PDF" : "Download PDF",
-    tout: isFr ? "Toutes les catégories" : "All categories",
-    aPartirDe: isFr ? "FCFA HT / " : "CFA pre-tax / ",
-    enStock: isFr ? "En stock direct" : "In stock",
-    produitsCta: isFr ? "Demander un devis" : "Request quote",
-    dims: isFr ? "Dimensions" : "Dimensions",
-    poids: isFr ? "Poids unitaire" : "Unit weight",
-    prodAffiches: isFr
-      ? `${produitsFiltres.length} produit${produitsFiltres.length > 1 ? "s" : ""} affiché${
-          produitsFiltres.length > 1 ? "s" : ""
-        }`
-      : `${produitsFiltres.length} product${produitsFiltres.length > 1 ? "s" : ""} shown`,
-    ctaTitle: isFr ? "Besoin d'un devis sur-mesure ?" : "Need a custom estimate?",
+      ? `${AGGLOS.length} agglos, cotes et poids relevés à l'usine de Daloa, avec leur prix unitaire hors taxes. Hourdis et pavés sur demande.`
+      : `${AGGLOS.length} concrete blocks, measured and weighed at the Daloa plant, with their unit price before tax. Floor blocks and pavers on request.`,
+    categories: isFr ? "Catégorie" : "Category",
+    filtres: {
+      tous: isFr ? "Tout" : "All",
+      agglos: isFr ? "Agglos" : "Blocks",
+      hourdis: isFr ? "Hourdis" : "Floor blocks",
+      paves: isFr ? "Pavés" : "Pavers",
+    } satisfies Record<Filtre, string>,
+    etat: {
+      tous: isFr
+        ? `${AGGLOS.length} agglos mesurés · hourdis et pavés sur demande`
+        : `${AGGLOS.length} measured blocks · floor blocks and pavers on request`,
+      agglos: isFr ? `${AGGLOS.length} agglos mesurés à l'usine` : `${AGGLOS.length} blocks measured at the plant`,
+      hourdis: isFr ? "Sur demande : cotes et photos par référence à venir" : "On request: dimensions and photos per reference to come",
+      paves: isFr ? "Sur demande : cotes et photos par référence à venir" : "On request: dimensions and photos per reference to come",
+    } satisfies Record<Filtre, string>,
+    dims: isFr ? "Cotes" : "Dimensions",
+    poids: isFr ? "Poids" : "Weight",
+    htUnite: isFr ? "FCFA HT / unité" : "CFA before tax / unit",
+    ttc: isFr ? "FCFA TTC (TVA 18 %)" : "CFA incl. 18% VAT",
+    surDemande: isFr ? "Sur demande" : "On request",
+    cta: isFr ? "Demander un devis" : "Request a quote",
+    ctaTitle: isFr ? "Besoin d'un devis ?" : "Need a quote?",
     ctaDesc: isFr
       ? "Demandez un devis en ligne : estimation aux prix catalogue, transport compris selon votre zone, confirmation par 2CGC."
       : "Request a quote online: estimate at catalogue prices, delivery included for your area, confirmed by 2CGC.",
-    ctaBtn: isFr ? "Demander un devis" : "Request a quote",
+    pdf: isFr ? "Catalogue PDF (2 Mo)" : "PDF catalogue (2 MB)",
   };
 
   return (
     <main className="min-h-screen bg-[#F5F5F0]">
-      {/* Hero Catalogue */}
-      <section className="bg-brand-gradient text-white pt-32 pb-16 px-4 relative overflow-hidden">
+      <Suspense fallback={null}>
+        <LecteurFiltre onFiltre={setFiltre} />
+      </Suspense>
+
+      {/* Hero : le titre, une phrase vraie, et tout de suite les produits */}
+      <section className="bg-brand-gradient text-white pt-24 pb-10 px-4 relative overflow-hidden">
         <div className="absolute inset-0 grid-pattern opacity-10" />
-        <div className="absolute top-10 right-10 w-72 h-72 bg-[#FFD700]/8 rounded-full blur-3xl pointer-events-none" />
-
         <div className="max-w-6xl mx-auto relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-3.5 mb-4">
-                <div className="h-11 w-auto flex items-center justify-center flex-shrink-0 opacity-90">
-                  <img
-                    src="/logo-2cgc.png"
-                    alt="Logo 2CGC"
-                    className="h-11 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.15)]"
-                  />
-                </div>
-                <div>
-                  <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-[#FFD700]">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>{t.heroBadge}</span>
-                  </div>
-                  <div className="text-[11px] text-white/60 mt-0.5">{t.heroSub}</div>
-                </div>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black mb-4 tracking-tight">
-                Catalogue <span className="text-[#FFD700]">2CGC BTP</span>
-              </h1>
-              <p className="text-white/70 text-sm sm:text-base max-w-xl leading-relaxed">
-                {t.desc}
-              </p>
-            </div>
-
-            <div className="flex-shrink-0 flex flex-col sm:flex-row gap-3">
-              <a
-                href="/catalogue-produits-2cgc.pdf"
-                download="Catalogue-2CGC-Produits-Officiel.pdf"
-                className="group relative inline-flex items-center gap-3 bg-brand-gold text-[#002B5B] px-6 py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider shadow-2xl hover:shadow-[#FFD700]/40 hover:-translate-y-0.5 transition-all duration-300"
-              >
-                <Download className="w-5 h-5 text-[#002B5B]" />
-                <div className="text-left">
-                  <div className="text-[9px] uppercase tracking-wider text-[#002B5B]/80 font-bold">
-                    {isFr ? "Fiche technique & Tarifs" : "Technical sheet & Prices"}
-                  </div>
-                  <div className="font-black text-xs sm:text-sm leading-tight">
-                    {t.telecharger}
-                  </div>
-                </div>
-              </a>
-
-              <a
-                href="/catalogue-produits-2cgc.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 border border-white/25 text-white/90 hover:text-white px-5 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-white/10 transition-colors backdrop-blur-sm"
-              >
-                <Eye className="w-4 h-4" />
-                <span>{t.consulter}</span>
-              </a>
-            </div>
-          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-3">{t.titre}</h1>
+          <p className="text-white/75 text-sm sm:text-base max-w-xl leading-relaxed">{t.desc}</p>
         </div>
       </section>
 
-      {/* Bannière d'information PDF */}
-      <div className="bg-[#FFF9E6] border-b border-[#FFD700]/30 py-3 px-4">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-[#002B5B]">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#D97706] flex-shrink-0" />
-            <span dangerouslySetInnerHTML={{ __html: t.bannerText }} />
-          </div>
-          <a
-            href="/catalogue-produits-2cgc.pdf"
-            download="Catalogue-2CGC-Produits-Officiel.pdf"
-            className="inline-flex items-center gap-1.5 text-[#002B5B] font-black hover:underline flex-shrink-0 bg-[#FFD700] px-3.5 py-1.5 rounded-xl shadow-sm text-xs"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>{t.bannerCta}</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Filtres par catégorie avec onglets épurés */}
-      <div className="bg-white border-b border-slate-200/80 sticky top-[64px] z-30 shadow-sm backdrop-blur-md bg-white/95">
+      {/* Filtres par famille */}
+      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-[61px] z-30 shadow-sm">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none">
-            <button
-              onClick={() => setFiltre("tous")}
-              className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 ${
-                filtre === "tous"
-                  ? "bg-[#002B5B] text-white shadow-md"
-                  : "text-gray-600 hover:text-[#002B5B] hover:bg-gray-100"
-              }`}
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span>{t.tout}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
-                  filtre === "tous" ? "bg-[#FFD700] text-[#002B5B]" : "bg-[#002B5B]/10 text-[#002B5B]"
-                }`}
-              >
-                {produits.length}
-              </span>
-            </button>
-
-            {categories.map((cat) => {
-              const count = produits.filter((p) => p.categorie === cat.id).length;
-              const IconComp = cat.icon;
+          <div
+            role="group"
+            aria-label={t.categories}
+            className="flex items-center gap-1.5 py-2 overflow-x-auto scrollbar-none"
+          >
+            {FILTRES.map((f) => {
+              const actif = filtre === f;
               return (
                 <button
-                  key={cat.id}
-                  onClick={() => setFiltre(cat.id)}
-                  className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 ${
-                    filtre === cat.id
+                  key={f}
+                  type="button"
+                  aria-pressed={actif}
+                  onClick={() => changerFiltre(f)}
+                  className={`flex-shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors duration-200 ${
+                    actif
                       ? "bg-[#002B5B] text-white shadow-md"
-                      : "text-gray-600 hover:text-[#002B5B] hover:bg-gray-100"
+                      : "text-[#4B5563] hover:text-[#002B5B] hover:bg-gray-100"
                   }`}
                 >
-                  <IconComp className="w-3.5 h-3.5" />
-                  <span>{cat.nom}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
-                      filtre === cat.id ? "bg-[#FFD700] text-[#002B5B]" : "bg-[#002B5B]/10 text-[#002B5B]"
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  <span>{t.filtres[f]}</span>
+                  {f === "agglos" && (
+                    <span
+                      className={`chiffre text-xs px-1.5 py-0.5 rounded-full ${
+                        actif ? "bg-[#FFD700] text-[#002B5B]" : "bg-[#002B5B]/10 text-[#002B5B]"
+                      }`}
+                    >
+                      {AGGLOS.length}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -323,132 +211,142 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
         </div>
       </div>
 
-      {/* Bandeau catégorie sélectionnée */}
-      {filtre !== "tous" &&
-        (() => {
-          const cat = categories.find((c) => c.id === filtre);
-          if (!cat) return null;
-          const IconComp = cat.icon;
-          return (
-            <div className="bg-white border-b border-gray-100 py-6 px-4 shadow-sm">
-              <div className="max-w-6xl mx-auto flex items-center gap-4">
-                <div className="h-16 w-24 rounded-2xl overflow-hidden flex-shrink-0 border border-slate-200">
-                  <img src={cat.image} alt={cat.nom} className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-black text-[#002B5B] flex items-center gap-2">
-                    <IconComp className="w-5 h-5 text-[#D97706]" />
-                    <span>{cat.nom}</span>
-                  </h2>
-                  <p className="text-gray-600 text-xs sm:text-sm mt-0.5">{cat.description}</p>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
       {/* Grille de produits */}
-      <section className="py-10 px-4">
-        <div className="max-w-6xl mx-auto">
-          <p className="text-xs text-gray-500 mb-6 font-mono uppercase tracking-wider font-semibold">
-            {t.prodAffiches}
+      <section className="py-8 px-4">
+        <div ref={grilleRef} id="produits" className="max-w-6xl mx-auto scroll-mt-[124px]">
+          <p
+            aria-live="polite"
+            className="text-xs text-[#4B5563] mb-6 uppercase tracking-wider font-semibold"
+          >
+            {t.etat[filtre]}
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" data-reveal-groupe>
-            {produitsFiltres.map((produit) => {
-              const cat = categories.find((c) => c.id === produit.categorie);
-              const CatIcon = cat?.icon || Boxes;
+            {agglosVisibles.map((produit) => {
+              const nom = isFr ? produit.nom : NOMS_EN[produit.nom] ?? produit.nom;
+              const description = isFr ? produit.description : DESCRIPTIONS_EN[produit.id] ?? produit.description;
               return (
-                <div
+                <article
                   key={produit.id}
                   data-reveal
-                  className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                  className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="h-44 overflow-hidden bg-slate-50 p-4 flex items-center justify-center relative">
+                  <div className="h-44 bg-slate-50 p-4 flex items-center justify-center">
                     <img
-                      src={produit.image || cat?.image}
-                      alt={produit.nom}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                      src={produit.image}
+                      alt={nom}
+                      loading="lazy"
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
 
-                  <div className="bg-[#002B5B] px-4 py-2 flex items-center gap-1.5">
-                    <CatIcon className="w-3.5 h-3.5 text-[#FFD700]" />
-                    <span className="text-[10px] text-white/80 uppercase tracking-widest font-bold">
-                      {cat?.nom}
-                    </span>
-                  </div>
-
                   <div className="p-4 flex flex-col flex-1">
-                    <h3 className="font-black text-[#002B5B] text-sm mb-1.5">{produit.nom}</h3>
-                    <p className="text-gray-600 text-xs mb-3 leading-relaxed flex-1 font-normal">
-                      {produit.description}
-                    </p>
+                    <h2 className="font-black text-[#002B5B] text-base mb-1">{nom}</h2>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1">{description}</p>
 
-                    <div className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 font-mono">
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">{t.dims}</span>
-                        <span className="font-bold text-[#002B5B]">{produit.specs.dimensions}</span>
+                    <dl className="bg-[#F5F5F0] rounded-xl p-3 mb-3 text-xs space-y-1 chiffre">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#4B5563]">{t.dims}</dt>
+                        <dd className="font-bold text-[#002B5B]">{formaterCotes(produit.specs.dimensions)}</dd>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-500">{t.poids}</span>
-                        <span className="font-bold text-[#002B5B]">{produit.specs.poids}</span>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[#4B5563]">{t.poids}</dt>
+                        <dd className="font-bold text-[#002B5B]">{produit.specs.poids}</dd>
                       </div>
-                    </div>
+                    </dl>
 
-                    <div className="flex items-end justify-between mb-3 pt-2 border-t border-slate-100">
-                      <div>
-                        <div className="text-xl font-black text-[#002B5B] font-mono">
-                          {produit.prix.toLocaleString(isFr ? "fr-FR" : "en-US")}
-                        </div>
-                        <div className="text-[10px] text-gray-500">
-                          {t.aPartirDe}
-                          {produit.unite}
-                        </div>
+                    <div className="mb-3 pt-2 border-t border-slate-100">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="chiffre text-xl font-black text-[#002B5B]">{formaterPrix(produit.prix)}</span>
+                        <span className="text-xs text-[#4B5563]">{t.htUnite}</span>
                       </div>
-
-                      <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                        <span>{t.enStock}</span>
+                      <div className="text-xs text-[#4B5563]">
+                        <span className="chiffre font-semibold text-[#002B5B]">
+                          {formaterPrix(Math.round(produit.prix * (1 + TAUX_TVA)))}
+                        </span>{" "}
+                        {t.ttc}
                       </div>
                     </div>
 
                     <Link
                       href={`/${lang}/devis?produit=${encodeURIComponent(produit.id)}`}
-                      className="block w-full bg-[#002B5B] hover:bg-[#FFD700] text-white hover:text-[#002B5B] text-center py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-300 shadow-sm min-h-[40px] flex items-center justify-center gap-1.5"
+                      aria-label={`${t.cta} : ${nom}`}
+                      className="w-full min-h-[44px] bg-[#002B5B] hover:bg-[#003D80] text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors duration-200 inline-flex items-center justify-center gap-1.5"
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5" />
-                      <span>{t.produitsCta}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>{t.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
-                </div>
+                </article>
+              );
+            })}
+
+            {famillesVisibles.map((famille) => {
+              const texte = isFr ? famille.fr : famille.en;
+              return (
+                <article
+                  key={famille.id}
+                  data-reveal
+                  className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
+                >
+                  <div className="h-44 bg-slate-50 overflow-hidden">
+                    <img
+                      src={famille.image}
+                      alt={texte.nom}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="p-4 flex flex-col flex-1">
+                    <h2 className="font-black text-[#002B5B] text-base mb-1">{texte.nom}</h2>
+                    <p className="text-[#4B5563] text-sm mb-3 leading-relaxed flex-1">{texte.texte}</p>
+
+                    <div className="mb-3 pt-2 border-t border-slate-100">
+                      <span className="text-xs uppercase tracking-wider font-bold text-[#4B5563]">{t.surDemande}</span>
+                    </div>
+
+                    <Link
+                      href={`/${lang}/devis?categorie=${famille.id}`}
+                      aria-label={`${t.cta} : ${texte.nom}`}
+                      className="w-full min-h-[44px] bg-[#002B5B] hover:bg-[#003D80] text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors duration-200 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <span>{t.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* CTA Footer */}
-      <section className="py-16 px-4">
+      {/* Appel final : le devis, et le PDF pour ceux qui impriment */}
+      <section className="py-12 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="bg-brand-gradient rounded-2xl p-10 text-white text-center relative overflow-hidden shadow-2xl border border-white/10">
             <div className="absolute inset-0 grid-pattern opacity-10" />
             <div className="relative z-10">
-              <h2 className="text-2xl md:text-3xl font-black mb-3 tracking-tight">
-                {t.ctaTitle}
-              </h2>
-              <p className="text-white/70 mb-7 text-sm max-w-lg mx-auto leading-relaxed">
-                {t.ctaDesc}
-              </p>
+              <h2 className="text-2xl md:text-3xl font-black mb-3 tracking-tight">{t.ctaTitle}</h2>
+              <p className="text-white/75 mb-7 text-sm max-w-lg mx-auto leading-relaxed">{t.ctaDesc}</p>
               <Link
                 href={`/${lang}/devis`}
-                className="inline-flex items-center gap-2 bg-brand-gold text-[#002B5B] px-8 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider hover:shadow-xl hover:shadow-[#FFD700]/30 transition-all duration-300"
+                className="inline-flex items-center gap-2 bg-brand-gold text-[#002B5B] px-8 min-h-[48px] rounded-2xl font-black text-xs uppercase tracking-wider hover:shadow-xl hover:shadow-[#FFD700]/30 transition-shadow duration-300"
               >
-                <FileSpreadsheet className="w-4 h-4" />
-                <span>{t.ctaBtn}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{t.cta}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
+              <div className="mt-6">
+                <a
+                  href="/catalogue-produits-2cgc.pdf"
+                  download="Catalogue-2CGC-Produits.pdf"
+                  className="inline-flex items-center gap-1.5 text-white/75 hover:text-white text-xs underline underline-offset-4 min-h-[44px]"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.pdf}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
