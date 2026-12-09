@@ -28,11 +28,11 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['pdf', 'télécharger', 'telecharger', 'brochure', 'fiche technique', 'document', 'fiche'],
-    reponse: "**Catalogue Officiel 2CGC CHEICKNA (PDF) :**\n\nVous pouvez télécharger notre brochure complète avec les dimensions exactes, poids réels et tarifs HT de nos produits :\n\n [ Télécharger le Catalogue PDF (8 pages)](/catalogue-produits-2cgc.pdf)\n\nBesoin d'un devis immédiat ? Utilisez notre [configurateur de devis en ligne](/devis) !",
+    reponse: "**Catalogue 2CGC (PDF) :**\n\nVous pouvez télécharger notre brochure avec les dimensions, poids et tarifs HT des agglos :\n\n [Télécharger le catalogue PDF (8 pages)](/catalogue-produits-2cgc.pdf)\n\nBesoin d'un prix ? Utilisez notre [demande de devis en ligne](/devis).",
   },
   {
     motsCles: ['produit', 'catalogue', 'gamme', 'matériaux', 'matériau'],
-    reponse: "**Notre gamme complète 2CGC (27 références) :**\n\n• **Agglos** (260 à 570 FCFA/unité) - Formats 10, 12, 15 et 20 (pleins, creux et double alvéoles)\n• **Hourdis** (380 à 700 FCFA/unité) - Modèles Français (12, 15) et Américains (16, 20)\n• **Pavés Autobloquants** (6 500 à 7 500 FCFA/m²) - Modèles Z-7, Z-13, Z-14 et Z-6-s (différentes couleurs)\n\n [Consulter le catalogue en ligne](/catalogue)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
+    reponse: "**Notre gamme 2CGC :**\n\n• **Agglos** (260 à 570 FCFA HT/unité) - dix références mesurées à l'usine : formats 10, 12, 15 et 20, pleins, creux et double alvéoles\n• **Hourdis de plancher** - 12, 15, 16 et 20 cm d'épaisseur, cotes et prix sur demande\n• **Pavés autobloquants** - formes Z-7, Z-13, Z-14 et Z-6-s, coloris, cotes et prix sur demande\n\n [Consulter le catalogue en ligne](/catalogue)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['brique', 'briques', 'agglo', 'aggloméré', 'parpaing', 'bloc'],
@@ -40,15 +40,15 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['hourdis', 'plancher'],
-    reponse: "**Nos Hourdis pour plancher :**\n\n• Hourdis 15 Français (19 kg) - **430 FCFA**\n• Hourdis 12 Français (18 kg) - **380 FCFA**\n• Hourdis 16 Américain (17 kg) - **600 FCFA**\n• Hourdis 20 Américain - **700 FCFA**\n\n [Voir les hourdis dans le catalogue](/catalogue)",
+    reponse: "**Hourdis de plancher :**\n\nEntrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes et poids communiqués sur demande ; l'estimation se fait dans la demande de devis.\n\n [Demander un devis hourdis](/devis?categorie=hourdis)",
   },
   {
     motsCles: ['pavé', 'pave', 'autobloquant', 'terrasse', 'voirie'],
-    reponse: "**Nos Pavés Autobloquants (prix / m²) :**\n\n• **Pavés Z-7** (Rouge, Bleu, Vert, Jaune, Mixte) : **7 500 FCFA/m²** (Gris : 6 500 FCFA/m²)\n• **Pavés Z-13 & Z-14** : **6 500 à 7 500 FCFA/m²** selon finition\n• **Pavés Z-6-s** : **6 500 à 7 500 FCFA/m²**\n\n [Découvrir tous les pavés](/catalogue)",
+    reponse: "**Pavés autobloquants :**\n\nQuatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² communiqués sur demande ; l'estimation se fait dans la demande de devis.\n\n [Demander un devis pavés](/devis?categorie=paves)",
   },
   {
     motsCles: ['prix', 'tarif', 'coût', 'cout', 'combien', 'fcfa'],
-    reponse: "**Tarifs indicatifs 2CGC (HT) :**\n\n• Agglos : de **260 à 570 FCFA / unité**\n• Hourdis : de **380 à 700 FCFA / unité**\n• Pavés autobloquants : de **6 500 à 7 500 FCFA / m²**\n\n [Télécharger le barème complet en PDF](/catalogue-produits-2cgc.pdf)\n [Demander un devis en ligne](/devis)",
+    reponse: "**Tarifs 2CGC (HT) :**\n\n• Agglos : de **260 à 570 FCFA / unité**, dix références mesurées\n• Hourdis et pavés : cotes et prix sur demande, estimation dans la demande de devis\n• TVA 18 % en sus\n\n [Demander un devis en ligne](/devis)\n [Télécharger le catalogue PDF](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['devis', 'estimation', 'calculer'],
@@ -56,7 +56,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['livraison', 'délai', 'delai', 'transport', 'camion'],
-    reponse: "**Service de livraison :**\n\n• **Délai standard :** 48-72h ouvrées après confirmation\n• **Tracking GPS** en temps réel\n• **Signature électronique** à la réception\n• **Livraison sur chantier** partout en Côte d'Ivoire\n\n **Frais de livraison :**\n• Abidjan et environs : à partir de 80 000 FCFA\n• Intérieur du pays : selon distance (devis automatique)\n\n [Estimer les frais de livraison](/devis)",
+    reponse: "**Livraison sur chantier depuis l'usine de Daloa :**\n\n• Daloa et sa périphérie : **livraison offerte**\n• Issia, Vavoua, Gonaté, Bonon, Bédiala : **65 000 FCFA** par camion\n• Bouaflé, Duékoué, Guiglo, Zuénoula, Séguéla : **120 000 FCFA** par camion\n• Man, Danané, Kani, Bloléquin, Toulépleu, San Pedro : **220 000 FCFA** par camion\n• District d'Abidjan : **380 000 FCFA** par camion\n• Retrait à l'usine avec votre camion : gratuit\n\nLe délai est confirmé avec le devis.\n\n [Estimer ma livraison](/devis)",
   },
   {
     motsCles: ['fidélité', 'fidelite', 'point', 'réduction', 'reduction', 'remise'],
@@ -69,7 +69,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
 
   {
     motsCles: ['paiement', 'payer', 'facture', 'modalité', 'rib', 'banque', 'bsic'],
-    reponse: "**Modalités de paiement & Coordonnées Bancaires :**\n\n• **Banque Officielle :** BSIC Daloa (Banque Sahélo-Saharienne)\n• **RIB / Compte Bancaire :** `CI154 08521 029041500015 04`\n• **Ordre pour chèques :** 2CGC SARL\n• **Régime fiscal :** REEL SIMPLIFIE Centre des impôts de Daloa 2 (CC N° 8104005 C)\n• **Acompte standard :** 50% à la commande + solde avant déchargement\n\n Facture Proforma officielle PDF générée en 1 clic sur le site !",
+    reponse: "**Modalités de paiement & Coordonnées Bancaires :**\n\n• **Banque Officielle :** BSIC Daloa (Banque Sahélo-Saharienne)\n• **RIB / Compte Bancaire :** `CI154 08521 029041500015 04`\n• **Ordre pour chèques :** 2CGC SARL\n• **Régime fiscal :** REEL SIMPLIFIE Centre des impôts de Daloa 2 (CC N° 8104005 C)\n• **Acompte standard :** 50% à la commande + solde avant déchargement\n\nLe devis définitif est établi par 2CGC après votre demande en ligne.",
   },
 
   {

@@ -79,7 +79,6 @@ export default function JsonLd({ lang }: JsonLdProps) {
                     "@type": "Offer",
                     "price": "570",
                     "priceCurrency": "XOF",
-                    "availability": "https://schema.org/InStock",
                     "priceValidUntil": "2027-12-31"
                   }
                 },
@@ -93,7 +92,6 @@ export default function JsonLd({ lang }: JsonLdProps) {
                     "@type": "Offer",
                     "price": "470",
                     "priceCurrency": "XOF",
-                    "availability": "https://schema.org/InStock",
                     "priceValidUntil": "2027-12-31"
                   }
                 },
@@ -107,7 +105,6 @@ export default function JsonLd({ lang }: JsonLdProps) {
                     "@type": "Offer",
                     "price": "330",
                     "priceCurrency": "XOF",
-                    "availability": "https://schema.org/InStock",
                     "priceValidUntil": "2027-12-31"
                   }
                 }
@@ -115,41 +112,31 @@ export default function JsonLd({ lang }: JsonLdProps) {
             },
             {
               "@type": "OfferCatalog",
-              "name": isFr ? "Hourdis de Plancher Béton" : "Concrete Floor Beams",
+              "name": isFr ? "Hourdis de plancher" : "Floor blocks (hourdis)",
               "itemListElement": [
                 {
                   "@type": "Product",
-                  "name": "Hourdis 15 Français",
+                  "name": isFr ? "Hourdis de plancher" : "Floor blocks (hourdis)",
                   "image": `${siteUrl}/images/produits/page_1_img_15.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Hourdis 500x150x200mm pour planchers hourdis",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "430",
-                    "priceCurrency": "XOF",
-                    "availability": "https://schema.org/InStock",
-                    "priceValidUntil": "2027-12-31"
-                  }
+                  "description": isFr
+                    ? "Entrevous pour planchers à poutrelles, en 12, 15, 16 et 20 cm d'épaisseur. Cotes, poids et prix sur demande."
+                    : "Infill blocks for joist floors, 12, 15, 16 and 20 cm thick. Dimensions, weights and prices on request."
                 }
               ]
             },
             {
               "@type": "OfferCatalog",
-              "name": isFr ? "Pavés Autobloquants Décoratifs" : "Interlocking Paving Stones",
+              "name": isFr ? "Pavés autobloquants" : "Interlocking pavers",
               "itemListElement": [
                 {
                   "@type": "Product",
-                  "name": "Pavé Z-7 Rouge / Gris / Jaune",
+                  "name": isFr ? "Pavés autobloquants" : "Interlocking pavers",
                   "image": `${siteUrl}/images/produits/page_3_img_3.jpeg`,
                   "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Pavé autobloquant 240x240x60mm carrossable",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "6500",
-                    "priceCurrency": "XOF",
-                    "availability": "https://schema.org/InStock",
-                    "priceValidUntil": "2027-12-31"
-                  }
+                  "description": isFr
+                    ? "Quatre formes, Z-7, Z-13, Z-14 et Z-6-s, coloris sur demande. Cotes et prix au m² sur demande."
+                    : "Four shapes, Z-7, Z-13, Z-14 and Z-6-s, colours on request. Dimensions and price per m² on request."
                 }
               ]
             }
@@ -168,15 +155,7 @@ export default function JsonLd({ lang }: JsonLdProps) {
         "inLanguage": [
           { "@type": "Language", "name": "French", "alternateName": "fr" },
           { "@type": "Language", "name": "English", "alternateName": "en" }
-        ],
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": {
-            "@type": "EntryPoint",
-            "urlTemplate": `${siteUrl}/{lang}/catalogue?q={search_term_string}`
-          },
-          "query-input": "required name=search_term_string"
-        }
+        ]
       },
       {
         "@type": "Organization",
