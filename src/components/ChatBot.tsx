@@ -83,7 +83,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
 
   {
     motsCles: ['paiement', 'payer', 'facture', 'modalité', 'rib', 'banque', 'bsic'],
-    reponse: "**Modalités de paiement & Coordonnées Bancaires :**\n\n• **Banque Officielle :** BSIC Daloa (Banque Sahélo-Saharienne)\n• **RIB / Compte Bancaire :** `CI154 08521 029041500015 04`\n• **Ordre pour chèques :** 2CGC SARL\n• **Régime fiscal :** REEL SIMPLIFIE Centre des impôts de Daloa 2 (CC N° 8104005 C)\n• **Acompte standard :** 50% à la commande + solde avant déchargement\n\nLe devis définitif est établi par 2CGC après votre demande en ligne.",
+    reponse: "**Modalités de paiement & Coordonnées Bancaires :**\n\n• **Banque Officielle :** BSIC Daloa (Banque Sahélo-Saharienne)\n• **RIB / Compte Bancaire :** `CI154 08521 029041500015 04`\n• **Régime fiscal :** REEL SIMPLIFIE Centre des impôts de Daloa 2 (CC N° 8104005 C)\n\nLe devis définitif est établi par 2CGC après votre demande en ligne.",
   },
 
   {

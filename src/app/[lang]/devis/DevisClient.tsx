@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_3D, AGGLOS_CATALOGUE, agglosParM2, analyserCotes } from "@/lib/catalogue-agglos";
 import { HOURDIS_CATALOGUE, POIDS_HOURDIS_ESTIME_KG } from "@/lib/catalogue-hourdis";
 import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
+import { LIVRAISONS, type Livraison } from "@/lib/livraisons";
 import { genererPDF, type DevisData } from "@/lib/generer-pdf";
 import { TVA_RATE } from "@/lib/utils";
 import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
@@ -160,25 +161,6 @@ const CATEGORIES: { id: Categorie; fr: string; en: string }[] = [
 
 /** Camion plateau de 2CGC : 15 tonnes par rotation. */
 const CAPACITE_CAMION_KG = 15000;
-
-interface Livraison {
-  id: string;
-  fr: string;
-  en: string;
-  detailFr: string;
-  detailEn: string;
-  tarifParCamion: number;
-  retrait?: boolean;
-}
-
-const LIVRAISONS: Livraison[] = [
-  { id: "retrait_usine", fr: "Retrait à l’usine, Daloa", en: "Pickup at the plant, Daloa", detailFr: "Vous venez avec votre camion.", detailEn: "You come with your own truck.", tarifParCamion: 0, retrait: true },
-  { id: "daloa_ville", fr: "Daloa et sa périphérie", en: "Daloa and its outskirts", detailFr: "Livraison offerte.", detailEn: "Free delivery.", tarifParCamion: 0 },
-  { id: "zone_proche", fr: "Issia, Vavoua, Gonaté, Bonon, Bédiala", en: "Issia, Vavoua, Gonaté, Bonon, Bédiala", detailFr: "20 à 60 km", detailEn: "20 to 60 km", tarifParCamion: 65000 },
-  { id: "zone_moyenne", fr: "Bouaflé, Duékoué, Guiglo, Zuénoula, Séguéla", en: "Bouaflé, Duékoué, Guiglo, Zuénoula, Séguéla", detailFr: "60 à 140 km", detailEn: "60 to 140 km", tarifParCamion: 120000 },
-  { id: "zone_eloignee", fr: "Man, Danané, Kani, Bloléquin, Toulépleu, San Pedro", en: "Man, Danané, Kani, Bloléquin, Toulépleu, San Pedro", detailFr: "Grand Ouest et Bas-Sassandra", detailEn: "Far West and Bas-Sassandra", tarifParCamion: 220000 },
-  { id: "abidjan", fr: "District d’Abidjan", en: "District of Abidjan", detailFr: "Cocody, Yopougon, Port…", detailEn: "Cocody, Yopougon, Port…", tarifParCamion: 380000 },
-];
 
 const CLE_BROUILLON = "devis-brouillon";
 const QUANTITE_MAX = 100000;
