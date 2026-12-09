@@ -38,7 +38,7 @@ export default function CGUPage() {
           </h1>
 
           <p className="text-white/70 text-sm sm:text-base max-w-2xl leading-relaxed">
-            Régissant l'utilisation du portail numérique <strong>2CGC</strong>, la commande de préfabriqués béton, l'émission des devis proforma et les opérations de transport sur chantier.
+            Régissant l'utilisation du portail numérique <strong>2CGC</strong>, la commande de préfabriqués béton, la demande de devis en ligne et les opérations de transport sur chantier.
           </p>
         </div>
       </section>
