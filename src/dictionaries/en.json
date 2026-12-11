@@ -32,8 +32,8 @@
       "desc": "Our quality commitments"
     },
     "partenaires": {
-      "label": "Our partners",
-      "desc": "Companies and suppliers"
+      "label": "Professionals",
+      "desc": "Contractors, architects, masons"
     },
     "faq": {
       "label": "FAQ",
@@ -190,7 +190,7 @@
     "lEntreprise": "The Company",
     "notreHistoire": "Our History",
     "engagements": "Quality Commitments",
-    "partenaires": "Partners",
+    "partenaires": "Professionals",
     "rendezvous": "Book an Appointment",
     "conditions": "Terms & Conditions",
     "contactDirect": "Direct Contact",

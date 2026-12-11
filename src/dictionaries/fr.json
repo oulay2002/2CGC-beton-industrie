@@ -32,8 +32,8 @@
       "desc": "Nos engagements qualité"
     },
     "partenaires": {
-      "label": "Nos partenaires",
-      "desc": "Entreprises et fournisseurs"
+      "label": "Professionnels",
+      "desc": "Entreprises, architectes, maçons"
     },
     "faq": {
       "label": "FAQ",
@@ -190,7 +190,7 @@
     "lEntreprise": "L'Entreprise",
     "notreHistoire": "Notre Histoire",
     "engagements": "Engagements Qualité",
-    "partenaires": "Partenaires",
+    "partenaires": "Professionnels",
     "rendezvous": "Prendre Rendez-vous",
     "conditions": "Conditions Générales",
     "contactDirect": "Contact Direct",

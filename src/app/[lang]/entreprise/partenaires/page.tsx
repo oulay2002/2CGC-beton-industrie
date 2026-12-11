@@ -12,14 +12,14 @@ export async function generateMetadata({
   const locale = (hasLocale(lang) ? lang : "fr") as Locale;
   return metadonneesPage(locale, "/entreprise/partenaires", {
     fr: {
-      title: "Partenaires : entreprises du BTP, prescripteurs et fournisseurs",
+      title: "Professionnels : ce que l’usine fournit aux entreprises et aux prescripteurs",
       description:
-        "Les professionnels avec qui l’usine de Daloa travaille : entreprises de construction et promoteurs, architectes et bureaux d’études, fournisseurs de ciment et d’agrégats. Catalogue PDF et devis en ligne.",
+        "Entreprises de BTP, promoteurs, architectes, maçons : devis hors taxes aux prix du catalogue, factures avec TVA 18 %, camion de 15 t, catalogue PDF avec cotes et poids. Règlement par virement, délai confirmé au devis.",
     },
     en: {
-      title: "Partners: contractors, specifiers and suppliers",
+      title: "Professionals: what the plant provides to contractors and specifiers",
       description:
-        "The professionals the Daloa plant works with: construction companies and developers, architects and engineering offices, cement and aggregate suppliers. Catalogue PDF and online quote.",
+        "Contractors, developers, architects, masons: pre-tax quote at catalogue prices, invoices with 18% VAT, 15 t truck, catalogue PDF with dimensions and weights. Payment by transfer, lead time confirmed with the quote.",
     },
   });
 }
