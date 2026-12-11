@@ -1,25 +1,23 @@
 "use client";
 
-// src/components/DefileFormats.tsx — Les formats du catalogue, en volume 3D réaliste.
+// src/components/DefileFormats.tsx — Les formats du catalogue, en rendu WebGL PBR 3D.
 //
-// Bloc béton fermé sur ses 6 faces (habillé des textures photographiques réelles
-// de l'usine de Daloa), avec biseaux d'arêtes, ombre de contact au sol,
-// éclairage directionnel temps réel (projecteur de chantier virtuel qui glisse
-// sur les faces pendant la rotation) et inspection interactive 360° avec inertie.
+// Sous le hero, un bloc béton rendu en temps réel par shader WebGL 2 (SDF
+// Raymarching + PBR : vraies alvéoles creusées en 3D, chanfreins, micro-grain
+// béton vibré, ombres portées douces et éclairage « Heure bleue » + projecteur or)
+// passe en revue les dix formats d'agglos. Le visiteur peut le faire pivoter à
+// 360° avec inertie à la souris ou au doigt.
 
 import Link from "next/link";
 import {
-  memo,
   useCallback,
   useEffect,
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
-  type RefObject,
 } from "react";
 import { ArrowRight, Boxes, Move, Pause, Play } from "lucide-react";
-import { AGGLOS_3D, type GeometrieAgglo, type TeinteBeton } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, type GeometrieAgglo } from "@/lib/catalogue-agglos";
 import {
   cadrage,
   etape,
@@ -33,60 +31,27 @@ import {
   trajetVers,
   DUREE_TENUE_MS,
   REPIT_APRES_CHOIX_MS,
-  type Cadrage,
-  type Cotes,
   type Trajet,
 } from "@/lib/defile-formats";
 import type { Locale } from "@/lib/dictionaries";
+import Bloc3DWebGL, { type Bloc3DState } from "@/components/Bloc3DWebGL";
 
 const FORMATS = ordonnerFormats(AGGLOS_3D);
 const N = FORMATS.length;
-const FACES = "/images/produits-detoures/faces";
-/** La caméra quand rien ne bouge. */
-const CAMERA_FIXE: Cadrage = { rx: -15, ry: 24 };
-/** Azimut du projecteur de chantier virtuel (avant-gauche). */
-const AZIMUT_LUMIERE_DEG = -32;
 
-/** Une longueur en millimètres de bloc, dans l'unité du cadre. */
-const mm = (n: number) => `calc(var(--u) * ${Number(n.toFixed(1))})`;
-
-function textureDessus(f: GeometrieAgglo): string {
-  const nom =
-    f.type === "double"
-      ? "dessus-double"
-      : f.type === "plein"
-        ? "dessus-plein"
-        : `dessus-creux-${f.epaisseurMm}`;
-  return `url("${FACES}/agglo-${nom}.webp")`;
+function hexVersRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16) / 255;
+  const g = parseInt(h.slice(2, 4), 16) / 255;
+  const b = parseInt(h.slice(4, 6), 16) / 255;
+  return [
+    Number.isFinite(r) ? r : 0.78,
+    Number.isFinite(g) ? g : 0.77,
+    Number.isFinite(b) ? b : 0.72,
+  ];
 }
 
 const photo = (f: GeometrieAgglo) => `url("${photoSol(f)}")`;
-
-/** Luminosité directionnelle d'une face selon son angle face au projecteur. */
-function luminositeFace(angleFaceDeg: number): string {
-  const rad = ((angleFaceDeg - AZIMUT_LUMIERE_DEG) * Math.PI) / 180;
-  return (0.93 + 0.21 * Math.cos(rad)).toFixed(3);
-}
-
-/** Les variables CSS qui dessinent un bloc : ses cotes et ses teintes. */
-function variables(c: Cotes, teinte: TeinteBeton): CSSProperties {
-  return {
-    ["--L" as string]: c.longueurMm.toFixed(1),
-    ["--H" as string]: c.hauteurMm.toFixed(1),
-    ["--EP" as string]: c.epaisseurMm.toFixed(1),
-    ["--teinte-dessus" as string]: teinte.dessus,
-    ["--teinte-avant" as string]: teinte.avant,
-    ["--teinte-cote" as string]: teinte.cote,
-  };
-}
-
-/** La caméra, et le bloc ramené au centre de la scène. */
-function transformMonde(c: Cotes, cam: Cadrage): string {
-  return (
-    `rotateX(${cam.rx.toFixed(2)}deg) rotateY(${cam.ry.toFixed(2)}deg) ` +
-    `translate3d(${mm(-c.longueurMm / 2)}, ${mm(-c.hauteurMm / 2)}, ${mm(-c.epaisseurMm / 2)})`
-  );
-}
 
 const MQ_REDUIT = "(prefers-reduced-motion: reduce)";
 const abonnerReduit = (cb: () => void) => {
@@ -114,96 +79,39 @@ interface DefileFormatsProps {
   labels: Labels;
 }
 
-/**
- * Le bloc en volume 6 faces fermé. Mémoïsé : la boucle rAF met à jour ses
- * variables CSS et son éclairage directionnel directement sans re-render React.
- */
-const Bloc3D = memo(function Bloc3D({
-  format,
-  anime,
-  cotes,
-  mondeRef,
-  dessusRef,
-  suivantRef,
-}: {
-  format: GeometrieAgglo;
-  anime: boolean;
-  cotes: Labels["cotes"];
-  mondeRef: RefObject<HTMLDivElement | null>;
-  dessusRef: RefObject<HTMLDivElement | null>;
-  suivantRef: RefObject<HTMLDivElement | null>;
-}) {
-  return (
-    <div className="formats-cadre" aria-hidden="true">
-      <div className="formats-camera">
-        <div
-          ref={mondeRef}
-          className="formats-monde"
-          style={anime ? undefined : { transform: transformMonde(format, CAMERA_FIXE) }}
-        >
-          {/* Ombre portée large + ombre de contact d'occlusion directement sous le bloc */}
-          <div className="formats-ombre" />
-          <div className="formats-ombre-contact" />
-
-          <div className="bloc3d">
-            <div className="bloc3d-face face-avant" />
-            <div className="bloc3d-face face-arriere" />
-            <div
-              ref={dessusRef}
-              className="bloc3d-face face-dessus"
-              style={anime ? undefined : { backgroundImage: textureDessus(format) }}
-            />
-            <div ref={suivantRef} className="bloc3d-face face-dessus face-dessus-suivant" />
-            <div className="bloc3d-face face-dessous" />
-            <div className="bloc3d-face face-bout" />
-            <div className="bloc3d-face face-bout-droit" />
-
-            {/* Les cotes architecturales, posées sur les arêtes */}
-            <div className="formats-cote3d cote-l">
-              <span className="formats-cote">
-                {cotes.longueur} {format.longueurMm} mm
-              </span>
-            </div>
-            <div className="formats-cote3d cote-h">
-              <span className="formats-cote">
-                {cotes.hauteur} {format.hauteurMm} mm
-              </span>
-            </div>
-            <div className="formats-cote3d cote-e" />
-            <div className="formats-cote3d cote-e-etiquette">
-              <span className="formats-cote">
-                {cotes.epaisseur} {format.epaisseurMm} mm
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-});
-
 export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   const section = useRef<HTMLElement>(null);
-  const monde = useRef<HTMLDivElement>(null);
-  const dessus = useRef<HTMLDivElement>(null);
-  const suivant = useRef<HTMLDivElement>(null);
   const fondA = useRef<HTMLDivElement>(null);
   const fondB = useRef<HTMLDivElement>(null);
   const trajet = useRef<Trajet>({ depart: 0, arrivee: 0, debutMs: 0, dureeMs: 0 });
   const repitJusqua = useRef(0);
   const enPauseRef = useRef(false);
+  const activeRef = useRef(true);
   const [enPause, setEnPause] = useState(false);
   const [affiche, setAffiche] = useState(0);
+
+  /** État temps réel partagé avec le renderer WebGL (zéro re-render React par frame). */
+  const premier = FORMATS[0];
+  const webglStateRef = useRef<Bloc3DState>({
+    longueurMm: premier.longueurMm,
+    hauteurMm: premier.hauteurMm,
+    epaisseurMm: premier.epaisseurMm,
+    rangees: premier.rangees,
+    alveoles: premier.alveoles,
+    rgb: hexVersRgb(premier.teinte.avant),
+    yaw: 0.45,
+    pitch: 0.42,
+  });
 
   /** Inspection interactive 360° avec inertie douce au relâchement. */
   const dragRef = useRef({
     actif: false,
     x: 0,
     y: 0,
-    rx: 0,
-    ry: 0,
-    vx: 0,
-    vy: 0,
+    yawOffset: 0,
+    pitchOffset: 0,
+    vyaw: 0,
+    vpitch: 0,
   });
   const [enGlisser, setEnGlisser] = useState(false);
   const [aInspecte, setAInspecte] = useState(false);
@@ -216,15 +124,28 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   );
   const anime = montee && !reduit;
 
+  // Mise à jour en mode réduit (sans animation continue)
+  useEffect(() => {
+    if (anime) return;
+    const f = FORMATS[affiche];
+    webglStateRef.current = {
+      longueurMm: f.longueurMm,
+      hauteurMm: f.hauteurMm,
+      epaisseurMm: f.epaisseurMm,
+      rangees: f.rangees,
+      alveoles: f.alveoles,
+      rgb: hexVersRgb(f.teinte.avant),
+      yaw: 0.48,
+      pitch: 0.44,
+    };
+  }, [anime, affiche]);
+
   useEffect(() => {
     if (!anime) return;
     const el = section.current;
-    const scene = monde.current;
-    const faceA = dessus.current;
-    const faceB = suivant.current;
     const photoA = fondA.current;
     const photoB = fondB.current;
-    if (!el || !scene || !faceA || !faceB || !photoA || !photoB) return;
+    if (!el || !photoA || !photoB) return;
 
     let raf = 0;
     let visible = false;
@@ -237,19 +158,13 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       const a = FORMATS[e.index];
       const b = FORMATS[e.suivant];
       const c = interpolerCotes(a, b, e.t);
-      const vars = variables(c, {
-        dessus: melangerCouleur(a.teinte.dessus, b.teinte.dessus, e.t),
-        avant: melangerCouleur(a.teinte.avant, b.teinte.avant, e.t),
-        cote: melangerCouleur(a.teinte.cote, b.teinte.cote, e.t),
-      }) as Record<string, string>;
-      for (const [nom, valeur] of Object.entries(vars)) el.style.setProperty(nom, valeur);
-      el.style.setProperty("--suivant", e.t.toFixed(3));
+      const teinteHex = melangerCouleur(a.teinte.avant, b.teinte.avant, e.t);
+      const rangeesInterp = a.rangees + (b.rangees - a.rangees) * e.t;
 
+      el.style.setProperty("--suivant", e.t.toFixed(3));
       const cle = `${a.id}/${b.id}`;
       if (cle !== texturesPosees) {
         texturesPosees = cle;
-        faceA.style.backgroundImage = textureDessus(a);
-        faceB.style.backgroundImage = textureDessus(b);
         photoA.style.backgroundImage = photo(a);
         photoB.style.backgroundImage = photo(b);
       }
@@ -258,36 +173,34 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       const d = dragRef.current;
 
       if (!d.actif) {
-        // Inertie fluide puis retour progressif vers l'angle naturel
-        d.ry += d.vx;
-        d.rx += d.vy;
-        d.vx *= 0.92;
-        d.vy *= 0.88;
-        if (Math.abs(d.vx) < 0.02) d.vx = 0;
-        if (Math.abs(d.vy) < 0.02) d.vy = 0;
+        d.yawOffset += d.vyaw;
+        d.pitchOffset += d.vpitch;
+        d.vyaw *= 0.93;
+        d.vpitch *= 0.88;
+        if (Math.abs(d.vyaw) < 0.0005) d.vyaw = 0;
+        if (Math.abs(d.vpitch) < 0.0005) d.vpitch = 0;
 
-        if (Math.abs(d.vx) === 0 && Math.abs(d.ry) > 0.05) {
-          d.ry *= 0.95;
-          if (Math.abs(d.ry) <= 0.05) d.ry = 0;
+        if (d.vpitch === 0 && Math.abs(d.pitchOffset) > 0.002) {
+          d.pitchOffset *= 0.94;
+          if (Math.abs(d.pitchOffset) <= 0.002) d.pitchOffset = 0;
         }
-        if (Math.abs(d.vy) === 0 && Math.abs(d.rx) > 0.05) {
-          d.rx *= 0.92;
-          if (Math.abs(d.rx) <= 0.05) d.rx = 0;
-        }
-        d.rx = Math.max(-36, Math.min(20, d.rx));
+        d.pitchOffset = Math.max(-0.34, Math.min(0.65, d.pitchOffset));
       }
 
-      const cam: Cadrage = {
-        rx: Math.max(-52, Math.min(8, camBase.rx + d.rx)),
-        ry: camBase.ry + d.ry,
-      };
-      scene.style.transform = transformMonde(c, cam);
+      // Caméra en radians : vue plongeante mettant en valeur les alvéoles 3D
+      const baseYaw = (camBase.ry * Math.PI) / 180;
+      const basePitch = ((-camBase.rx + 12) * Math.PI) / 180;
 
-      // Éclairage directionnel PBR-like : chaque face réagit à son orientation réelle
-      el.style.setProperty("--lum-avant", luminositeFace(cam.ry));
-      el.style.setProperty("--lum-arriere", luminositeFace(cam.ry + 180));
-      el.style.setProperty("--lum-gauche", luminositeFace(cam.ry - 90));
-      el.style.setProperty("--lum-droit", luminositeFace(cam.ry + 90));
+      webglStateRef.current = {
+        longueurMm: c.longueurMm,
+        hauteurMm: c.hauteurMm,
+        epaisseurMm: c.epaisseurMm,
+        rangees: rangeesInterp,
+        alveoles: e.t < 0.5 ? a.alveoles : b.alveoles,
+        rgb: hexVersRgb(teinteHex),
+        yaw: baseYaw + d.yawOffset,
+        pitch: Math.max(0.08, Math.min(1.22, basePitch + d.pitchOffset)),
+      };
 
       const lu = formatAffiche(e);
       if (lu !== dernierAffiche) {
@@ -318,6 +231,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
     };
 
     const relancer = () => {
+      activeRef.current = visible && !document.hidden;
       if (visible && !document.hidden) {
         poseDepuis = performance.now();
         if (!raf) raf = requestAnimationFrame(boucle);
@@ -329,7 +243,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
         visible = entree.isIntersecting;
         relancer();
       },
-      { threshold: 0.15 },
+      { threshold: 0.1 },
     );
     observateur.observe(el);
     document.addEventListener("visibilitychange", relancer);
@@ -369,8 +283,8 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       d.actif = true;
       d.x = e.clientX;
       d.y = e.clientY;
-      d.vx = 0;
-      d.vy = 0;
+      d.vyaw = 0;
+      d.vpitch = 0;
       repitJusqua.current = performance.now() + REPIT_APRES_CHOIX_MS;
       setEnGlisser(true);
       setAInspecte(true);
@@ -385,12 +299,12 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
     const dy = e.clientY - d.y;
     d.x = e.clientX;
     d.y = e.clientY;
-    const stepY = dx * 0.52;
-    const stepX = -dy * 0.34;
-    d.ry += stepY;
-    d.rx = Math.max(-36, Math.min(20, d.rx + stepX));
-    d.vx = stepY * 0.55;
-    d.vy = stepX * 0.4;
+    const stepYaw = -dx * 0.011;
+    const stepPitch = dy * 0.008;
+    d.yawOffset += stepYaw;
+    d.pitchOffset = Math.max(-0.34, Math.min(0.65, d.pitchOffset + stepPitch));
+    d.vyaw = stepYaw * 0.55;
+    d.vpitch = stepPitch * 0.35;
     repitJusqua.current = performance.now() + REPIT_APRES_CHOIX_MS;
   }, []);
 
@@ -411,7 +325,6 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       id="nos-formats"
       aria-labelledby="nos-formats-titre"
       className={`formats-section ${anime ? "formats-anime" : "formats-statique"}`}
-      style={anime ? undefined : variables(format, format.teinte)}
     >
       <div className="formats-scene grain">
         <div
@@ -422,17 +335,31 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
         />
         {anime && <div ref={fondB} className="formats-fond formats-fond-suivant" aria-hidden="true" />}
 
-        <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-4 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-20">
+        <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-6 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-1 lg:items-center lg:gap-12 lg:py-20">
           {/* ── La fiche du format en place ── */}
           <div className="relative z-10">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFD700]/80">
-              {labels.surtitre}
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFD700]/85">
+                {labels.surtitre}
+              </p>
+              {anime && (
+                <button
+                  type="button"
+                  onClick={basculerPause}
+                  aria-pressed={enPause}
+                  aria-label={enPause ? labels.reprendre : labels.pause}
+                  title={enPause ? labels.reprendre : labels.pause}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/80 transition-colors hover:border-[#FFD700]/60 hover:text-[#FFD700]"
+                >
+                  {enPause ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                </button>
+              )}
+            </div>
             <h2 id="nos-formats-titre" className="sr-only">
               {labels.titre}
             </h2>
 
-            <div key={format.id} className="formats-fiche mt-4 lg:mt-6">
+            <div key={format.id} className="formats-fiche mt-4 lg:mt-5">
               <div className="flex items-center gap-3">
                 <span className="tabulaire font-mono text-sm text-white/50">
                   {numero(affiche)} / {numero(N - 1)}
@@ -451,49 +378,47 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">{usage}</p>
             </div>
 
-            {/* Le rail : tous les formats, celui en place marqué. */}
-            <div className="mt-6 flex flex-wrap items-center gap-1.5 lg:mt-8">
-              <ol className="formats-rail flex flex-wrap gap-1.5" aria-label={labels.titre}>
-                {FORMATS.map((f, i) => (
+            {/* Rail ordonné en grille nette (2 colonnes mobile, 5 sur tablette, 2/3 sur desktop) */}
+            <ol
+              className="mt-6 grid grid-cols-2 gap-1.5 sm:grid-cols-5 lg:mt-8 lg:grid-cols-2 xl:grid-cols-3"
+              aria-label={labels.titre}
+            >
+              {FORMATS.map((f, i) => {
+                const estActif = i === affiche;
+                return (
                   <li key={f.id}>
                     <button
                       type="button"
                       onClick={() => aller(i)}
-                      aria-current={i === affiche ? "true" : undefined}
+                      aria-current={estActif ? "true" : undefined}
                       aria-label={`${labels.aller} ${lang === "fr" ? f.nom : f.nomEn}`}
-                      className={`formats-puce ${i === affiche ? "active" : ""}`}
+                      className={`flex min-h-[42px] w-full items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition-all ${
+                        estActif
+                          ? "border-[#FFD700] bg-[#FFD700] text-[#002B5B] shadow-lg shadow-[#FFD700]/20"
+                          : "border-white/12 bg-white/[0.04] text-white/80 hover:border-white/30 hover:bg-white/10 hover:text-white"
+                      }`}
                     >
-                      <span className="font-black">{f.epaisseurCm}</span>
-                      <span className="formats-puce-type">{labels.types[f.type]}</span>
+                      <span className="font-mono text-sm font-black">{f.epaisseurCm}</span>
+                      <span className="truncate text-[10px] font-bold uppercase tracking-wider opacity-85">
+                        {labels.types[f.type]}
+                      </span>
                     </button>
                   </li>
-                ))}
-              </ol>
-              {anime && (
-                <button
-                  type="button"
-                  onClick={basculerPause}
-                  aria-pressed={enPause}
-                  aria-label={enPause ? labels.reprendre : labels.pause}
-                  title={enPause ? labels.reprendre : labels.pause}
-                  className="formats-pause"
-                >
-                  {enPause ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                </button>
-              )}
-            </div>
+                );
+              })}
+            </ol>
 
             <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
               <Link
                 href={`/${lang}/catalogue`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-brand-gold px-5 py-2.5 text-sm font-black text-[#002B5B] transition-shadow hover:shadow-xl hover:shadow-[#FFD700]/30"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl bg-brand-gold px-5 py-2.5 text-sm font-black text-[#002B5B] transition-shadow hover:shadow-xl hover:shadow-[#FFD700]/30"
               >
                 <Boxes className="h-4 w-4" />
                 <span>{labels.ctaCatalogue}</span>
               </Link>
               <Link
                 href={`/${lang}/devis?produit=${encodeURIComponent(format.id)}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-white/25 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-white/60 hover:bg-white/10"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border-2 border-white/25 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-white/60 hover:bg-white/10"
               >
                 <span>{labels.ctaDevis}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -501,33 +426,47 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
             </div>
           </div>
 
-          {/* ── Le bloc 3D 6 faces, inspectable à 360° avec éclairage dynamique ── */}
-          <div
-            onPointerDown={debutGlisser}
-            onPointerMove={pendantGlisser}
-            onPointerUp={finGlisser}
-            onPointerCancel={finGlisser}
-            className={`relative flex h-full min-h-0 select-none items-center justify-center touch-pan-y ${
-              anime ? (enGlisser ? "cursor-grabbing" : "cursor-grab") : ""
-            }`}
-          >
-            <Bloc3D
-              format={format}
-              anime={anime}
-              cotes={labels.cotes}
-              mondeRef={monde}
-              dessusRef={dessus}
-              suivantRef={suivant}
-            />
-            {anime && !aInspecte && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#001D3D]/80 px-3 py-1 font-mono text-[11px] text-white/75 backdrop-blur-sm"
-              >
-                <Move className="h-3 w-3 text-[#FFD700]" />
-                <span>{lang === "en" ? "Drag to rotate 360°" : "Glissez pour tourner à 360°"}</span>
-              </div>
-            )}
+          {/* ── Scène WebGL 2 PBR 3D (vraies alvéoles, micro-grain béton & ombres douces) ── */}
+          <div className="relative flex flex-col items-center">
+            <div
+              onPointerDown={debutGlisser}
+              onPointerMove={pendantGlisser}
+              onPointerUp={finGlisser}
+              onPointerCancel={finGlisser}
+              className={`relative aspect-[1.25/1] w-full max-w-[640px] select-none touch-pan-y ${
+                anime ? (enGlisser ? "cursor-grabbing" : "cursor-grab") : ""
+              }`}
+            >
+              <Bloc3DWebGL
+                stateRef={webglStateRef}
+                activeRef={activeRef}
+                fallbackImage={`/images/produits-detoures/agglo-${format.id}.webp`}
+                alt={nom}
+              />
+
+              {anime && !aInspecte && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#001D3D]/85 px-3.5 py-1.5 font-mono text-[11px] text-white/85 shadow-lg backdrop-blur-sm"
+                >
+                  <Move className="h-3.5 w-3.5 text-[#FFD700]" />
+                  <span>{lang === "en" ? "Drag to inspect 360° in 3D" : "Glissez pour inspecter à 360°"}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Barre de cotes architecturales nettes sous le bloc */}
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] font-bold text-[#FFD700]">
+              <span className="rounded-full border border-[#FFD700]/35 bg-[#07162B]/80 px-3 py-1 backdrop-blur-sm">
+                {labels.cotes.longueur} {format.longueurMm} mm
+              </span>
+              <span className="rounded-full border border-[#FFD700]/35 bg-[#07162B]/80 px-3 py-1 backdrop-blur-sm">
+                {labels.cotes.hauteur} {format.hauteurMm} mm
+              </span>
+              <span className="rounded-full border border-[#FFD700]/35 bg-[#07162B]/80 px-3 py-1 backdrop-blur-sm">
+                {labels.cotes.epaisseur} {format.epaisseurMm} mm
+              </span>
+            </div>
           </div>
         </div>
       </div>
