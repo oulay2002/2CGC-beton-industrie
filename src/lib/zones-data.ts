@@ -9,7 +9,7 @@
 // fabrique, comment elle livre. Ni cadence de production, ni flotte, ni
 // delai promis : l'usine confirme le delai dans sa reponse au devis.
 
-import { LIVRAISONS } from "./livraisons";
+import { LIVRAISONS } from "./livraisons.ts";
 
 export interface ZoneData {
   slug: string;

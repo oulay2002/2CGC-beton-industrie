@@ -30,7 +30,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
     {
       id: 'welcome',
       sender: 'bot',
-      text: `👋 *BIENVENUE CHEZ 2CGC BTP DALOA*\n\nJe suis le service d'automatisation officiel 2CGC. Demandez-moi un devis, une proforma ou passez votre commande directement en ligne !`,
+      text: `Bonjour 👋\nIci le répondeur automatique de 2CGC. Demandez un prix avec la quantité, le format et la ville : vous recevez une estimation d’après le catalogue, et l’usine confirme le devis. Pour une commande, un responsable vous rappelle.`,
       time: heureCourte(),
     },
   ]);
@@ -103,12 +103,12 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
       icon: FileText,
     },
     {
-      label: '📄 Demande de Proforma',
-      text: 'Veuillez établir une proforma pour 300 m² de pavés Z-7',
+      label: '🧱 Pavés au m²',
+      text: 'Prix pour 300 m² de pavés Z-7 à Bouaflé',
       icon: MessageSquare,
     },
     {
-      label: '🚚 Commande en Direct',
+      label: '📞 Demande de commande',
       text: 'Je confirme la commande de 500 hourdis de 15',
       icon: ShoppingCart,
     },
@@ -130,7 +130,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
               <div className="flex items-center gap-1.5 font-semibold text-sm">
                 <span>2CGC WhatsApp Officiel</span>
                 <span className="bg-emerald-500/30 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded-full border border-emerald-400/40">
-                  Bot Pro
+                  Répondeur
                 </span>
               </div>
               <p className="text-xs text-emerald-100/80">En ligne | Daloa, Côte d'Ivoire</p>
@@ -202,9 +202,9 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
                         <CheckCircle className="w-3 h-3 text-emerald-400" /> CRM Mis à Jour
                       </span>
                     )}
-                    {msg.payload.commandeId && (
+                    {msg.payload.intent === 'commande' && (
                       <span className="bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded-md flex items-center gap-1 font-medium">
-                        <ShoppingCart className="w-3 h-3 text-amber-400" /> Relayé au Chef d'Usine
+                        <ShoppingCart className="w-3 h-3 text-amber-400" /> À rappeler
                       </span>
                     )}
                   </div>
@@ -221,7 +221,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
           {loading && (
             <div className="flex items-center gap-2 text-slate-400 text-xs py-2 px-3 bg-slate-900 border border-slate-800 rounded-xl w-fit animate-pulse">
               <Bot className="w-4 h-4 text-emerald-400 animate-spin" />
-              <span>Traitement de l'intention et calcul du devis...</span>
+              <span>Lecture du message et estimation d’après le catalogue…</span>
             </div>
           )}
         </div>
@@ -249,7 +249,7 @@ export default function SimulateurWhatsAppModal({ isOpen, onClose, onRefreshData
             value={inputMessage}
             onChange={e => setInputMessage(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Écrivez un message WhatsApp (ex: devis 1000 agglos de 15)..."
+            placeholder="Écrivez un message WhatsApp (ex : prix pour 1 000 agglos de 15 à Issia)…"
             className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 placeholder-slate-500"
           />
           <button
