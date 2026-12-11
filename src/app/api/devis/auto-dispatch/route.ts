@@ -364,13 +364,13 @@ export async function POST(req: NextRequest) {
       const sujetDirection = `🚨 [NOUVEAU DEVIS CRM] ${reference} — ${client.nom} (${totalTTCFormate} FCFA)`;
       const telClean = client.telephone.replace(/\D/g, '');
       const linkWhatsApp = `https://wa.me/${telClean.startsWith('225') ? telClean : `225${telClean}`}?text=${encodeURIComponent(
-        `Bonjour ${client.nom}, je suis le Directeur Commercial de 2CGC. J'ai bien reçu votre demande de proforma ${reference} de ${totalTTCFormate} FCFA. Vos matériaux sont disponibles à notre usine de Daloa.`
+        `Bonjour ${client.nom}, je suis le Directeur Commercial de 2CGC. J'ai bien reçu votre demande de devis ${reference} (${totalTTCFormate} FCFA TTC estimés au catalogue). Je vous confirme le prix, le transport et le délai.`
       )}`;
 
       const htmlDirection = `
         <div style="font-family:'Segoe UI',Arial,sans-serif;color:#1F2937">
           <div style="background:#002B5B;color:#FFFFFF;padding:16px;border-radius:8px;margin-bottom:20px">
-            <h3 style="margin:0;color:#FFD700">🚨 Nouvelle Demande de Devis / Proforma</h3>
+            <h3 style="margin:0;color:#FFD700">🚨 Nouvelle demande de devis</h3>
             <p style="margin:4px 0 0 0;font-size:13px">Générée en ligne sur la plateforme 2CGC</p>
           </div>
 

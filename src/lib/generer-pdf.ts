@@ -1,7 +1,11 @@
 // src/lib/generer-pdf.ts — Moteur de Génération de Devis & Factures Proforma 2CGC
+//
+// Les mentions (titre, validite, conditions, total, signature) sont decidees
+// dans pdf-mentions.ts, module pur et teste : ici on ne fait que dessiner.
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { LOGO_2CGC_BASE64 } from '@/lib/logo-base64';
+import { mentionsPDF } from '@/lib/pdf-mentions';
 
 export interface LignePDF {
   nom: string;
@@ -101,14 +105,18 @@ export function genererPDF(data: DevisData) {
     format: 'a4',
   });
 
-  const estDevis = data.typeDoc === 'devis';
-  const typeTitre = estDevis ? 'DEVIS ESTIMATIF' : 'FACTURE PROFORMA';
   const prefixRef = data.reference.startsWith('DEV-') || data.reference.startsWith('PRO-') 
     ? data.reference 
     : `PRO-${data.reference}`;
 
   const dateDoc = new Date(data.date || Date.now());
   const dateValidite = new Date(dateDoc.getTime() + (data.conditions?.validiteJours || 30) * 86400000);
+  const mentions = mentionsPDF(data.typeDoc, {
+    delaiLivraison: data.conditions?.delaiLivraison,
+    validiteJours: data.conditions?.validiteJours,
+    dateValidite: dateValidite.toLocaleDateString('fr-FR'),
+  });
+  const typeTitre = mentions.titre;
 
   // =============================================
   // 1. BANDEAU SUPÉRIEUR EXÉCUTIF 2CGC (PAGE 1)
@@ -148,7 +156,9 @@ export function genererPDF(data: DevisData) {
   doc.text('Régime : RÉEL SIMPLIFIÉ Centre des impôts de Daloa 2', 38, 29);
   doc.text('Siège : Quartier Commerce non loin de la Pharmacie Appaul, BP 129 Daloa', 38, 34);
   doc.text('Tél : +225 07 07 62 17 99 / 07 07 85 76 29 • Email : cheicknaconstruction@gmail.com', 38, 39);
-  doc.text('Compte Bancaire : BSIC Daloa — RIB : CI154 08521 029041500015 04', 38, 44);
+  if (mentions.ribVisible) {
+    doc.text('Compte Bancaire : BSIC Daloa — RIB : CI154 08521 029041500015 04', 38, 44);
+  }
 
   // =============================================
   // 2. EN-TÊTE DOCUMENT & DESTINATAIRE
@@ -184,10 +194,10 @@ export function genererPDF(data: DevisData) {
 
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(0, 43, 91);
-  doc.text('Validité offre :', 16, 80);
+  doc.text(mentions.nature.libelle, 16, 80);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(15, 23, 42);
-  doc.text(`${dateValidite.toLocaleDateString('fr-FR')} (${data.conditions?.validiteJours || 30} jours)`, 46, 80);
+  doc.text(mentions.nature.valeur, 46, 80);
 
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(0, 43, 91);
@@ -308,20 +318,9 @@ export function genererPDF(data: DevisData) {
   doc.setTextColor(71, 85, 105);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  if (estDevis) {
-    // Recapitulatif d'une demande : rien n'y engage encore 2CGC.
-    doc.text('• Montants aux prix catalogue HT, TVA 18 % incluse dans le total TTC.', 16, finalY + 12);
-    doc.text('• Le devis définitif, le transport et le délai sont confirmés par 2CGC.', 16, finalY + 17);
-    doc.text(`• Livraison : ${data.conditions?.delaiLivraison || 'à préciser'}.`, 16, finalY + 22);
-    doc.text('• CC N° : 8104005 C • Régime : RÉEL SIMPLIFIÉ Daloa 2', 16, finalY + 27);
-    doc.text('• Manutention : Camion-grue 2CGC sur chantier accessible.', 16, finalY + 32);
-  } else {
-    doc.text('• Modalité : Acompte 50% à la commande, solde avant déchargement.', 16, finalY + 12);
-    doc.text('• Domiciliation : BSIC Daloa — RIB : CI154 08521 029041500015 04', 16, finalY + 17);
-    doc.text('• CC N° : 8104005 C • Régime : RÉEL SIMPLIFIÉ Daloa 2', 16, finalY + 22);
-    doc.text('• Délai de livraison : 24h à 72h ouvrées selon ordre de passage.', 16, finalY + 27);
-    doc.text('• Manutention : Camion-grue 2CGC sur chantier accessible.', 16, finalY + 32);
-  }
+  mentions.conditions.forEach((ligne, i) => {
+    doc.text(ligne, 16, finalY + 12 + i * 5);
+  });
 
   if (data.recap.totalCO2) {
     doc.setTextColor(22, 101, 52);
@@ -369,7 +368,7 @@ export function genererPDF(data: DevisData) {
   doc.setTextColor(255, 215, 0);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9);
-  doc.text('NET À PAYER TTC :', xBoxStart + 4, yDecalage + 5.5);
+  doc.text(mentions.libelleTotal, xBoxStart + 4, yDecalage + 5.5);
 
   doc.setFontSize(10.5);
   doc.text(formatFCFA(data.recap.totalTTC), xBoxStart + boxWidth - 4, yDecalage + 5.5, { align: 'right' });
@@ -389,20 +388,26 @@ export function genererPDF(data: DevisData) {
   doc.setFont('helvetica', 'italic');
   doc.setTextColor(15, 23, 42);
   const montantLettres = nombreEnLettres(data.recap.totalTTC);
-  doc.text(
-    estDevis
-      ? `« Arrêté le présent devis estimatif à la somme de : ${montantLettres} Francs CFA TTC. »`
-      : `« Arrêtée la présente facture proforma à la somme de : ${montantLettres} Francs CFA TTC. »`,
-    16,
-    yLettres + 8.5,
-  );
+  doc.text(mentions.arrete(montantLettres), 16, yLettres + 8.5);
 
   // =============================================
   // 5. CACHET OFFICIEL & SIGNATURE DIRECTION
   // =============================================
   const ySignature = yLettres + 14;
 
+  if (!mentions.blocSignature) {
+    // Un devis estimatif ne se signe pas : il dit comment obtenir le devis.
+    doc.setTextColor(71, 85, 105);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8);
+    doc.text(mentions.piedDevis ?? '', 16, ySignature + 5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(0, 43, 91);
+    doc.text('2CGC — Quartier Commerce, Daloa • +225 07 07 62 17 99', 16, ySignature + 11);
+  }
+
   // Mention client bon pour accord
+  if (mentions.blocSignature) {
   doc.setTextColor(100, 116, 139);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
@@ -435,6 +440,7 @@ export function genererPDF(data: DevisData) {
   doc.text('CERTIFIÉ CONFORME', xSignCenter, ySignature + 22, { align: 'center' });
   doc.setFontSize(5);
   doc.text('KEITA BOUBACAR', xSignCenter, ySignature + 25, { align: 'center' });
+  }
 
   // =============================================
   // 6. PIED DE PAGE LÉGAL (TOUTES LES PAGES)
@@ -456,7 +462,9 @@ export function genererPDF(data: DevisData) {
       { align: 'center' }
     );
     doc.text(
-      'Régime : RÉEL SIMPLIFIÉ Daloa 2 • BSIC Daloa RIB : CI154 08521 029041500015 04 • Tél : +225 07 07 62 17 99 / 07 07 85 76 29',
+      mentions.ribVisible
+        ? 'Régime : RÉEL SIMPLIFIÉ Daloa 2 • BSIC Daloa RIB : CI154 08521 029041500015 04 • Tél : +225 07 07 62 17 99 / 07 07 85 76 29'
+        : 'Régime : RÉEL SIMPLIFIÉ Daloa 2 • Quartier Commerce, BP 129 Daloa • Tél : +225 07 07 62 17 99 / 07 07 85 76 29',
       105,
       290,
       { align: 'center' }
@@ -469,7 +477,7 @@ export function genererPDF(data: DevisData) {
   }
 
   // Sauvegarde automatique du PDF
-  const nomFichier = `2CGC_${estDevis ? 'Devis' : 'Proforma'}_${prefixRef.replace(/\s+/g, '_')}.pdf`;
+  const nomFichier = `2CGC_${mentions.prefixeFichier}_${prefixRef.replace(/\s+/g, '_')}.pdf`;
   doc.save(nomFichier);
   return nomFichier;
 }
