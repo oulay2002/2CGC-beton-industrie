@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Metadata } from 'next';
 import { ClipboardList, KeyRound, Lock, Mail, Phone, TrendingUp, Truck } from 'lucide-react';
 
@@ -22,7 +23,7 @@ export default function PolitiqueConfidentialitePage() {
 
           <div className="flex items-center gap-3.5 mb-4">
             <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-              <img src="/logo-2cgc.png" alt="Logo 2CGC" className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]" />
+              <Image src="/logo-2cgc.png" alt="Logo 2CGC" width={48} height={48} className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]" />
             </div>
             <div>
               <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-[#FFD700]">

@@ -6,8 +6,9 @@ import Image from "next/image";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
 import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
-import { PRIX_HOURDIS } from "@/lib/catalogue-hourdis";
-import { PRIX_PAVES } from "@/lib/catalogue-paves";
+import { HOURDIS_CATALOGUE, PRIX_HOURDIS } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE, PRIX_PAVES } from "@/lib/catalogue-paves";
+import { ZONES } from "@/lib/zones-data";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
 import DefileFormats from "@/components/DefileFormats";
 import Inclinable from "@/components/Inclinable";
@@ -199,6 +200,59 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
 
       {/* ========== LES FORMATS, EN VOLUME ========== */}
       <DefileFormats lang={lang} labels={dict.formats} />
+
+      {/* ========== BANDEAU DE RÉASSURANCE FACTUELLE & CHIFFRÉE ========== */}
+      <section
+        aria-label={lang === "en" ? "2CGC key figures" : "Repères 2CGC"}
+        className="border-y border-white/10 bg-[#001D3D] px-4 py-8 text-white md:px-6"
+      >
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-6 lg:grid-cols-4 lg:divide-x lg:divide-white/10">
+          <div className="lg:px-6 first:lg:pl-0">
+            <dt className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+              {lang === "en" ? "Established" : "Immatriculée"}
+            </dt>
+            <dd className="mt-1 font-mono text-2xl font-black text-[#FFD700] sm:text-3xl">
+              {lang === "en" ? "Since 2013" : "Depuis 2013"}
+            </dd>
+            <dd className="mt-1 text-xs text-white/65">RCCM CI DAL 2013 B. 20779</dd>
+          </div>
+          <div className="lg:px-6">
+            <dt className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+              {lang === "en" ? "Catalogue" : "Gamme usine"}
+            </dt>
+            <dd className="mt-1 font-mono text-2xl font-black text-[#FFD700] sm:text-3xl">
+              {AGGLOS_CATALOGUE.length + HOURDIS_CATALOGUE.length + PAVES_CATALOGUE.length}{" "}
+              {lang === "en" ? "refs" : "références"}
+            </dd>
+            <dd className="mt-1 text-xs text-white/65">
+              {AGGLOS_CATALOGUE.length} {lang === "en" ? "blocks" : "agglos"} · {HOURDIS_CATALOGUE.length} hourdis ·{" "}
+              {PAVES_CATALOGUE.length} {lang === "en" ? "pavers" : "pavés"}
+            </dd>
+          </div>
+          <div className="lg:px-6">
+            <dt className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+              {lang === "en" ? "Coverage" : "Réseau routier"}
+            </dt>
+            <dd className="mt-1 font-mono text-2xl font-black text-[#FFD700] sm:text-3xl">
+              {ZONES.length} {lang === "en" ? "cities" : "villes"}
+            </dd>
+            <dd className="mt-1 text-xs text-white/65">
+              {lang === "en" ? "Served across Côte d'Ivoire" : "Desservies en Côte d'Ivoire"}
+            </dd>
+          </div>
+          <div className="lg:px-6">
+            <dt className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">
+              {lang === "en" ? "Logistics" : "Livraison"}
+            </dt>
+            <dd className="mt-1 font-mono text-2xl font-black text-[#FFD700] sm:text-3xl">
+              {lang === "en" ? "15 t truck" : "Camion 15 t"}
+            </dd>
+            <dd className="mt-1 text-xs text-white/65">
+              {lang === "en" ? "Site unloading or Daloa pickup" : "Chantier ou retrait usine Daloa"}
+            </dd>
+          </div>
+        </dl>
+      </section>
 
       {/* ========== POURQUOI 2CGC : TROIS RAISONS QUE L'ON PEUT TENIR ========== */}
       <section className="bg-[#F5F5F0] px-4 py-20 md:px-6 md:py-28">

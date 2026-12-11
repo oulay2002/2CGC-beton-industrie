@@ -5,6 +5,7 @@
 // micro-grain de béton vibré, ombres portées douces et éclairage « Heure bleue » + or.
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 export interface Bloc3DState {
   longueurMm: number;
@@ -470,10 +471,12 @@ export default function Bloc3DWebGL({
   if (!webglOk) {
     return (
       <div className="flex h-full w-full items-center justify-center p-6">
-        <img
+        <Image
           src={fallbackImage}
           alt={alt}
-          className="max-h-72 max-w-[85%] object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.65)]"
+          width={420}
+          height={280}
+          className="max-h-72 max-w-[85%] w-auto h-auto object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.65)]"
         />
       </div>
     );
