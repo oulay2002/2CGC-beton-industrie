@@ -42,7 +42,7 @@ PRIX CATALOGUE HT (seuls prix autorisés, ne jamais en inventer d’autres) :
 ${lignesTarifs().join("\n")}
 2CGC ne fabrique rien d’autre : pour des bordures, du ciment, du fer ou un autre produit, dis que l’usine n’en fabrique pas et renvoie vers le ${ENTREPRISE_INFO.telephone1}.
 
-TRANSPORT par camion plateau de 15 t, déchargement sur chantier compris :
+TRANSPORT par camion-grue de 15 t, déchargement sur chantier compris :
 ${lignesTransport().join("\n")}
 - Retrait possible à l’usine, Daloa. Toute autre ville : « transport chiffré sur devis par l’usine ».
 

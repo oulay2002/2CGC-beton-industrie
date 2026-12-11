@@ -2,7 +2,8 @@
 //
 // La page devis les propose au choix, la FAQ les recite, les pages villes
 // s'y rattachent : une seule liste, pour qu'un tarif change partout a la fois.
-// Le camion plateau de 2CGC emporte 15 tonnes par rotation ; le transport se
+// Le camion-grue de 2CGC emporte 15 tonnes par rotation (confirme par le
+// dirigeant le 11 dec 2026) ; le transport se
 // compte par camion, pas au kilometre ni au cubage.
 
 export interface Livraison {

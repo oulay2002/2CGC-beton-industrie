@@ -181,7 +181,7 @@ Je suis ${ENTREPRISE_INFO.directeurGeneral}, Directeur Général de 2CGC (${ENTR
 Nous fabriquons à la presse vibrante, dans notre usine du Quartier Commerce, les préfabriqués béton de vos chantiers avec {entreprise} :
 ${GAMME}
 
-🚚 Livraison par camion plateau de 15 t, déchargement sur chantier compris :
+🚚 Livraison par camion-grue de 15 t, déchargement sur chantier compris :
 • ${LIGNE_TRANSPORT}
 
 📄 Catalogue avec cotes, poids et prix : ${URL_CATALOGUE_PDF}

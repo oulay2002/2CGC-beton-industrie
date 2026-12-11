@@ -160,7 +160,7 @@ const CATEGORIES: { id: Categorie; fr: string; en: string }[] = [
   { id: "paves", fr: "Pavés", en: "Pavers" },
 ];
 
-/** Camion plateau de 2CGC : 15 tonnes par rotation. */
+/** Camion-grue de 2CGC : 15 tonnes par rotation. */
 const CAPACITE_CAMION_KG = 15000;
 
 const CLE_BROUILLON = "devis-brouillon";
@@ -1148,19 +1148,27 @@ export default function DevisClient({ lang }: DevisClientProps) {
             </aside>
           </div>
 
-          {/* Barre mobile : le total et l'envoi restent a portee de pouce. */}
+          {/* Barre mobile : le total TTC, le tonnage/camions et l'envoi restent a portee de pouce. */}
           {lignes.length > 0 && (
-            <div className="lg:hidden fixed inset-x-0 bottom-[60px] md:bottom-0 z-30 bg-white border-t border-[#E2E8F0] shadow-[0_-8px_24px_rgba(0,43,91,0.08)] px-4 pt-3 pb-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-4">
+            <div className="lg:hidden fixed inset-x-0 bottom-[60px] md:bottom-0 z-30 bg-[#001D3D]/95 backdrop-blur-md text-white border-t border-white/15 shadow-[0_-10px_28px_rgba(0,15,36,0.35)] px-4 pt-3 pb-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">{t("Total TTC estimé", "Est. total incl. VAT")}</p>
-                <p className="chiffre text-lg font-bold text-[#002B5B] truncate">{fcfa(totalTTC)}</p>
+                <div className="flex items-center gap-2 text-[11px] font-mono text-white/70">
+                  <span className="uppercase tracking-wider">{t("TTC estimé", "Est. incl. VAT")}</span>
+                  {camions > 0 && (
+                    <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-[#FFD700]">
+                      {poidsTonnes.toLocaleString(isEn ? "en-US" : "fr-FR")} t · {camions}{" "}
+                      {t("camion(s)", "truck(s)")}
+                    </span>
+                  )}
+                </div>
+                <p className="chiffre text-lg font-black text-[#FFD700] truncate">{fcfa(totalTTC)}</p>
               </div>
               <button
                 type="submit"
                 disabled={envoiEnCours}
-                className="min-h-[48px] px-5 rounded-xl bg-[#FFD700] text-[#002B5B] font-black text-sm hover:bg-[#E6C200] transition-colors motion-reduce:transition-none disabled:opacity-70 disabled:cursor-wait flex-shrink-0"
+                className="min-h-[46px] px-4 rounded-xl bg-[#FFD700] text-[#002B5B] font-black text-xs uppercase tracking-wider hover:bg-[#E6C200] transition-colors motion-reduce:transition-none disabled:opacity-70 disabled:cursor-wait flex-shrink-0"
               >
-                {envoiEnCours ? t("Envoi…", "Sending…") : t("Envoyer ma demande", "Send my request")}
+                {envoiEnCours ? t("Envoi…", "Sending…") : t("Finaliser le devis", "Send request")}
               </button>
             </div>
           )}

@@ -430,7 +430,7 @@ export function genererBonLivraison(data: BonData) {
   doc.setFontSize(8.5);
   doc.text(`Chantier : ${data.client.adresse || 'Daloa & Environs'}`, 112, 74);
   doc.text(`Chauffeur : ${data.chauffeur || 'M. Kouadio (Flotte 2CGC)'}`, 112, 80);
-  doc.text(`Véhicule : ${data.immatriculation || 'Camion Plateau 15T 2CGC'}`, 112, 86);
+  doc.text(`Véhicule : ${data.immatriculation || 'Camion-grue 15 t 2CGC'}`, 112, 86);
 
   // =============================================
   // 3. TABLEAU DES ARTICLES À RÉCEPTIONNER

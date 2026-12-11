@@ -93,7 +93,7 @@ function BonsLivraisonPageInner() {
     dateLivraison: cmd.date,
     statut: cmd.statut === 'livree' ? 'livre' : 'en_cours',
     chauffeur: cmd.chauffeur || 'M. Kouadio (Flotte 2CGC)',
-    immatriculation: '1234 HK 01 (Camion Plateau 15T)',
+    immatriculation: '1234 HK 01 (Camion-grue 15 t)',
     articles: cmd.articles,
   }));
 

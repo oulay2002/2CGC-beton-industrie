@@ -80,7 +80,7 @@ export default function ChauffeurDashboard() {
         `Bonjour ${cmd.client.entreprise || cmd.client.nom},\n` +
         `Votre commande *${cmd.id}* est chargée et vient de quitter notre usine de Daloa !\n\n` +
         `*Chauffeur :* ${user.nom}\n` +
-        `*Véhicule :* ${user.vehicule || 'Camion Plateau 15T'} (${user.permis || 'Immat 2CGC'})\n` +
+        `*Véhicule :* ${user.vehicule || 'Camion-grue 15 t'} (${user.permis || 'Immat 2CGC'})\n` +
         `*Destination :* ${cmd.client.adresse}\n\n` +
         `Le chauffeur vous contactera dès son approche sur votre chantier.\n` +
         `*CHEICKNA CONSTRUCTION & GÉNIE CIVIL (2CGC)*`;
