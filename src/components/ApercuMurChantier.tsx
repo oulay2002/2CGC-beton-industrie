@@ -117,24 +117,37 @@ export default function ApercuMurChantier({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#FFD700]" aria-hidden="true" />
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#FFD700]">
+          <span className="text-xs font-bold text-[#FFD700]">
             {mode === "mur"
               ? isEn
-                ? "Live Masonry Elevation"
-                : "Élévation du mur en temps réel"
+                ? "Wall elevation"
+                : "Élévation du mur"
               : isEn
-                ? "Live Paving Surface"
-                : "Calepinage pavés en temps réel"}
+                ? "Surface to pave"
+                : "Surface à paver"}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-white/75">
-          <span>
-            {rangeesReelles} {mode === "mur" ? (isEn ? "courses" : "assises") : (isEn ? "rows" : "rangées")}
+        <div className="chiffre flex flex-wrap items-center gap-3 text-xs text-white/75">
+          <span className="text-[#FFD700]">
+            L = {longueurM.toLocaleString(isEn ? "en-US" : "fr-FR")} m · {mode === "mur" ? "H" : "l"} ={" "}
+            {hauteurM.toLocaleString(isEn ? "en-US" : "fr-FR")} m
           </span>
           <span className="text-white/30">·</span>
-          <span>
-            {blocsParRangeeReels} / {isEn ? "row" : "rangée"}
-          </span>
+          {mode === "mur" ? (
+            <>
+              <span>
+                {rangeesReelles} {isEn ? "courses" : "assises"}
+              </span>
+              <span className="text-white/30">·</span>
+              <span>
+                {blocsParRangeeReels} / {isEn ? "row" : "rangée"}
+              </span>
+            </>
+          ) : (
+            <span>
+              {(L * H).toLocaleString(isEn ? "en-US" : "fr-FR", { maximumFractionDigits: 1 })} m²
+            </span>
+          )}
           {poidsTotalKg !== null && poidsTotalKg > 0 && (
             <>
               <span className="text-white/30">·</span>
@@ -204,17 +217,6 @@ export default function ApercuMurChantier({
             <line x1={ox} y1={oy + drawH + 11} x2={ox} y2={oy + drawH + 21} />
             <line x1={ox + drawW} y1={oy + drawH + 11} x2={ox + drawW} y2={oy + drawH + 21} />
           </g>
-          <text
-            x={ox + drawW / 2}
-            y={oy + drawH + 33}
-            textAnchor="middle"
-            className="font-mono"
-            fontSize="11.5"
-            fontWeight="700"
-            fill="#FFD700"
-          >
-            L = {longueurM.toLocaleString(isEn ? "en-US" : "fr-FR")} m
-          </text>
 
           {/* Cote Verticale (Hauteur / Largeur) */}
           <g stroke="#FFD700" strokeWidth="1" opacity="0.85">
@@ -222,23 +224,11 @@ export default function ApercuMurChantier({
             <line x1={ox - 21} y1={oy} x2={ox - 11} y2={oy} />
             <line x1={ox - 21} y1={oy + drawH} x2={ox - 11} y2={oy + drawH} />
           </g>
-          <text
-            x={ox - 24}
-            y={oy + drawH / 2}
-            textAnchor="middle"
-            transform={`rotate(-90 ${ox - 24} ${oy + drawH / 2})`}
-            className="font-mono"
-            fontSize="11.5"
-            fontWeight="700"
-            fill="#FFD700"
-          >
-            {mode === "mur" ? "H" : "l"} = {hauteurM.toLocaleString(isEn ? "en-US" : "fr-FR")} m
-          </text>
         </svg>
       </div>
 
       {/* Légende */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-[11px] text-white/70">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-xs text-white/70">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -246,26 +236,28 @@ export default function ApercuMurChantier({
               style={{ backgroundColor: teinteBloc }}
             />
             <span>
-              {isEn ? "Net units" : "Blocs nets"} ({blocsNets})
+              {mode === "mur" ? (isEn ? "Net blocks" : "Agglos nets") : (isEn ? "Net surface" : "Surface nette")} ({blocsNets}
+              {mode === "paves" ? " m²" : ""})
             </span>
           </span>
           {margePct > 0 && (
             <span className="inline-flex items-center gap-1.5 text-[#FFD700]">
               <span className="inline-block h-2.5 w-4 rounded-[2px] bg-[#FFD700]" />
               <span>
-                {isEn ? `Safety margin +${margePct}%` : `Marge casse +${margePct} %`} (+{blocsMarge})
+                {isEn ? `Margin +${margePct}%` : `Marge +${margePct} %`} (+{blocsMarge}
+                {mode === "paves" ? " m²" : ""})
               </span>
             </span>
           )}
         </div>
-        <span className="font-mono text-white/50">
+        <span className="text-white/50">
           {mode === "mur"
             ? isEn
               ? "15 mm mortar joints included"
               : "Joints mortier 15 mm inclus"
             : isEn
-              ? "Interlocking pattern"
-              : "Pose autobloquante"}
+              ? "Sold per m², colour chosen in the quote"
+              : "Vendus au m², coloris choisi dans le devis"}
         </span>
       </div>
     </div>

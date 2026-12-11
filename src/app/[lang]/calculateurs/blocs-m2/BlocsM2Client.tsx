@@ -6,6 +6,7 @@ import Image from "next/image";
 import type { Locale } from "@/lib/dictionaries";
 import posthog from "posthog-js";
 import { AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos";
+import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 import ApercuMurChantier from "@/components/ApercuMurChantier";
 
 interface BlocsM2ClientProps {
@@ -21,9 +22,9 @@ interface BlocsM2ClientProps {
  * commandait un quart d'agglos de trop. Le ratio se deduit maintenant des
  * cotes du catalogue et du joint de 15 mm, et suit donc le catalogue.
  *
- * Les paves gardent leur ratio ecrit a la main, qui reste a verifier avec
- * l'usine : 50 unites/m2 supposent un pave de 200 x 100 mm, quand le
- * catalogue annonce 240 x 240.
+ * Les paves se vendent au metre carre (prix du catalogue au m2) : le
+ * calculateur rend donc des m2, pas un nombre de paves. L'ancien « 50 par
+ * m2 » n'avait pas de source et ne servait a rien au devis.
  */
 const PRODUITS_CONFIG = [
   ...AGGLOS_3D.filter((a) => ['1', '2', '3', '4', '6'].includes(a.id)).map((a) => ({
@@ -36,26 +37,21 @@ const PRODUITS_CONFIG = [
     teinteOmbre: a.teinte.cote,
     poidsKg: a.poidsKg,
   })),
-  {
-    id: "16",
-    nomFr: "Pavé Z-7 Gris (Terrasse / Voirie)",
-    nomEn: "Z-7 Grey Paver (Terrace / Roadway)",
-    ratio: 50,
-    mode: "paves" as const,
-    teinteBloc: "#b8bdc2",
-    teinteOmbre: "#8c939a",
-    poidsKg: null as number | null,
-  },
-  {
-    id: "12",
-    nomFr: "Pavé Z-7 Rouge (Allée / Parking)",
-    nomEn: "Z-7 Red Paver (Driveway / Parking)",
-    ratio: 50,
-    mode: "paves" as const,
-    teinteBloc: "#b95344",
-    teinteOmbre: "#823328",
-    poidsKg: null as number | null,
-  },
+  // Une entree par forme de pave ; le devis recoit la variante non coloree,
+  // le visiteur y choisit le coloris.
+  ...PAVES_CATALOGUE.map((f) => {
+    const variante = f.variantes.find((v) => v.coloris === "Non coloré") ?? f.variantes[0];
+    return {
+      id: variante.id,
+      nomFr: `${f.nom} (${f.dimensions.replace(/mm$/, " mm").replace(/x/g, " × ")})`,
+      nomEn: `${f.nomEn} (${f.dimensions.replace(/mm$/, " mm").replace(/x/g, " × ")})`,
+      ratio: 1,
+      mode: "paves" as const,
+      teinteBloc: "#b8bdc2",
+      teinteOmbre: "#8c939a",
+      poidsKg: null as number | null,
+    };
+  }),
 ];
 
 export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
@@ -70,6 +66,9 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
     () => PRODUITS_CONFIG.find((p) => p.id === produitId) ?? PRODUITS_CONFIG[0],
     [produitId],
   );
+
+  const estPavage = produitActif.mode === "paves";
+  const unite = estPavage ? "m²" : isEn ? "units" : "unités";
 
   const resultat = useMemo(() => {
     const L = parseFloat(longueur) || 0;
@@ -87,24 +86,24 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
     return {
       L,
       H,
-      surface: surface.toFixed(2),
+      surface: surface.toLocaleString(isEn ? "en-US" : "fr-FR", { maximumFractionDigits: 2 }),
       blocsNets: Math.ceil(blocsNets),
       marge: Math.ceil(marge),
       blocsTotaux,
       poidsTotalKg,
       camions15t,
     };
-  }, [longueur, hauteur, produitActif, margeCasse]);
+  }, [longueur, hauteur, produitActif, margeCasse, isEn]);
 
   return (
     <main className="min-h-screen bg-[#F5F5F0]">
       {/* Header Premium */}
-      <section className="relative bg-brand-gradient text-white pt-32 pb-16 px-4 overflow-hidden border-b border-white/10">
+      <section className="relative bg-brand-gradient text-white pt-10 sm:pt-14 pb-16 px-4 overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none" />
         <div className="max-w-4xl mx-auto relative z-10">
           <Link
             href={`/${lang}/calculateurs`}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#FFD700] hover:text-amber-300 transition-colors mb-4 group"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#FFD700] hover:text-amber-300 transition-colors mb-2 group"
           >
             <span className="group-hover:-translate-x-1 transition-transform">←</span>
             {isEn ? "Back to calculators hub" : "Retour au pôle calculateurs"}
@@ -121,23 +120,16 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                 className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]"
               />
             </div>
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-[#FFD700] uppercase tracking-wider">
-                {isEn ? "On-Site Precision Tool" : "Outil de Précision Chantier"}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">
-                {isEn ? "Technical Calculator • 2CGC CHEICKNA" : "Calculateur Technique • 2CGC CHEICKNA"}
-              </div>
-            </div>
+            <div className="text-sm text-white/80">{isEn ? "2CGC calculator" : "Calculateur 2CGC"}</div>
           </div>
 
           <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight mb-4">
-            {isEn ? "Blocks & Pavers / m² Calculator" : "Calculateur de Blocs & Pavés / m²"}
+            {isEn ? "Blocks and pavers per m²" : "Agglos et pavés au m²"}
           </h1>
           <p className="text-slate-300 text-base md:text-lg max-w-2xl font-light leading-relaxed">
             {isEn
-              ? "Accurately estimate your material needs for masonry, paving, and roadworks, with intelligent allowance for breakage margins."
-              : "Estimez précisément vos besoins en matériaux pour vos maçonneries, dallages et voiries, avec intégration intelligente de la marge de casse."}
+              ? "The number of blocks for a wall, from the catalogue dimensions and a 15 mm joint, or the surface to pave in m², the unit the catalogue sells pavers in. Add a margin for cuts and breakage, then carry the figure into the quote."
+              : "Le nombre d’agglos pour un mur, d’après les cotes du catalogue et un joint de 15 mm, ou la surface à paver en m², l’unité à laquelle le catalogue vend les pavés. Ajoutez une marge pour les découpes et la casse, puis reportez le chiffre dans le devis."}
           </p>
         </div>
       </section>
@@ -192,13 +184,13 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   aria-label={isEn ? "Adjust length" : "Ajuster la longueur"}
                   value={Math.min(50, Math.max(1, resultat.L))}
                   onChange={(e) => setLongueur(e.target.value)}
-                  className="mt-2.5 w-full accent-[#002B5B] cursor-pointer"
+                  className="mt-1 w-full min-h-[44px] accent-[#002B5B] cursor-pointer"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  {isEn ? "Height / Width (in meters)" : "Hauteur / Largeur (en mètres)"}
+                  {estPavage ? (isEn ? "Width (in meters)" : "Largeur (en mètres)") : isEn ? "Height (in meters)" : "Hauteur (en mètres)"}
                 </label>
                 <input
                   type="number"
@@ -217,7 +209,7 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   aria-label={isEn ? "Adjust height" : "Ajuster la hauteur"}
                   value={Math.min(12, Math.max(0.5, resultat.H))}
                   onChange={(e) => setHauteur(e.target.value)}
-                  className="mt-2.5 w-full accent-[#002B5B] cursor-pointer"
+                  className="mt-1 w-full min-h-[44px] accent-[#002B5B] cursor-pointer"
                 />
               </div>
 
@@ -232,7 +224,8 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                 >
                   {PRODUITS_CONFIG.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {isEn ? p.nomEn : p.nomFr} ({p.ratio} {isEn ? "units/m²" : "unités/m²"})
+                      {isEn ? p.nomEn : p.nomFr}
+                      {p.mode === "mur" ? ` (${p.ratio} ${isEn ? "per m²" : "par m²"})` : isEn ? " (sold per m²)" : " (vendu au m²)"}
                     </option>
                   ))}
                 </select>
@@ -247,12 +240,12 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   onChange={(e) => setMargeCasse(parseInt(e.target.value))}
                   className="w-full border border-slate-200 rounded-xl px-4 py-3 text-base text-slate-800 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 focus:outline-none bg-white min-h-[44px]"
                 >
-                  <option value={0}>{isEn ? "0% (Exact quantity)" : "0% (Quantité exacte)"}</option>
+                  <option value={0}>{isEn ? "0% (exact quantity)" : "0 % (quantité exacte)"}</option>
                   <option value={5}>
-                    {isEn ? "5% (Recommended by our technicians)" : "5% (Recommandé par nos techniciens)"}
+                    {isEn ? "5% (cuts and usual breakage)" : "5 % (découpes et casse courantes)"}
                   </option>
                   <option value={10}>
-                    {isEn ? "10% (Complex sites or cuttings)" : "10% (Chantiers complexes ou découpes)"}
+                    {isEn ? "10% (many cuts)" : "10 % (découpes nombreuses)"}
                   </option>
                 </select>
               </div>
@@ -267,7 +260,7 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   2
                 </span>
                 <h2 className="text-xl font-bold text-white tracking-wide">
-                  {isEn ? "Industrial Estimation" : "Estimation Industrielle"}
+                  {isEn ? "Estimate" : "Estimation"}
                 </h2>
               </div>
 
@@ -280,31 +273,31 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                 </div>
                 <div className="flex justify-between items-center py-2.5 border-b border-white/15 text-sm">
                   <span className="text-gray-200">
-                    {isEn ? "Theoretical net blocks:" : "Blocs nets théoriques :"}
+                    {estPavage ? (isEn ? "Surface to pave:" : "Surface à paver :") : isEn ? "Blocks, no margin:" : "Agglos, sans marge :"}
                   </span>
-                  <span className="font-bold text-white text-base">
-                    {resultat.blocsNets} {isEn ? "units" : "unités"}
+                  <span className="chiffre font-bold text-white text-base">
+                    {resultat.blocsNets} {unite}
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-2.5 border-b border-white/15 text-sm">
                   <span className="text-gray-200">
-                    {isEn ? `Safety margin (${margeCasse}%):` : `Marge de sécurité (${margeCasse}%) :`}
+                    {isEn ? `Margin (${margeCasse}%):` : `Marge (${margeCasse} %) :`}
                   </span>
-                  <span className="font-bold text-[#FFD700] text-base">
-                    +{resultat.marge} {isEn ? "units" : "unités"}
+                  <span className="chiffre font-bold text-[#FFD700] text-base">
+                    +{resultat.marge} {unite}
                   </span>
                 </div>
 
                 {/* Encart Total Mis en Valeur */}
                 <div className="pt-6 pb-5 px-4 text-center bg-[#001D3D] rounded-2xl border border-white/20 my-5 shadow-inner">
                   <div className="text-xs font-bold text-[#FFD700] uppercase tracking-widest mb-1">
-                    {isEn ? "RECOMMENDED TOTAL" : "TOTAL RECOMMANDÉ"}
+                    {isEn ? "To order" : "À commander"}
                   </div>
-                  <div className="text-5xl md:text-6xl font-black text-[#FFD700] tracking-tight my-1">
+                  <div className="chiffre text-5xl md:text-6xl font-black text-[#FFD700] tracking-tight my-1">
                     {resultat.blocsTotaux}
                   </div>
                   <div className="text-xs text-gray-300 font-medium">
-                    {isEn ? "2CGC (Daloa) units" : "unités 2CGC (Daloa)"}
+                    {estPavage ? (isEn ? "m² of pavers, colour chosen in the quote" : "m² de pavés, coloris au choix dans le devis") : isEn ? "blocks" : "agglos"}
                   </div>
                 </div>
               </div>
@@ -326,7 +319,7 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   }}
                   className="w-full inline-flex items-center justify-center gap-3 bg-[#FFD700] hover:bg-yellow-400 text-[#002B5B] text-center py-4 px-6 rounded-xl font-extrabold text-base shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] min-h-[50px] cursor-pointer"
                 >
-                  <span>{isEn ? "Insert into my Express Quote" : "Insérer dans mon Devis Express"}</span>
+                  <span>{isEn ? "Carry into the quote" : "Reporter dans le devis"}</span>
                   <span className="text-lg">→</span>
                 </Link>
               ) : (
@@ -334,10 +327,10 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   {isEn ? "Enter a length and height on the left" : "Saisissez une longueur et une hauteur ci-contre"}
                 </div>
               )}
-              <p className="text-center text-xs text-gray-300 font-normal">
+              <p className="text-center text-xs text-gray-300 font-normal text-pretty">
                 {isEn
-                  ? "Volume discounts available for full pallets and truckloads."
-                  : "Tarification dégressive par palette complète et camion disponible."}
+                  ? "The quote shows the catalogue price and the transport per 15 t truck; the plant confirms it."
+                  : "Le devis affiche le prix catalogue et le transport par camion de 15 t ; l’usine le confirme."}
               </p>
             </div>
           </div>

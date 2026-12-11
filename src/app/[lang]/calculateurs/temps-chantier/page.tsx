@@ -13,11 +13,11 @@ export async function generateMetadata({
   return metadonneesPage(locale, "/calculateurs/temps-chantier", {
     fr: {
       title: "Estimateur de temps de chantier",
-      description: "Estimation indicative du temps de pose à partir de la surface et de l’équipe, sur une base de 8 h par jour. Le planning réel dépend du chantier.",
+      description: "Surface, cadence de votre équipe et effectif : une règle de trois donne la durée de pose. La cadence est la vôtre, l’usine n’en fixe aucune.",
     },
     en: {
       title: "Worksite time estimator",
-      description: "Indicative estimate of laying time from the surface and the crew, on an 8-hour day basis. The actual schedule depends on the site.",
+      description: "Surface, your crew’s pace and headcount: a rule of three gives the laying time. The pace is yours, the plant sets none.",
     },
   });
 }

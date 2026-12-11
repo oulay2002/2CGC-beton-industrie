@@ -50,6 +50,8 @@ uniform vec3 u_dims;      // (L, H, EP) normalises en metres (ex: 0.45, 0.20, 0.
 uniform vec3 u_color;     // teinte beton [0..1]
 uniform float u_rangees;  // 0.0 (plein), 1.0 (creux), 2.0 (double)
 uniform vec2 u_cam;       // (yaw, pitch) en radians
+uniform sampler2D u_tex;  // vraie texture photographique beton de l'usine de Daloa
+uniform float u_hasTex;   // 1.0 une fois la photo chargee
 
 // ─── Bruit 3D procedural (granulats, pores et vibrage beton) ─────────────────
 float hash31(vec3 p) {
@@ -171,7 +173,19 @@ vec2 mapScene(vec3 p) {
   return vec2(dGround, 2.0);
 }
 
-// Normale analytique + micro-relief beton 3D (pores & granulats)
+// Echantillonnage triplanaire de la vraie photo beton (zero couture, zero etirement)
+float sampleConcreteTex(vec3 p, vec3 n) {
+  vec3 w = pow(abs(n), vec3(6.0));
+  w /= max(w.x + w.y + w.z, 0.0001);
+  // Echelle reelle (~22 cm par repetition de dalle photographique)
+  vec3 uvw = p * 4.4;
+  float tx = dot(texture(u_tex, uvw.yz).rgb, vec3(0.333));
+  float ty = dot(texture(u_tex, uvw.xz).rgb, vec3(0.333));
+  float tz = dot(texture(u_tex, uvw.xy).rgb, vec3(0.333));
+  return tx * w.x + ty * w.y + tz * w.z;
+}
+
+// Normale analytique + micro-grain fin de ciment presse (fidele a la photo de fond)
 vec3 calcNormal(vec3 p, float matId) {
   vec2 e = vec2(0.0008, -0.0008);
   vec3 n = normalize(
@@ -181,18 +195,24 @@ vec3 calcNormal(vec3 p, float matId) {
     e.xxx * mapScene(p + e.xxx).x
   );
   if (matId < 1.5) {
-    // Micro-relief beton presse haute definition : granulats, sable, pores et stries de demoulage
-    float eps = 0.0014;
-    float s1 = 95.0;
-    float s2 = 240.0;
-    float b0 = concreteFbm(p * s1) * 0.65 + noise3(p * s2) * 0.35;
-    float bx = (concreteFbm((p + vec3(eps, 0.0, 0.0)) * s1) * 0.65 + noise3((p + vec3(eps, 0.0, 0.0)) * s2) * 0.35) - b0;
-    float by = (concreteFbm((p + vec3(0.0, eps, 0.0)) * s1) * 0.65 + noise3((p + vec3(0.0, eps, 0.0)) * s2) * 0.35) - b0;
-    float bz = (concreteFbm((p + vec3(0.0, 0.0, eps)) * s1) * 0.65 + noise3((p + vec3(0.0, 0.0, eps)) * s2) * 0.35) - b0;
-    // Pores creuses dans le mortier
-    float pore = smoothstep(0.66, 0.85, noise3(p * 175.0)) * 0.65;
-    vec3 bump = vec3(bx, by, bz) * (2.1 + pore);
-    n = normalize(n - bump * 0.58);
+    // Grain tres fin et serre de mortier presse (pas de grosses taches)
+    float eps = 0.0009;
+    float s1 = 290.0;
+    float s2 = 580.0;
+    float b0 = noise3(p * s1) * 0.6 + noise3(p * s2) * 0.4;
+    float bx = (noise3((p + vec3(eps, 0.0, 0.0)) * s1) * 0.6 + noise3((p + vec3(eps, 0.0, 0.0)) * s2) * 0.4) - b0;
+    float by = (noise3((p + vec3(0.0, eps, 0.0)) * s1) * 0.6 + noise3((p + vec3(0.0, eps, 0.0)) * s2) * 0.4) - b0;
+    float bz = (noise3((p + vec3(0.0, 0.0, eps)) * s1) * 0.6 + noise3((p + vec3(0.0, 0.0, eps)) * s2) * 0.4) - b0;
+
+    if (u_hasTex > 0.5) {
+      float t0 = sampleConcreteTex(p, n);
+      bx += (sampleConcreteTex(p + vec3(eps * 2.0, 0.0, 0.0), n) - t0) * 1.4;
+      by += (sampleConcreteTex(p + vec3(0.0, eps * 2.0, 0.0), n) - t0) * 1.4;
+      bz += (sampleConcreteTex(p + vec3(0.0, 0.0, eps * 2.0), n) - t0) * 1.4;
+    }
+
+    vec3 bump = vec3(bx, by, bz) * 1.15;
+    n = normalize(n - bump * 0.34);
   }
   return n;
 }
@@ -277,72 +297,70 @@ void main() {
   float ao = calcAO(p, n);
 
   if (matId > 1.5) {
-    // ─── Sol transparent avec ombre portee realiste et halo projecteur or ───
+    // ─── Sol transparent avec ombre portee realiste sans coupure aux bords ───
     float r = length(p.xz);
-    float fade = smoothstep(0.68, 0.14, r);
+    float fade = smoothstep(0.50, 0.16, r);
     if (fade < 0.002) {
       fragColor = vec4(0.0);
       return;
     }
     float sh = softShadow(p + vec3(0.0, 0.002, 0.0), keyDir, 0.008, 1.2, 7.5);
-    float shadowMask = (1.0 - sh) * 0.78 + (1.0 - ao) * 0.55;
-    shadowMask = clamp(shadowMask, 0.0, 0.92);
-
-    // Subtil halo de lumiere chaude sur le gravier autour du bloc
-    float warmPool = smoothstep(0.55, 0.06, r) * sh * 0.24;
-    vec3 groundCol = mix(vec3(0.01, 0.03, 0.07), vec3(0.72, 0.58, 0.34), warmPool);
-    float alpha = clamp(max(shadowMask, warmPool * 0.75) * fade, 0.0, 0.92);
-    fragColor = vec4(groundCol * alpha, alpha);
+    float shadowMask = (1.0 - sh) * 0.72 + (1.0 - ao) * 0.52;
+    shadowMask = clamp(shadowMask, 0.0, 0.88);
+    float alpha = clamp(shadowMask * fade, 0.0, 0.88);
+    fragColor = vec4(vec3(0.01, 0.015, 0.025) * alpha, alpha);
     return;
   }
 
-  // ─── Materiau Beton Vibre PBR (brut, mat, granuleux, zero effet plastique) ───
-  float macro = concreteFbm(p * 16.0);
-  float midGrain = concreteFbm(p * 78.0);
-  float fineSand = noise3(p * 210.0);
-  float microGrit = noise3(p * 390.0);
-  float pores = smoothstep(0.68, 0.88, noise3(p * 165.0));
-  // Legere strie verticale de demoulage sur la presse a parpaings
-  float pressBands = sin(p.y * 260.0 + macro * 4.0) * 0.03 * (1.0 - abs(n.y));
+  // ─── Materiau Ciment Gris Portland Daloa (triplanaire photo reelle + grain fin) ───
+  float macro = concreteFbm(p * 14.0);
+  float fineSand = noise3(p * 320.0);
+  float ultraFine = noise3(p * 620.0);
+  float microPore = smoothstep(0.80, 0.94, noise3(p * 260.0));
+  float texLum = u_hasTex > 0.5 ? sampleConcreteTex(p, n) : 0.62;
+  // Normaliser la luminance photo autour de 1.0 pour moduler finement le ciment
+  float photoMod = mix(1.0, clamp(texLum / 0.62, 0.72, 1.26), u_hasTex * 0.85);
 
-  // Teinte ciment brut (densifiee pour eviter le blanc crame)
-  vec3 rawCement = u_color * 0.58;
-  vec3 albedo = rawCement * (0.78 + 0.30 * macro + 0.16 * (midGrain - 0.5) + pressBands);
-  // Grains de sable / quartz clairs et gravillons sombres
-  albedo = mix(albedo, rawCement * 1.28, smoothstep(0.76, 0.94, fineSand) * 0.45);
-  albedo = mix(albedo, rawCement * 0.62, smoothstep(0.78, 0.95, microGrit) * 0.35);
-  // Pores sombres marques dans la matiere
-  albedo *= (1.0 - pores * 0.48);
+  // Calibrage exact gris ciment brut de la photo d'arriere-plan (#73777C)
+  // avec une tres legere nuance propre a chaque reference
+  vec3 portlandGrey = vec3(0.34, 0.355, 0.37);
+  vec3 rawCement = mix(portlandGrey, u_color * 0.42, 0.18);
 
-  // Humidite / poussiere sombre a la base du bloc
-  float baseDirt = smoothstep(0.075, 0.0, p.y);
-  albedo *= (1.0 - baseDirt * 0.24);
+  vec3 albedo = rawCement * photoMod * (0.90 + 0.18 * macro);
+  // Poudre de ciment fine et micro-granulats mineraux
+  albedo *= (0.93 + 0.14 * fineSand);
+  albedo = mix(albedo, rawCement * 1.22, smoothstep(0.82, 0.96, ultraFine) * 0.35);
+  albedo *= (1.0 - microPore * 0.32);
 
-  // Eclairage studio 3 points equilibre (projecteur or chaud + ombre charbon neutre)
+  // Legere poussiere claire sur la face superieure et les arretes (comme sur la vraie photo)
+  float topDust = smoothstep(0.65, 0.98, n.y) * smoothstep(0.55, 0.95, ao);
+  albedo = mix(albedo, albedo * 1.18, topDust * 0.45);
+
+  // Legere ombre de poussiere humide au ras du sol
+  float baseDirt = smoothstep(0.06, 0.0, p.y);
+  albedo *= (1.0 - baseDirt * 0.22);
+
+  // Eclairage naturel + projecteur de cour equilibre
   float shKey = softShadow(p + n * 0.0025, keyDir, 0.006, 0.95, 11.0);
   float ndlKey = max(dot(n, keyDir), 0.0);
   float ndlRim = max(dot(n, rimDir), 0.0);
   float ndlFill = max(dot(n, fillDir), 0.0);
 
-  // Occlusion renforcee dans les alveoles pour un vrai volume profond
-  float aoDeep = pow(ao, 1.55);
+  // Occlusion profonde dans les alveoles
+  float aoDeep = pow(ao, 1.65);
 
-  // Tres subtil eclat mineral sur les micro-grains de sable (beton mat)
+  // Beton tres mat (quasi zero speculaire, juste un micro-scintillement mineral discret)
   vec3 hKey = normalize(keyDir + v);
-  float spec = pow(max(dot(n, hKey), 0.0), 18.0) * (0.05 + 0.14 * microGrit) * shKey * aoDeep;
+  float spec = pow(max(dot(n, hKey), 0.0), 22.0) * (0.025 + 0.07 * ultraFine) * shKey * aoDeep;
 
-  // Lisere discret sur les aretes chanfreinees (jamais bleu plastique dans les creux)
-  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0) * smoothstep(0.55, 0.95, ao);
+  vec3 keyLight = vec3(1.10, 1.04, 0.94) * ndlKey * shKey * 1.08;
+  vec3 rimLight = vec3(0.28, 0.34, 0.44) * ndlRim * 0.22 * aoDeep;
+  vec3 skyAmbient = mix(vec3(0.05, 0.055, 0.065), vec3(0.15, 0.165, 0.19), n.y * 0.5 + 0.5) * 0.58;
+  vec3 bounceEarth = vec3(0.26, 0.17, 0.11) * max(-n.y, 0.0) * 0.34;
+  vec3 fillLight = vec3(0.20, 0.205, 0.215) * ndlFill * 0.18;
 
-  vec3 keyLight = vec3(1.16, 1.04, 0.84) * ndlKey * shKey * 1.02;
-  vec3 rimLight = vec3(0.32, 0.46, 0.68) * ndlRim * 0.24 * aoDeep;
-  vec3 skyAmbient = mix(vec3(0.05, 0.06, 0.08), vec3(0.14, 0.16, 0.20), n.y * 0.5 + 0.5) * 0.55;
-  vec3 bounceWarm = vec3(0.24, 0.19, 0.13) * max(-n.y, 0.0) * 0.30;
-  vec3 fillLight = vec3(0.20, 0.20, 0.21) * ndlFill * 0.16;
-
-  vec3 col = albedo * (keyLight + rimLight + fillLight + (skyAmbient + bounceWarm) * aoDeep);
-  col += vec3(1.0, 0.91, 0.72) * spec;
-  col += vec3(0.45, 0.56, 0.72) * fresnel * 0.08;
+  vec3 col = albedo * (keyLight + rimLight + fillLight + (skyAmbient + bounceEarth) * aoDeep);
+  col += vec3(0.95, 0.92, 0.86) * spec;
 
   // Tone mapping ACES filmique + gamma sRGB
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
@@ -412,10 +430,47 @@ export default function Bloc3DWebGL({
     const uColor = gl.getUniformLocation(prog, "u_color");
     const uRangees = gl.getUniformLocation(prog, "u_rangees");
     const uCam = gl.getUniformLocation(prog, "u_cam");
+    const uTex = gl.getUniformLocation(prog, "u_tex");
+    const uHasTex = gl.getUniformLocation(prog, "u_hasTex");
+
+    // Chargement de la vraie photo de grain béton de l'usine pour le placage triplanaire
+    const tex = gl.createTexture();
+    let texReady = 0.0;
+    let alive = true;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([158, 160, 162, 255]),
+    );
+
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (!alive || !tex) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      texReady = 1.0;
+    };
+    img.src = "/images/produits-detoures/faces/agglo-avant.webp";
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.useProgram(prog);
+    gl.uniform1i(uTex, 0);
 
     let raf = 0;
     const resize = () => {
@@ -450,6 +505,7 @@ export default function Bloc3DWebGL({
       gl.uniform3f(uColor, st.rgb[0], st.rgb[1], st.rgb[2]);
       gl.uniform1f(uRangees, st.rangees);
       gl.uniform2f(uCam, st.yaw, st.pitch);
+      gl.uniform1f(uHasTex, texReady);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       raf = requestAnimationFrame(draw);
     };
@@ -459,8 +515,10 @@ export default function Bloc3DWebGL({
     window.addEventListener("resize", resize);
 
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      if (tex) gl.deleteTexture(tex);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);

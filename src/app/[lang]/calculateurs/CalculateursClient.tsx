@@ -1,9 +1,16 @@
 "use client";
 
+// Le hub des calculateurs : deux outils, decrits pour ce qu'ils font.
+// Le tableau de ratios se calcule depuis le catalogue (cotes + joint de
+// 15 mm) ; les « cadences constatees » et les ratios de paves ecrits a la
+// main ont disparu, faute de source.
+
 import Link from "next/link";
 import Image from "next/image";
 import type { Locale } from "@/lib/dictionaries";
-import { Blocks, Rocket, Timer } from 'lucide-react';
+import { ArrowRight, Blocks, Timer } from "lucide-react";
+import { AGGLOS_3D, agglosParM2, JOINT_MM } from "@/lib/catalogue-agglos";
+import { PAVES_CATALOGUE, PRIX_PAVES } from "@/lib/catalogue-paves";
 
 interface CalculateursClientProps {
   lang: Locale;
@@ -11,222 +18,171 @@ interface CalculateursClientProps {
 
 export default function CalculateursClient({ lang }: CalculateursClientProps) {
   const isEn = lang === "en";
+  const t = (fr: string, en: string) => (isEn ? en : fr);
+  const fcfa = (n: number) => n.toLocaleString(isEn ? "en-US" : "fr-FR");
 
   const calculateurs = [
     {
       id: "blocs-m2",
-      titre: isEn ? "Blocks & Pavers / m² Calculator" : "Calculateur de Blocs / m²",
-      badge: isEn ? "Structural Works & Masonry" : "Gros-Œuvre & Maçonnerie",
-      description: isEn
-        ? "Determine exactly how many blocks or pavers you need for your wall or roadway surfaces, with automatic calculation of the breakage safety factor."
-        : "Déterminez exactement le nombre de agglos ou pavés nécessaires pour vos surfaces murales ou de voirie, avec intégration automatique du coefficient de casse.",
+      titre: t("Agglos et pavés au m²", "Blocks and pavers per m²"),
+      description: t(
+        "Longueur et hauteur du mur : le nombre d’agglos d’après les cotes du catalogue et un joint de 15 mm. Longueur et largeur à paver : la surface en m², l’unité de vente des pavés.",
+        "Wall length and height: the number of blocks from the catalogue dimensions and a 15 mm joint. Length and width to pave: the surface in m², the unit pavers are sold in.",
+      ),
       Icone: Blocks,
-      caracteristiques: isEn
-        ? [
-            "Account for openings (doors and windows)",
-            "Configurable safety and breakage margin (5% to 10%)",
-            "Immediate conversion into number of pallets",
-            "Direct estimated cost in FCFA excl. VAT",
-          ]
-        : [
-            "Prise en compte des ouvertures (portes et fenêtres)",
-            "Marge de sécurité et casse paramétrable (5% à 10%)",
-            "Conversion immédiate en nombre de palettes",
-            "Estimation directe du budget HT en FCFA",
-          ],
+      points: [
+        t("Cinq formats d’agglos et quatre formes de pavés du catalogue", "Five block formats and four paver shapes from the catalogue"),
+        t("Marge pour découpes et casse : 0, 5 ou 10 %", "Margin for cuts and breakage: 0, 5 or 10%"),
+        t("Poids et nombre de camions de 15 t pour les agglos", "Weight and number of 15 t trucks for blocks"),
+        t("Le résultat se reporte dans le devis en un clic", "The result carries into the quote in one click"),
+      ],
       lien: `/${lang}/calculateurs/blocs-m2`,
     },
     {
       id: "temps-chantier",
-      titre: isEn ? "Worksite Time & Pace Estimator" : "Estimateur de Temps de Chantier",
-      badge: isEn ? "Planning & Productivity" : "Planning & Productivité",
-      description: isEn
-        ? "Accurately assess the installation time required according to building area, team size (masons + helpers), and site conditions."
-        : "Évaluez précisément le temps de pose requis selon la surface à bâtir, le nombre de maçons mobilisés et les conditions du chantier.",
+      titre: t("Temps de chantier", "Worksite time"),
+      description: t(
+        "Surface, cadence de votre équipe et effectif : une règle de trois donne la durée de pose en jours et en heures de main-d’œuvre.",
+        "Surface, your crew’s pace and headcount: a rule of three gives the laying time in days and labour hours.",
+      ),
       Icone: Timer,
-      caracteristiques: isEn
-        ? [
-            "Real execution paces observed on Ivorian construction sites",
-            "Adjustable by crew size (masons + helpers)",
-            "Estimated wall elevation time in business days",
-            "Recommendations for curing and pouring phases",
-          ]
-        : [
-            "Cadences réelles constatées sur chantiers en Côte d'Ivoire",
-            "Ajustement selon la taille de l'équipe (maçons + manœuvres)",
-            "Estimation du délai d'élévation en jours ouvrés",
-            "Recommandation sur les phases de séchage et coulage",
-          ],
+      points: [
+        t("La cadence est la vôtre, l’usine n’en fixe aucune", "The pace is yours, the plant sets none"),
+        t("Effectif et heures par jour réglables", "Adjustable headcount and hours per day"),
+        t("Hors séchage, intempéries et approvisionnement", "Excluding curing, weather and supply"),
+        t("Renvoie vers le compte d’agglos et le devis", "Links to the block count and the quote"),
+      ],
       lien: `/${lang}/calculateurs/temps-chantier`,
     },
   ];
 
-  const ratiosPratiques = isEn
-    ? [
-        { type: "20x20x50 Concrete Blocks", ratio: "10 units / m²", usage: "Load-bearing walls & exterior facades" },
-        { type: "15x20x50 Concrete Blocks", ratio: "10 units / m²", usage: "Partition walls & perimeter fences" },
-        { type: "12 & 10 Hollow Blocks", ratio: "10 units / m²", usage: "Lightweight partitions & wall linings" },
-        { type: "French 15 Hollow Floor Blocks", ratio: "~8 units / m²", usage: "Standard suspended upper floor slabs" },
-        { type: "Z-7 Pavers (240×240×60)", ratio: "~35 units / m²", usage: "Parking areas & heavy traffic roads" },
-        { type: "Z-13 Pavers (130×130×60)", ratio: "~60 units / m²", usage: "Pedestrian pathways & garden terraces" },
-      ]
-    : [
-        { type: "Agglos 20 × 20 × 45", ratio: "10 unités / m²", usage: "Murs porteurs et façades extérieures" },
-        { type: "Agglos 15 × 20 × 45", ratio: "10 unités / m²", usage: "Murs de séparation et clôtures" },
-        { type: "Agglos creux 12 et 10", ratio: "10 unités / m²", usage: "Cloisons légères et doublages" },
-        { type: "Hourdis 15 Français", ratio: "~8 unités / m²", usage: "Planchers d'étage standard" },
-        { type: "Pavés Z-7 (240×240×60)", ratio: "~35 unités / m²", usage: "Parkings et voiries carrossables" },
-        { type: "Pavés Z-13 (130×130×60)", ratio: "~60 unités / m²", usage: "Allées piétonnes et terrasses" },
-      ];
+  // Toutes les faces d'agglo du catalogue font 450 x 200 mm : un seul
+  // ratio, calcule, vaut pour tous les formats.
+  const ratioAgglos = Math.round(agglosParM2(AGGLOS_3D[0]) * 10) / 10;
+  const epaisseurs = Array.from(new Set(AGGLOS_3D.map((a) => a.epaisseurCm))).sort((x, y) => y - x);
+  const surfaces = [10, 25, 50, 100];
 
   return (
     <main className="min-h-screen bg-[#F5F5F0]">
-      {/* Hero Premium */}
-      <section className="bg-brand-gradient text-white pt-32 pb-16 px-4 relative overflow-hidden">
+      <section className="bg-brand-gradient text-white pt-10 sm:pt-14 pb-16 px-4 relative overflow-hidden">
         <div className="absolute inset-0 grid-pattern opacity-10" />
         <div className="absolute top-10 right-10 w-96 h-96 bg-[#FFD700]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-6xl mx-auto relative z-10">
-          <Link
-            href={`/${lang}`}
-            className="inline-flex items-center gap-2 text-[#FFD700] hover:text-yellow-300 text-xs font-bold uppercase tracking-wider mb-6 transition-colors"
-          >
-            <span>←</span> {isEn ? "Back to home" : "Retour à l'accueil"}
-          </Link>
-
-          <div className="flex items-center gap-3.5 mb-4">
-            <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-              <Image
-                src="/logo-2cgc.png"
-                alt="Logo 2CGC"
-                width={140}
-                height={94}
-                unoptimized
-                className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]"
-              />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-[#FFD700]">
-                {isEn ? "Free Tools for Builders" : "Outils Gratuits pour les Bâtisseurs"}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">
-                {isEn ? "2CGC Daloa Engineering & Ratios" : "Ingénierie & Ratios 2CGC Daloa"}
-              </div>
-            </div>
+          <div className="flex items-center gap-3.5 mb-6">
+            <Image
+              src="/logo-2cgc.png"
+              alt="Logo 2CGC"
+              width={140}
+              height={94}
+              unoptimized
+              className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]"
+            />
+            <div className="text-sm text-white/80">{t("Outils gratuits, sans compte", "Free tools, no account")}</div>
           </div>
 
-          <h1 className="sm:text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
-            {isEn ? (
-              <>
-                Online Construction <br />
-                <span className="text-[#FFD700]">Calculators &amp; Estimators</span>
-              </>
-            ) : (
-              <>
-                Calculateurs &amp; Estimateurs <br />
-                <span className="text-[#FFD700]">de Chantier en Ligne</span>
-              </>
-            )}
+          <h1 className="text-balance text-3xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
+            {t("Compter avant de commander", "Count before you order")}
           </h1>
 
-          <p className="text-white/70 text-base sm:text-xl max-w-3xl leading-relaxed">
-            {isEn
-              ? "Avoid costly surplus and inventory shortages. Our simulators integrate Ivorian construction standards to give you reliable estimates in a few clicks."
-              : "Évitez les surplus coûteux et les ruptures d'approvisionnement. Nos simulateurs intègrent les standards constructifs ivoiriens pour vous donner des estimations fiables en quelques clics."}
+          <p className="text-white/80 text-base sm:text-xl max-w-3xl leading-relaxed text-pretty">
+            {t(
+              "Deux calculateurs qui font l’arithmétique à partir des cotes du catalogue et de vos propres chiffres. Les résultats sont indicatifs ; le devis, confirmé par l’usine, fait foi.",
+              "Two calculators that do the arithmetic from the catalogue dimensions and your own figures. Results are indicative; the quote, confirmed by the plant, prevails.",
+            )}
           </p>
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 py-16 space-y-16">
-        {/* Les 2 Outils Phares */}
-        <section className="grid md:grid-cols-2 gap-8">
+        <section className="grid md:grid-cols-2 gap-8" aria-label={t("Les deux calculateurs", "The two calculators")}>
           {calculateurs.map((calc) => (
-            <div
+            <article
               key={calc.id}
-              className="bg-white rounded-2xl p-8 sm:p-10 border border-gray-100 shadow-xl hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group"
+              className="bg-white rounded-2xl p-8 sm:p-10 border border-gray-100 shadow-xl flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-16 h-16 rounded-2xl bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 flex items-center justify-center text-4xl transition-all backdrop-blur-sm">
-                    <calc.Icone className="w-8 h-8 text-[#002B5B]" />
-                  </div>
-                  <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#002B5B]/10 border border-[#002B5B]/15 text-[#002B5B] backdrop-blur-sm">
-                    {calc.badge}
-                  </span>
+                <div className="w-16 h-16 rounded-2xl bg-[#002B5B]/10 border border-[#002B5B]/15 flex items-center justify-center mb-6">
+                  <calc.Icone className="w-8 h-8 text-[#002B5B]" aria-hidden="true" />
                 </div>
-
-                <h2 className="text-2xl font-black text-[#002B5B] mb-3 transition-colors">
-                  {calc.titre}
-                </h2>
-
-                <p className="text-gray-600 text-sm leading-relaxed mb-6">
-                  {calc.description}
-                </p>
-
-                <div className="space-y-2.5 mb-8">
-                  {calc.caracteristiques.map((feat, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-gray-700">
-                      <span className="text-emerald-600 font-bold">✓</span>
-                      <span>{feat}</span>
-                    </div>
+                <h2 className="text-2xl font-black text-[#002B5B] mb-3 text-balance">{calc.titre}</h2>
+                <p className="text-[#374151] text-sm leading-relaxed mb-6 text-pretty">{calc.description}</p>
+                <ul className="space-y-2.5 mb-8">
+                  {calc.points.map((p) => (
+                    <li key={p} className="flex items-start gap-2 text-sm text-[#374151]">
+                      <span className="text-emerald-700 font-bold" aria-hidden="true">✓</span>
+                      <span>{p}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-
               <Link
                 href={calc.lien}
-                className="w-full bg-[#002B5B] group-hover:bg-[#FFD700] text-white group-hover:text-[#002B5B] py-4 rounded-2xl font-black text-sm text-center transition-all duration-300 flex items-center justify-center gap-2 shadow-md"
+                className="w-full inline-flex min-h-[48px] items-center justify-center gap-2 bg-[#002B5B] hover:bg-[#FFD700] text-white hover:text-[#002B5B] py-4 rounded-2xl font-black text-sm transition-colors motion-reduce:transition-none shadow-md"
               >
-                <Rocket className="w-4 h-4" /> {isEn ? "Launch calculator" : "Lancer le calculateur"}
+                <span>{t("Ouvrir le calculateur", "Open the calculator")}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-            </div>
+            </article>
           ))}
         </section>
 
-        {/* Tableau des Ratios Pratiques de Référence */}
+        {/* Le ratio, calcule depuis le catalogue */}
         <section className="bg-white rounded-2xl p-6 sm:p-10 border border-gray-100 shadow-xl space-y-6">
           <div className="border-b border-gray-100 pb-5">
-            <span className="text-xs font-black text-[#002B5B] uppercase tracking-widest bg-[#002B5B]/5 px-3 py-1.5 rounded-full">
-              {isEn ? "Site Reference Cheat Sheet" : "Aide-Mémoire Chantier"}
-            </span>
-            <h3 className="text-2xl font-black text-[#002B5B] mt-2">
-              {isEn ? "Average consumption ratios per m²" : "Ratios moyens de consommation par m²"}
-            </h3>
-            <p className="text-gray-500 text-xs sm:text-sm mt-1">
-              {isEn
-                ? "Indicative benchmark values recommended by engineering consultancies for your preliminary sizing."
-                : "Valeurs indicatives recommandées par les bureaux d'études pour vos pré-dimensionnements."}
+            <h2 className="text-2xl font-black text-[#002B5B] text-balance">{t("Combien d’agglos dans un m² de mur ?", "How many blocks in a m² of wall?")}</h2>
+            <p className="text-[#4B5563] text-sm mt-1 text-pretty">
+              {t(
+                `Tous les agglos du catalogue ont une face de ${AGGLOS_3D[0].longueurMm} × ${AGGLOS_3D[0].hauteurMm} mm, en ${epaisseurs.join(", ")} cm d’épaisseur. Avec un joint de ${JOINT_MM} mm, le compte est le même pour tous les formats.`,
+                `Every block in the catalogue has a ${AGGLOS_3D[0].longueurMm} × ${AGGLOS_3D[0].hauteurMm} mm face, in ${epaisseurs.join(", ")} cm thicknesses. With a ${JOINT_MM} mm joint, the count is the same for every format.`,
+              )}
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ratiosPratiques.map((r, idx) => (
-              <div key={idx} className="p-4 bg-[#F5F5F0] rounded-2xl border border-[#002B5B]/15">
-                <div className="font-bold text-sm text-[#002B5B]">{r.type}</div>
-                <div className="text-xl font-black text-[#FFD700] my-1">{r.ratio}</div>
-                <div className="text-[11px] text-gray-500">{r.usage}</div>
+          <div className="grid lg:grid-cols-[auto_1fr] gap-6 items-start">
+            <div className="p-6 bg-[#F5F5F0] rounded-2xl border border-[#002B5B]/15 lg:min-w-[240px]">
+              <div className="chiffre text-5xl font-black text-[#002B5B]">{ratioAgglos.toLocaleString(isEn ? "en-US" : "fr-FR")}</div>
+              <div className="text-sm font-bold text-[#002B5B] mt-1">{t("agglos par m², sans marge", "blocks per m², no margin")}</div>
+              <div className="chiffre text-xs text-[#4B5563] mt-3">
+                1 / (({AGGLOS_3D[0].longueurMm} + {JOINT_MM}) × ({AGGLOS_3D[0].hauteurMm} + {JOINT_MM}) mm)
               </div>
-            ))}
+            </div>
+
+            <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label={t("Repères par surface", "Quick figures by surface")}>
+              {surfaces.map((m2) => (
+                <li key={m2} className="p-4 bg-white rounded-2xl border border-[#002B5B]/15">
+                  <div className="chiffre text-sm font-bold text-[#4B5563]">{m2} m²</div>
+                  <div className="chiffre text-2xl font-black text-[#002B5B] my-1">{Math.ceil(m2 * ratioAgglos).toLocaleString(isEn ? "en-US" : "fr-FR")}</div>
+                  <div className="text-xs text-[#4B5563]">{t("agglos", "blocks")}</div>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <p className="text-sm text-[#374151] text-pretty border-t border-gray-100 pt-5">
+            {t(
+              `Les pavés se vendent au m² (${fcfa(PRIX_PAVES.nonColore)} à ${fcfa(PRIX_PAVES.colore)} FCFA HT selon le coloris), en quatre formes : ${PAVES_CATALOGUE.map((f) => f.nom).join(", ")}. Il n’y a pas de ratio à connaître, la surface suffit.`,
+              `Pavers are sold per m² (${fcfa(PRIX_PAVES.nonColore)} to ${fcfa(PRIX_PAVES.colore)} FCFA before tax depending on colour), in four shapes: ${PAVES_CATALOGUE.map((f) => f.nom).join(", ")}. There is no ratio to know, the surface is enough.`,
+            )}
+          </p>
         </section>
 
-        {/* CTA Vers Devis */}
         <section className="bg-[#002B5B] rounded-2xl p-8 sm:p-10 text-white shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
-            <h4 className="text-2xl font-black text-white mb-2">
-              {isEn ? "Already know your quantities?" : "Vous connaissez déjà vos quantités ?"}
-            </h4>
-            <p className="text-white/70 text-sm max-w-lg">
-              {isEn
-                ? "Go straight to our quote request form: you get an estimate at catalogue prices, and 2CGC confirms the final quote."
-                : "Accédez directement à notre demande de devis : vous recevez une estimation aux prix catalogue, puis 2CGC vous confirme le devis définitif."}
+            <h2 className="text-2xl font-black text-white mb-2 text-balance">{t("Vous connaissez déjà vos quantités ?", "Already know your quantities?")}</h2>
+            <p className="text-white/75 text-sm max-w-lg text-pretty">
+              {t(
+                "Le devis en ligne affiche le prix catalogue et le transport par camion de 15 t ; l’usine confirme le prix et le délai.",
+                "The online quote shows the catalogue price and the transport per 15 t truck; the plant confirms the price and lead time.",
+              )}
             </p>
           </div>
           <Link
             href={`/${lang}/devis`}
-            className="flex-shrink-0 bg-brand-gold text-[#002B5B] px-8 py-4 rounded-2xl font-black text-sm shadow-xl hover:shadow-[#FFD700]/30 transition-all"
+            className="flex-shrink-0 inline-flex min-h-[48px] items-center gap-2 bg-[#FFD700] hover:bg-[#FFE34D] text-[#002B5B] px-8 py-4 rounded-2xl font-black text-sm shadow-xl transition-colors motion-reduce:transition-none"
           >
-            {isEn ? "Configure my quote" : "Configurer mon devis"}
+            <span>{t("Composer le devis", "Build the quote")}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </section>
       </div>
