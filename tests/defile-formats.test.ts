@@ -37,13 +37,13 @@ describe('ordre des formats', () => {
     );
   });
 
-  test('chaque format a une photo de la cour derriere lui, la plus ressemblante', () => {
+  test('chaque format a une photo de la cour derriere lui, strictement de la meme famille', () => {
     assert.deepEqual(
       formats.map((f) => photoSol(f).replace('/images/produits/photos-site/', '')),
       [
-        'bloc-10.jpg', 'bloc-10.jpg', 'bloc-12.jpg', 'bloc-12.jpg',
-        'bloc-11.jpg', 'bloc-11.jpg', 'bloc-11.jpg',
+        'bloc-creux.jpg', 'bloc-creux.jpg', 'bloc-creux.jpg', 'bloc-creux.jpg',
         'bloc-10.jpg', 'bloc-10.jpg', 'bloc-10.jpg',
+        'bloc-plein.jpg', 'bloc-plein.jpg', 'bloc-plein.jpg',
       ],
     );
   });

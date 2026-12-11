@@ -31,15 +31,15 @@ const lisser = (t: number) => t * t * (3 - 2 * t);
 const modulo = (v: number, n: number) => ((v % n) + n) % n;
 
 /**
- * Derriere le bloc en volume, une photo de la cour de Daloa, un bloc reel
- * pose au sol : celle qui ressemble le plus au format en place. Trois
- * photos existent a ce jour : un creux de belle epaisseur sur la terre, un
- * double alveoles dans l'herbe, un creux mince sur le gravier. Aucun plein
- * n'a encore ete photographie au sol : il emprunte la photo du creux.
+ * Derrière le bloc 3D, une photo de la cour de Daloa prise au même endroit,
+ * avec un bloc strictement de la même famille posé à même le sol :
+ *   - creux (3 alvéoles)         -> bloc-creux.jpg
+ *   - double alvéoles (2×3)      -> bloc-10.jpg
+ *   - plein (sans alvéole)       -> bloc-plein.jpg
  */
 export function photoSol(f: Pick<GeometrieAgglo, 'type' | 'epaisseurMm'>): string {
   const nom =
-    f.type === 'double' ? 'bloc-11' : f.type === 'creux' && f.epaisseurMm <= 120 ? 'bloc-12' : 'bloc-10';
+    f.type === 'double' ? 'bloc-10' : f.type === 'plein' ? 'bloc-plein' : 'bloc-creux';
   return `/images/produits/photos-site/${nom}.jpg`;
 }
 
