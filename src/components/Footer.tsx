@@ -39,26 +39,26 @@ export default function Footer({ lang, dict }: FooterProps) {
               <div className="min-w-0">
                 <div className="font-black text-lg text-white tracking-tight leading-none flex items-center gap-1.5">
                   <span>2CGC</span>
-                  <span className="text-[9px] bg-[#FFD700]/20 text-[#FFD700] px-1.5 py-0.5 rounded-xl font-mono font-bold tracking-normal border border-[#FFD700]/30">
+                  <span className="text-xs bg-[#FFD700]/20 text-[#FFD700] px-1.5 py-0.5 rounded-xl font-mono font-bold tracking-normal border border-[#FFD700]/30">
                     BTP
                   </span>
                 </div>
-                <div className="text-[9px] text-[#FFD700] uppercase tracking-wider leading-none mt-1 font-bold">
+                <div className="text-xs text-[#FFD700] uppercase tracking-wider leading-none mt-1 font-bold">
                   Cheickna Construction &amp; Génie Civil
                 </div>
               </div>
             </Link>
 
-            <p className="text-white/65 text-[11px] xl:text-xs leading-relaxed">
+            <p className="text-white/65 text-xs leading-relaxed">
               {dict.tagline}
             </p>
 
             {/* Badges de conformité industrielle */}
             <div className="flex flex-wrap gap-2 pt-0.5">
-              <span className="text-[9px] xl:text-[10px] bg-white/5 border border-white/10 text-white/70 px-2 py-0.5 rounded-xl font-mono whitespace-nowrap inline-block">
+              <span className="text-xs bg-white/5 border border-white/10 text-white/70 px-2 py-0.5 rounded-xl font-mono whitespace-nowrap inline-block">
                 RCCM: CI DAL 2013 B. 20779
               </span>
-              <span className="text-[9px] xl:text-[10px] bg-white/5 border border-white/10 text-white/70 px-2 py-0.5 rounded-xl font-mono whitespace-nowrap inline-block">
+              <span className="text-xs bg-white/5 border border-white/10 text-white/70 px-2 py-0.5 rounded-xl font-mono whitespace-nowrap inline-block">
                 CC: 8104005 C
               </span>
             </div>
@@ -106,10 +106,10 @@ export default function Footer({ lang, dict }: FooterProps) {
 
           {/* Gamme Produits */}
           <div className="space-y-2.5">
-            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-[11px] xl:text-xs">
+            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-xs">
               {dict.materiaux}
             </h4>
-            <ul className="space-y-1.5 text-white/65 text-[11px] xl:text-xs">
+            <ul className="space-y-1.5 text-white/65 text-xs">
               <li>
                 <Link
                   href={`/${lang}/catalogue?cat=agglos`}
@@ -146,7 +146,7 @@ export default function Footer({ lang, dict }: FooterProps) {
                 <a
                   href="/catalogue-produits-2cgc.pdf"
                   download="Catalogue-2CGC-Produits-Officiel.pdf"
-                  className="inline-flex items-center gap-1.5 text-[#FFD700] hover:underline font-bold text-[11px] xl:text-xs"
+                  className="inline-flex items-center gap-1.5 text-[#FFD700] hover:underline font-bold text-xs"
                 >
                   <Download className="w-3 h-3 shrink-0" />
                   <span>{dict.cataloguePdf}</span>
@@ -157,10 +157,10 @@ export default function Footer({ lang, dict }: FooterProps) {
 
           {/* Simulateurs & Outils */}
           <div className="space-y-2.5">
-            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-[11px] xl:text-xs">
+            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-xs">
               {dict.outilsEspaces}
             </h4>
-            <ul className="space-y-1.5 text-white/65 text-[11px] xl:text-xs">
+            <ul className="space-y-1.5 text-white/65 text-xs">
               <li>
                 <Link
                   href={`/${lang}/devis`}
@@ -207,10 +207,10 @@ export default function Footer({ lang, dict }: FooterProps) {
 
           {/* L'Entreprise */}
           <div className="space-y-2.5">
-            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-[11px] xl:text-xs">
+            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-xs">
               {dict.lEntreprise}
             </h4>
-            <ul className="space-y-1.5 text-white/65 text-[11px] xl:text-xs">
+            <ul className="space-y-1.5 text-white/65 text-xs">
               <li>
                 <Link
                   href={`/${lang}/entreprise/qui-sommes-nous`}
@@ -264,22 +264,22 @@ export default function Footer({ lang, dict }: FooterProps) {
 
           {/* Contact Direct & Permanence */}
           <div className="space-y-2.5">
-            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-[11px] xl:text-xs">
+            <h4 className="font-black text-[#FFD700] uppercase tracking-wider text-xs">
               {dict.contactDirect}
             </h4>
             <div className="space-y-1.5 text-xs text-white/70">
-              <div className="font-bold text-white text-[11px] xl:text-xs">{dict.standardDirection}</div>
+              <div className="font-bold text-white text-xs">{dict.standardDirection}</div>
               <div className="space-y-1">
                 <a
                   href="tel:+2250707621799"
-                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 font-semibold whitespace-nowrap text-[11px] xl:text-xs"
+                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 font-semibold whitespace-nowrap text-xs"
                 >
                   <Phone className="w-3 h-3 text-[#FFD700] shrink-0" />
                   <span className="whitespace-nowrap font-mono">+225 07 07 62 17 99</span>
                 </a>
                 <a
                   href="tel:+2250707857629"
-                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 font-semibold whitespace-nowrap text-[11px] xl:text-xs"
+                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 font-semibold whitespace-nowrap text-xs"
                 >
                   <Phone className="w-3 h-3 text-[#FFD700] shrink-0" />
                   <span className="whitespace-nowrap font-mono">+225 07 07 85 76 29</span>
@@ -288,14 +288,14 @@ export default function Footer({ lang, dict }: FooterProps) {
               <div className="pt-0.5">
                 <a
                   href="mailto:cheicknaconstruction@gmail.com"
-                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 text-[11px] xl:text-xs"
+                  className="hover:text-[#FFD700] transition-colors flex items-center gap-1.5 text-xs"
                   title="cheicknaconstruction@gmail.com"
                 >
                   <Mail className="w-3 h-3 text-[#FFD700] shrink-0" />
                   <span className="truncate hover:underline">cheicknaconstruction@gmail.com</span>
                 </a>
               </div>
-              <div className="pt-1.5 text-white/50 text-[10px] xl:text-[11px] leading-snug border-t border-white/10 space-y-1">
+              <div className="pt-1.5 text-white/50 text-xs leading-snug border-t border-white/10 space-y-1">
                 <div className="flex items-start gap-1">
                   <MapPin className="w-3 h-3 text-[#FFD700] shrink-0 mt-0.5" />
                   <div className="leading-snug">
@@ -330,7 +330,7 @@ export default function Footer({ lang, dict }: FooterProps) {
               <ArrowUpRight className="w-3 h-3" />
             </a>
           </div>
-          <div id="villes" className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/70 scroll-mt-24">
+          <div id="villes" className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/70 scroll-mt-24">
             {ZONES.map((zone) => (
               <Link
                 key={zone.slug}

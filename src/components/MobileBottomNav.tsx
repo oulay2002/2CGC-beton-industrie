@@ -69,7 +69,7 @@ export default function MobileBottomNav() {
               }`}
             >
               <IconComp className="w-4 h-4 mb-0.5" />
-              <span className="text-[11px] tracking-tight truncate max-w-[72px] text-center">
+              <span className="text-xs tracking-tight truncate max-w-[72px] text-center">
                 {item.label}
               </span>
               {active && (
