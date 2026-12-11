@@ -332,14 +332,14 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       <div className="formats-scene grain">
         <div
           ref={fondA}
-          className="formats-fond scale-105 blur-[2px] brightness-[0.38] contrast-125"
+          className="formats-fond scale-105 blur-[1px] brightness-95"
           aria-hidden="true"
           style={anime ? undefined : { backgroundImage: photo(format) }}
         />
         {anime && (
           <div
             ref={fondB}
-            className="formats-fond formats-fond-suivant scale-105 blur-[2px] brightness-[0.38] contrast-125"
+            className="formats-fond formats-fond-suivant scale-105 blur-[1px] brightness-95"
             aria-hidden="true"
           />
         )}

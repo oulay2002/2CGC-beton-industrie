@@ -540,14 +540,17 @@ time {
   background: center 100% / cover no-repeat;
 }
 .formats-scene > .formats-fond-suivant { opacity: var(--suivant, 0); }
-/* Le voile de nuit, sur la cour. */
+/* Le voile de nuit, sur la cour : plus dense a gauche sous le texte,
+   plus ouvert a droite et en bas pour laisser lire l'image d'arriere-plan. */
 .formats-scene::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, #07162B 0%, rgba(7, 22, 43, 0.92) 40%, rgba(7, 22, 43, 0.72) 100%);
+  background:
+    linear-gradient(90deg, rgba(7, 22, 43, 0.84) 0%, rgba(7, 22, 43, 0.56) 52%, rgba(7, 22, 43, 0.34) 100%),
+    linear-gradient(180deg, rgba(7, 22, 43, 0.72) 0%, rgba(7, 22, 43, 0.25) 45%, rgba(7, 22, 43, 0.45) 100%);
 }
 .formats-scene > * { position: relative; z-index: 2; }
 
