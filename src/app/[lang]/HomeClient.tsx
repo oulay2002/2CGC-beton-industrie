@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
-import { ZONES, livraisonDeZone } from "@/lib/zones-data";
 import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
 import { PRIX_HOURDIS } from "@/lib/catalogue-hourdis";
 import { PRIX_PAVES } from "@/lib/catalogue-paves";
@@ -31,13 +30,6 @@ const PHOTO_COUR = "/images/hero-bg.jpg";
 const TEL_LIEN = `tel:${ENTREPRISE_INFO.telephone1.replace(/\s/g, "")}`;
 const WHATSAPP_LIEN =
   "https://wa.me/2250707621799?text=Bonjour%202CGC%2C%20je%20souhaite%20obtenir%20un%20devis";
-
-// Six villes a l'accueil : Daloa, puis un chef-lieu par axe routier jusqu'a
-// Abidjan. Les vingt-et-une villes desservies restent listees au pied de page.
-const VILLES_ACCUEIL = ["daloa", "issia", "vavoua", "bouafle", "yamoussoukro", "abidjan"];
-const ZONES_ACCUEIL = VILLES_ACCUEIL.map((slug) => ZONES.find((z) => z.slug === slug)).filter(
-  (z): z is (typeof ZONES)[number] => z !== undefined,
-);
 
 // Trois familles, trois photos du catalogue, et pour chacune ce que le
 // catalogue sait : les formats et le prix d'entree, lus dans les modules
@@ -65,14 +57,6 @@ const PRODUITS_VISUELS = [
     prixMin: PRIX_PAVES.nonColore,
   },
 ];
-
-// Le prix du camion vers une ville, tel que le devis le compte.
-function tarifVille(zone: (typeof ZONES)[number], lang: Locale): string {
-  const l = livraisonDeZone(zone);
-  if (!l) return lang === "en" ? "Transport on quote" : "Transport sur devis";
-  if (l.tarifParCamion === 0) return lang === "en" ? "Free delivery" : "Livraison offerte";
-  return `${l.tarifParCamion.toLocaleString(lang === "en" ? "en-US" : "fr-FR")} FCFA / ${lang === "en" ? "truck" : "camion"}`;
-}
 
 // ─── Composant client ─────────────────────────────────────────────────────────
 
@@ -428,28 +412,6 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
           </div>
 
           <CarteLivraisonCI lang={lang} siegeLabel={dict.zonesSiege} />
-
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-groupe>
-            {ZONES_ACCUEIL.map((zone) => (
-              <li key={zone.slug} data-reveal>
-                <Link
-                  href={`/${lang}/zones/${zone.slug}`}
-                  className="group flex items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-5 shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-[#002B5B]/10"
-                >
-                  <span>
-                    <span className="block text-lg font-black text-[#002B5B]">{zone.name}</span>
-                    <span className="block text-xs text-[#4B5563]">{zone.region}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="chiffre block text-sm font-bold text-[#002B5B]">
-                      {zone.distanceFromDaloa === 0 ? dict.zonesSiege : `${zone.distanceFromDaloa} km`}
-                    </span>
-                    <span className="chiffre block text-xs text-[#4B5563]">{tarifVille(zone, lang)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <Link
             href={`/${lang}/zones`}

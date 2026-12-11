@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ZONES } from "@/lib/zones-data";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
+import { ConsentTriggerButton } from "@/components/ConsentBanner";
 import {
   Star,
   Download,
@@ -364,6 +365,8 @@ export default function Footer({ lang, dict }: FooterProps) {
             >
               {dict.rgpd}
             </Link>
+            <span>•</span>
+            <ConsentTriggerButton lang={lang} />
             <span>•</span>
             <a
               href="/sitemap.xml"

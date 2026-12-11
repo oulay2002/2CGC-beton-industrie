@@ -5,7 +5,7 @@ import Link from 'next/link';
 import posthog from 'posthog-js';
 import { ShieldCheck } from 'lucide-react';
 import type { Locale } from '@/lib/dictionaries';
-import { getConsent, setConsent } from '@/lib/consent';
+import { CONSENT_OPEN_EVENT, getConsent, openConsentBanner, setConsent } from '@/lib/consent';
 
 interface ConsentBannerProps {
   lang: Locale;
@@ -16,11 +16,17 @@ export default function ConsentBanner({ lang }: ConsentBannerProps) {
 
   useEffect(() => {
     const existing = getConsent();
+    const onOpen = () => setVisible(true);
+    window.addEventListener(CONSENT_OPEN_EVENT, onOpen);
+    let id: number | undefined;
     if (existing === null) {
       // Déclenchement asynchrone après hydratation pour éviter tout décalage SSR
-      const id = window.setTimeout(() => setVisible(true), 0);
-      return () => window.clearTimeout(id);
+      id = window.setTimeout(() => setVisible(true), 0);
     }
+    return () => {
+      if (id !== undefined) window.clearTimeout(id);
+      window.removeEventListener(CONSENT_OPEN_EVENT, onOpen);
+    };
   }, []);
 
   if (!visible) return null;
@@ -46,7 +52,7 @@ export default function ConsentBanner({ lang }: ConsentBannerProps) {
     <aside
       role="dialog"
       aria-label={isFr ? 'Gestion des cookies et de la mesure d’audience' : 'Cookie and analytics preferences'}
-      className="fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-5 md:max-w-md z-40 bg-[#002B5B] text-white border border-white/15 rounded-2xl shadow-2xl p-4 sm:p-5"
+      className="fixed bottom-20 md:bottom-5 left-4 right-4 md:left-5 md:right-auto md:max-w-md z-40 bg-[#002B5B] text-white border border-white/15 rounded-2xl shadow-2xl p-4 sm:p-5"
     >
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl bg-[#FFD700]/15 text-[#FFD700] flex items-center justify-center shrink-0 mt-0.5">
@@ -89,5 +95,17 @@ export default function ConsentBanner({ lang }: ConsentBannerProps) {
         </div>
       </div>
     </aside>
+  );
+}
+
+export function ConsentTriggerButton({ lang }: { lang: Locale }) {
+  return (
+    <button
+      type="button"
+      onClick={openConsentBanner}
+      className="hover:text-[#FFD700] transition-colors cursor-pointer"
+    >
+      {lang === 'fr' ? 'Gérer mes cookies' : 'Cookie preferences'}
+    </button>
   );
 }

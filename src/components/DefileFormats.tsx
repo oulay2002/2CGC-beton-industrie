@@ -385,35 +385,45 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">{usage}</p>
             </div>
 
-            {/* Rail ordonné en grille nette (2 colonnes mobile, 5 sur tablette, 2/3 sur desktop) */}
-            <ol
-              className="mt-6 grid grid-cols-2 gap-1.5 sm:grid-cols-5 lg:mt-8 lg:grid-cols-2 xl:grid-cols-3"
-              aria-label={labels.titre}
-            >
-              {FORMATS.map((f, i) => {
-                const estActif = i === affiche;
+            {/* Rail ordonné par famille : 4 Creux, 3 Double alvéoles, 3 Pleins — zéro bouton orphelin */}
+            <div className="mt-6 space-y-2.5 lg:mt-8" role="group" aria-label={labels.titre}>
+              {(["creux", "double", "plein"] as const).map((famille) => {
+                const items = FORMATS.map((f, i) => ({ f, i })).filter(({ f }) => f.type === famille);
                 return (
-                  <li key={f.id}>
-                    <button
-                      type="button"
-                      onClick={() => aller(i)}
-                      aria-current={estActif ? "true" : undefined}
-                      aria-label={`${labels.aller} ${lang === "fr" ? f.nom : f.nomEn}`}
-                      className={`flex min-h-[42px] w-full items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-left text-xs transition-all ${
-                        estActif
-                          ? "border-[#FFD700] bg-[#FFD700] text-[#002B5B] shadow-lg shadow-[#FFD700]/20"
-                          : "border-white/12 bg-white/[0.04] text-white/80 hover:border-white/30 hover:bg-white/10 hover:text-white"
+                  <div key={famille} className="space-y-1">
+                    <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
+                      {labels.types[famille]}
+                    </span>
+                    <ol
+                      className={`grid gap-1.5 ${
+                        items.length === 4 ? "grid-cols-4" : "grid-cols-3"
                       }`}
                     >
-                      <span className="font-mono text-sm font-black">{f.epaisseurCm}</span>
-                      <span className="truncate text-[10px] font-bold uppercase tracking-wider opacity-85">
-                        {labels.types[f.type]}
-                      </span>
-                    </button>
-                  </li>
+                      {items.map(({ f, i }) => {
+                        const estActif = i === affiche;
+                        return (
+                          <li key={f.id}>
+                            <button
+                              type="button"
+                              onClick={() => aller(i)}
+                              aria-current={estActif ? "true" : undefined}
+                              aria-label={`${labels.aller} ${lang === "fr" ? f.nom : f.nomEn}`}
+                              className={`flex min-h-[40px] w-full items-center justify-center gap-1 rounded-xl border px-2 py-1.5 font-mono text-xs transition-all ${
+                                estActif
+                                  ? "border-[#FFD700] bg-[#FFD700] font-black text-[#002B5B] shadow-lg shadow-[#FFD700]/20"
+                                  : "border-white/12 bg-white/[0.04] font-bold text-white/80 hover:border-white/30 hover:bg-white/10 hover:text-white"
+                              }`}
+                            >
+                              <span>{f.epaisseurCm} cm</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
                 );
               })}
-            </ol>
+            </div>
 
             <div className="mt-6 flex flex-wrap gap-3 lg:mt-8">
               <Link
