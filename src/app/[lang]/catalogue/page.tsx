@@ -17,8 +17,8 @@ export async function generateMetadata({
     ? "Catalogue Préfabriqués Béton | Agglos, Hourdis, Pavés — 2CGC Daloa"
     : "Precast Concrete Catalog | Blocks, Floor Beams, Pavers — 2CGC Daloa";
   const description = isFr
-    ? "Consultez notre catalogue complet de préfabriqués béton à Daloa : agglos pleins 15/20, agglos creux, hourdis de plancher et pavés autobloquants. Fiches techniques et tarifs."
-    : "Explore our complete precast concrete catalog in Daloa: solid blocks 15/20, hollow blocks, floor blocks, and interlocking pavers. Technical specs and prices.";
+    ? "Consultez notre catalogue complet de préfabriqués béton à Daloa : agglos pleins 15/20, agglos creux, hourdis de plancher et pavés autobloquants. Cotes, poids et prix."
+    : "Explore our complete precast concrete catalog in Daloa: solid blocks 15/20, hollow blocks, floor blocks, and interlocking pavers. Dimensions, weights and prices.";
 
   return {
     title,

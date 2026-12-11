@@ -126,11 +126,11 @@ describe('constructeurs de leads', () => {
     assert.match(l.id, /^LEAD-/);
   });
 
-  test('un lead issu d un devis demarre « devis_envoye », proforma deja envoyee', () => {
+  test('un lead issu d un devis demarre « devis_envoye », email devis deja envoye', () => {
     const l = construireLeadDepuisDevis({ nom: 'M. Yao', email: 'y@x.ci', valeur: 500000 });
     assert.equal(l.statut, 'devis_envoye');
     assert.equal(l.source, 'devis_auto');
-    assert.equal(l.sequences.find((s) => s.template === 'proforma')?.statut, 'envoyee');
+    assert.equal(l.sequences.find((s) => s.template === 'devis')?.statut, 'envoyee');
   });
 
   test('deux leads crees d affilee ont des identifiants distincts', () => {

@@ -13,8 +13,8 @@ const SERVICES = {
       en: "2CGC Precast Concrete Product Catalog",
     },
     description: {
-      fr: "Gamme complète de agglos pleins et creux, hourdis de plancher et pavés autobloquants. Fiches techniques, dimensions et tarifs.",
-      en: "Full range of solid and hollow blocks, floor blocks and interlocking pavers. Technical specifications, dimensions and pricing.",
+      fr: "Gamme complète de agglos pleins et creux, hourdis de plancher et pavés autobloquants. Dimensions, poids et prix.",
+      en: "Full range of solid and hollow blocks, floor blocks and interlocking pavers. Dimensions, weights and prices.",
     },
     serviceType: {
       fr: "Vente de préfabriqués béton",

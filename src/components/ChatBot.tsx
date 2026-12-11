@@ -50,7 +50,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
   },
   {
     motsCles: ['brique', 'briques', 'agglo', 'aggloméré', 'parpaing', 'bloc'],
-    reponse: "**Nos agglos (poids et prix HT) :**\n\n• Agglo 20 plein (36 kg) - **570 FCFA**\n• Agglo 20 creux (18 kg) - **470 FCFA**\n• Agglo 15 plein (28 kg) - **460 FCFA**\n• Agglo 15 creux (16 kg) - **330 FCFA**\n• Agglo 12 plein (20 kg) - **430 FCFA**\n• Agglo 12 creux (14 kg) - **300 FCFA**\n• Agglo 10 creux (12 kg) - **260 FCFA**\n• Agglo 12 Double Alvéoles (14 kg) - **285 FCFA**\n• Agglo 15 Double Alvéoles (16 kg) - **320 FCFA**\n• Agglo 20 Double Alvéoles (20 kg) - **485 FCFA**\n\n Fabriqués à notre usine de Daloa.\n [Télécharger les fiches techniques PDF](/catalogue-produits-2cgc.pdf)",
+    reponse: "**Nos agglos (poids et prix HT) :**\n\n• Agglo 20 plein (36 kg) - **570 FCFA**\n• Agglo 20 creux (18 kg) - **470 FCFA**\n• Agglo 15 plein (28 kg) - **460 FCFA**\n• Agglo 15 creux (16 kg) - **330 FCFA**\n• Agglo 12 plein (20 kg) - **430 FCFA**\n• Agglo 12 creux (14 kg) - **300 FCFA**\n• Agglo 10 creux (12 kg) - **260 FCFA**\n• Agglo 12 Double Alvéoles (14 kg) - **285 FCFA**\n• Agglo 15 Double Alvéoles (16 kg) - **320 FCFA**\n• Agglo 20 Double Alvéoles (20 kg) - **485 FCFA**\n\n Fabriqués à notre usine de Daloa.\n [Télécharger le catalogue PDF : cotes, poids et prix](/catalogue-produits-2cgc.pdf)",
   },
   {
     motsCles: ['hourdis', 'plancher'],
@@ -88,7 +88,7 @@ const CONNAISSANCES: { motsCles: string[]; reponse: string }[] = [
 
   {
     motsCles: ['qualité', 'norme', 'certification', 'iso'],
-    reponse: "**Notre fabrication :**\n\n• **Presse vibrante** - dosage constant du ciment et des agrégats\n• **Séchage en usine** avant livraison\n• **Fiches techniques** sur demande pour chaque référence\n\n **Traçabilité :**\n• Bordereau officiel à chaque livraison\n\n Usine implantée à Daloa depuis 2013 (RCCM CI DAL 2013 B. 20779)",
+    reponse: "**Notre fabrication :**\n\n• **Presse vibrante** - dosage constant du ciment et des agrégats\n• **Séchage en usine** avant livraison\n• **Cotes et poids** de chaque référence dans le [catalogue PDF](/catalogue-produits-2cgc.pdf)\n\n **Traçabilité :**\n• Bordereau officiel à chaque livraison\n\n Usine implantée à Daloa depuis 2013 (RCCM CI DAL 2013 B. 20779)",
   },
   {
     motsCles: ['merci', 'thanks', 'super', 'parfait', 'génial'],

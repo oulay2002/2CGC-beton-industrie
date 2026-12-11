@@ -16,8 +16,8 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
       Icone: Gem,
       titre: isEn ? "Constant mix, batch after batch" : "Dosage constant, d’une gâchée à l’autre",
       description: isEn
-        ? "Cement and aggregates are batched the same way every time, so each block matches the last, delivery after delivery. Technical data sheets on request."
-        : "Ciment et agrégats dosés à l’identique à chaque gâchée : des agglos homogènes d’une livraison à l’autre. Fiches techniques sur demande.",
+        ? "Cement and aggregates are batched the same way every time, so each block matches the last, delivery after delivery. Dimensions and weights are in the PDF catalogue."
+        : "Ciment et agrégats dosés à l’identique à chaque gâchée : des agglos homogènes d’une livraison à l’autre. Cotes et poids dans le catalogue PDF.",
       tag: isEn ? "Manufacturing" : "Fabrication",
     },
     {

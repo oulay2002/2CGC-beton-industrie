@@ -58,7 +58,7 @@ export function creerSequencesParStatut(lead: CRMLead): CRMSequence[] {
         { id: `${lead.id}-auto-1`, nom: 'Email bienvenue J+0', statut: 'en_attente', datePrevu: today, canal: 'email', template: 'bienvenue' },
         { id: `${lead.id}-auto-2`, nom: 'Relance email J+2', statut: 'en_attente', datePrevu: j2, canal: 'email', template: 'relance_j2' },
         { id: `${lead.id}-auto-3`, nom: 'WhatsApp relance J+5', statut: 'en_attente', datePrevu: j5, canal: 'whatsapp', template: 'relance' },
-        { id: `${lead.id}-auto-4`, nom: 'Offre spéciale J+7', statut: 'en_attente', datePrevu: j7, canal: 'email', template: 'relance_j7' },
+        { id: `${lead.id}-auto-4`, nom: 'Suivi email J+7', statut: 'en_attente', datePrevu: j7, canal: 'email', template: 'relance_j7' },
       ];
     case 'devis_envoye':
       return [

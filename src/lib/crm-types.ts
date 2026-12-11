@@ -6,6 +6,12 @@
 //   - src/lib/crm-server.ts : lecture/écriture base (service_role, serveur)
 //   - src/lib/crm-data.ts   : appels à /api/prospects (navigateur)
 
+import { AGGLOS_CATALOGUE } from './catalogue-agglos.ts';
+import { HOURDIS_CATALOGUE, PRIX_HOURDIS } from './catalogue-hourdis.ts';
+import { PAVES_CATALOGUE, PRIX_PAVES } from './catalogue-paves.ts';
+import { LIVRAISONS } from './livraisons.ts';
+import ENTREPRISE_INFO from './entreprise-info.ts';
+
 export interface CRMLead {
   id: string;
   nom: string;
@@ -44,232 +50,208 @@ export interface CRMSequence {
 // =============================================
 // TEMPLATES DE MESSAGES
 // =============================================
+//
+// Ces gabarits partent vers de vrais prospects, parfois sans relecture (les
+// sequences automatiques). Ils ne disent donc que le verifiable : les prix et
+// les comptes viennent des modules du catalogue, le transport de livraisons.ts,
+// les coordonnees d'entreprise-info.ts. Ni delai promis, ni remise codee en
+// dur, ni produit que l'usine ne fabrique pas : une offre commerciale est une
+// decision du dirigeant, pas d'un fichier.
+
+const fcfa = (n: number) => n.toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+const PRIX_AGGLO_MIN = Math.min(...AGGLOS_CATALOGUE.map((a) => a.prix));
+const FORMES_PAVES = PAVES_CATALOGUE.map((p) => p.nom.replace('Pavé ', '')).join(', ');
+const LIGNE_TRANSPORT = LIVRAISONS.filter((l) => !l.retrait)
+  .map((l) => (l.tarifParCamion === 0 ? `${l.fr} : livraison offerte` : `${l.fr} : ${fcfa(l.tarifParCamion)} FCFA par camion de 15 t`))
+  .join('\n• ');
+const URL_CATALOGUE_PDF = `${ENTREPRISE_INFO.siteWeb}/catalogue-produits-2cgc.pdf`;
+const URL_DEVIS = `${ENTREPRISE_INFO.siteWeb}/fr/devis`;
+const COORDONNEES = `📞 ${ENTREPRISE_INFO.telephonesFormat}
+📧 ${ENTREPRISE_INFO.emailOfficiel}
+🏭 ${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale} · ${ENTREPRISE_INFO.horaires}`;
+const SIGNATURE = `Cordialement,
+L'équipe commerciale 2CGC (${ENTREPRISE_INFO.raisonSociale})
+${COORDONNEES}`;
+
+const GAMME = `• ${AGGLOS_CATALOGUE.length} formats d'agglos (10, 12, 15 et 20 cm ; creux, pleins, double alvéoles) à partir de ${fcfa(PRIX_AGGLO_MIN)} FCFA l'unité
+• ${HOURDIS_CATALOGUE.length} hourdis (12, 15, 16 et 20 cm) à partir de ${fcfa(PRIX_HOURDIS.min)} FCFA l'unité
+• Pavés autobloquants ${FORMES_PAVES}, 6 ou 8 cm : ${fcfa(PRIX_PAVES.colore)} FCFA le m² colorés, ${fcfa(PRIX_PAVES.nonColore)} FCFA non colorés`;
+
 export const TEMPLATES_EMAIL: Record<string, { sujet: string; corps: string }> = {
-  proforma: {
-    sujet: '📄 Votre Facture Proforma Officielle — 2CGC Béton Industrie Daloa',
+  devis: {
+    sujet: 'Votre demande de devis — 2CGC Daloa',
     corps: `Bonjour {nom},
 
-Nous vous remercions de votre confiance en 2CGC (Cheickna Construction & Génie Civil).
-Votre facture proforma a été générée avec succès pour votre projet : {produit}.
+Nous avons bien reçu votre demande concernant : {produit}.
 
-💰 Montant Net à Payer TTC : {montant} FCFA
-⏱️ Validité de l'offre : 30 jours calendaires
-🚚 Livraison : Flotte 2CGC avec déchargement grue (Livraison intra-muros Daloa offerte)
+Estimation d'après le catalogue 2CGC : {montant} FCFA HT (TVA 18 % en sus).
+Transport par camion de 15 t, déchargement sur chantier compris, selon la ville :
+• ${LIGNE_TRANSPORT}
 
-💳 Modalités de règlement :
-• Acompte de 50% à la commande (réservation des stocks d'usine)
-• Solde avant déchargement de la marchandise
-• Banque : BSIC Daloa — RIB : CI154 08521 029041500015 04
-• Mobile Money (Wave / Orange / Moov / MTN) : +225 07 07 62 17 99
+Cette estimation ne vaut pas devis : l'usine confirme le prix, le transport et le délai dans sa réponse.
+📄 Catalogue et prix : ${URL_CATALOGUE_PDF}
 
-📞 Vos contacts directs :
-Tél Direction Générale : +225 07 07 62 17 99 / +225 07 07 85 76 29
-Email : cheicknaconstruction@gmail.com
-Usine & Siège : Quartier Commerce (Réf. Pharmacie Appaul), BP 129 Daloa
-
-Cordialement,
-L'équipe commerciale 2CGC`,
+${SIGNATURE}`,
   },
   bienvenue: {
-    sujet: 'Bienvenue chez 2CGC — Vos préfabriqués béton de qualité',
+    sujet: 'Bienvenue chez 2CGC — agglos, hourdis et pavés fabriqués à Daloa',
     corps: `Bonjour {nom},
 
-Merci de votre intérêt pour 2CGC (Cheickna Construction & Génie Civil) !
+Merci de votre intérêt pour 2CGC (${ENTREPRISE_INFO.raisonSociale}).
 
 Nous avons bien enregistré votre demande concernant : {produit}.
-Un conseiller commercial va vous recontacter dans les plus brefs délais.
+Un conseiller commercial vous recontacte pour la préciser.
 
-🔗 Consultez notre catalogue complet : https://2cgc-industrie.com/catalogue
+Prix catalogue (HT) :
+${GAMME}
 
-En attendant, voici nos tarifs indicatifs :
-• Agglos : à partir de 260 FCFA/unité
-• Hourdis : à partir de 380 FCFA/unité  
-• Pavés autobloquants : à partir de 6 500 FCFA/m²
+🔗 Catalogue en ligne : ${ENTREPRISE_INFO.siteWeb}/fr/catalogue
+📝 Devis en ligne : ${URL_DEVIS}
 
-📞 Besoin d'une réponse urgente ?
-Tél : +225 07 07 62 17 99 / +225 07 07 85 76 29
-
-Cordialement,
-L'équipe commerciale 2CGC
-Quartier Commerce (non loin de la Pharmacie Appaul), BP 129 Daloa (Côte d'Ivoire)
-Email : cheicknaconstruction@gmail.com`,
+${SIGNATURE}`,
   },
   relance_j2: {
-    sujet: '🔔 Suite à votre demande — Avez-vous des questions ?',
+    sujet: 'Suite à votre demande — avez-vous des questions ?',
     corps: `Bonjour {nom},
 
-Je me permets de vous relancer suite à votre demande de devis il y a 2 jours.
+Je reviens vers vous au sujet de votre demande concernant {produit}.
 
-Avez-vous eu l'occasion d'examiner notre proposition ? 
-Avez-vous des questions sur nos produits ou nos conditions de livraison ?
+Avez-vous des questions sur les formats, les prix ou le transport jusqu'à votre chantier ?
+Vous pouvez aussi passer voir la fabrication à l'usine : ${ENTREPRISE_INFO.adresseLigne}, Daloa, ${ENTREPRISE_INFO.horaires}.
 
-💡 Nous pouvons vous proposer :
-• Une visite de notre site de production à Daloa
-• Des échantillons gratuits de nos agglos et pavés
-• Un délai de livraison garanti sous 48h
-
-📞 Répondez à cet email ou appelez le +225 07 07 62 17 99 / +225 07 07 85 76 29
+📞 Répondez à cet email ou appelez le ${ENTREPRISE_INFO.telephonesFormat}
 
 Cordialement,
-KEITA BOUBACAR — Directeur Général
-2CGC SARL, Quartier Commerce (Réf. Pharmacie Appaul), BP 129 Daloa`,
+${ENTREPRISE_INFO.directeurGeneral} — Directeur Général
+2CGC, ${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale}`,
   },
   relance_j7: {
-    sujet: '🏗️ Offre spéciale valable 7 jours — {nom}',
+    sujet: 'Où en est votre projet, {nom} ?',
     corps: `Bonjour {nom},
 
-Nous espérons que votre projet avance bien.
+Votre projet avance ? Nous restons à votre disposition pour le chiffrer d'après le catalogue : {produit}.
 
-Pour vous aider à démarrer, nous vous proposons une **offre spéciale** 
-valable 7 jours : -5% sur votre première commande supérieure à 500 000 FCFA.
-
-Pour en bénéficier, contactez-nous avant le {date_expiration} :
-📞 +225 07 07 62 17 99 / +225 07 07 85 76 29
-📧 cheicknaconstruction@gmail.com
-
-Cette offre est réservée aux nouveaux clients. 
+📝 Devis en ligne, aux prix catalogue, confirmé ensuite par l'usine : ${URL_DEVIS}
+📞 ${ENTREPRISE_INFO.telephonesFormat}
+📧 ${ENTREPRISE_INFO.emailOfficiel}
 
 Cordialement,
 L'équipe 2CGC
-Quartier Commerce BP 129 Daloa`,
+${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale}`,
   },
   gagne: {
-    sujet: '✅ Confirmation de votre commande — 2CGC',
+    sujet: 'Confirmation de votre commande — 2CGC',
     corps: `Bonjour {nom},
 
-Nous avons le plaisir de confirmer votre commande 2CGC !
+Nous confirmons votre commande 2CGC.
 
 📦 Récapitulatif :
 • Produits : {produit}
-• Montant TTC : {montant} FCFA
-• Délai de livraison : 48-72h
+• Montant : {montant} FCFA
 
-Votre livraison sera effectuée à l'adresse convenue.
-Vous recevrez un SMS de suivi dès l'expédition.
+La date de livraison est fixée avec vous par téléphone ; un bordereau de livraison vous est remis au déchargement.
 
 Merci de votre confiance.
 
 Cordialement,
-2CGC — Quartier Commerce (Réf. Pharmacie Appaul), BP 129 Daloa`,
+2CGC — ${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale}
+📞 ${ENTREPRISE_INFO.telephonesFormat}`,
   },
-  promo_mensuelle: {
-    sujet: '🎁 Offre du mois — Spécial Pavés Autobloquants',
+  paves: {
+    sujet: 'Pavés autobloquants 2CGC — formes, épaisseurs et prix',
     corps: `Bonjour {nom},
 
-Ce mois-ci, 2CGC vous propose des tarifs exceptionnels sur les pavés autobloquants :
+Pour vos cours, parkings et allées, 2CGC fabrique à Daloa quatre formes de pavés autobloquants : ${FORMES_PAVES}, en 6 ou 8 cm d'épaisseur.
 
-🛣️ **Pavés Z-7 Colorés** : 7 000 FCFA/m² (au lieu de 7 500)
-🛣️ **Pavés Z-13 & Z-14** : 6 000 FCFA/m² (au lieu de 6 500)
+Prix catalogue (HT) :
+🛣️ Colorés : ${fcfa(PRIX_PAVES.colore)} FCFA le m²
+🛣️ Non colorés : ${fcfa(PRIX_PAVES.nonColore)} FCFA le m²
 
-Offre valable jusqu'à fin du mois, dans la limite des stocks disponibles.
+📞 ${ENTREPRISE_INFO.telephonesFormat}
+🌐 ${ENTREPRISE_INFO.siteWeb}/fr/catalogue
 
-📞 Commandez maintenant : +225 07 07 62 17 99 / +225 07 07 85 76 29
-🌐 Ou via notre site : https://2cgc-industrie.com/catalogue
-
-2CGC — Votre partenaire BTP de confiance à Daloa`,
+${SIGNATURE}`,
   },
   prospection_b2b: {
-    sujet: '🏗️ Partenariat Fourniture Béton & Préfabriqués — 2CGC Daloa',
+    sujet: 'Fourniture d\'agglos, hourdis et pavés — 2CGC Daloa',
     corps: `Bonjour {nom},
 
-Je suis M. KEITA BOUBACAR, Directeur Général de 2CGC (Cheickna Construction & Génie Civil) à Daloa.
+Je suis ${ENTREPRISE_INFO.directeurGeneral}, Directeur Général de 2CGC (${ENTREPRISE_INFO.raisonSociale}) à Daloa.
 
-Nous avons identifié vos réalisations et chantiers avec {entreprise}. En tant qu'unité industrielle de référence dans la région du Haut-Sassandra et en Côte d'Ivoire, nous souhaitons vous proposer un partenariat direct pour la fourniture de vos préfabriqués béton :
+Nous fabriquons à la presse vibrante, dans notre usine du Quartier Commerce, les préfabriqués béton de vos chantiers avec {entreprise} :
+${GAMME}
 
-🧱 Notre gamme :
-• Agglos pleins et creux (15x20x50, 20x20x50) vibrés à haute densité
-• Pavés autobloquants et pavés hollandais pour parkings, cours et voiries
-• Bordures de trottoir T2, caniveaux et dallettes
-• Hourdis de plancher normalisés
+🚚 Livraison par camion plateau de 15 t, déchargement sur chantier compris :
+• ${LIGNE_TRANSPORT}
 
-🚚 Nos garanties chantiers :
-• Contrôle qualité systématique des agrégats et essais à la rupture
-• Capacité de production industrielle continue (pas de rupture de stock)
-• Flotte logistique dédiée avec camions-grues et déchargement direct sur vos chantiers
-• Tarifs préférentiels B2B et facilités de règlement pour nos partenaires
+📄 Catalogue avec cotes, poids et prix : ${URL_CATALOGUE_PDF}
+📝 Devis en ligne : ${URL_DEVIS}
 
-🔗 Consultez notre catalogue en ligne : https://2cgc-industrie.com/catalogue
+Pouvons-nous convenir d'un court échange ?
 
-Pouvons-nous convenir d'un court échange ou vous transmettre notre grille tarifaire réservée aux professionnels ?
-
-📞 Contact direct : +225 07 07 62 17 99 / +225 07 07 85 76 29
-📧 cheicknaconstruction@gmail.com
+📞 Contact direct : ${ENTREPRISE_INFO.telephonesFormat}
+📧 ${ENTREPRISE_INFO.emailOfficiel}
 
 Bien cordialement,
-KEITA BOUBACAR — Directeur Général
-2CGC SARL Unipersonnel — Quartier Commerce non loin de la Pharmacie Appaul, BP 129 Daloa (Côte d'Ivoire)
+${ENTREPRISE_INFO.directeurGeneral} — Directeur Général
+2CGC SARL Unipersonnel — ${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale} (Côte d'Ivoire) — RCCM ${ENTREPRISE_INFO.rccm}
 
 ———
-Vous recevez ce message parce que votre entreprise exerce dans le bâtiment en Côte d'Ivoire. Pour ne plus en recevoir, répondez « STOP » à cet email ou écrivez à cheicknaconstruction@gmail.com : votre adresse sera retirée de nos listes sous 48 heures.
-2CGC — Quartier Commerce, BP 129 Daloa, Côte d'Ivoire. Conformément à la loi n° 2013-450 relative à la protection des données à caractère personnel.`,
-
+Vous recevez ce message parce que votre entreprise exerce dans le bâtiment en Côte d'Ivoire. Pour ne plus en recevoir, répondez « STOP » à cet email ou écrivez à ${ENTREPRISE_INFO.emailOfficiel} : votre adresse sera retirée de nos listes sous 48 heures.
+2CGC — ${ENTREPRISE_INFO.adresseLigne}, ${ENTREPRISE_INFO.boitePostale}, Côte d'Ivoire. Conformément à la loi n° 2013-450 relative à la protection des données à caractère personnel.`,
   },
 };
 
 export const TEMPLATES_WHATSAPP: Record<string, string> = {
   prospection_b2b: `Bonjour {nom} ({entreprise}) 👋
 
-Je suis M. KEITA de *2CGC Daloa* (Cheickna Construction & Génie Civil).
+Je suis ${ENTREPRISE_INFO.directeurGeneral}, de *2CGC Daloa* (${ENTREPRISE_INFO.raisonSociale}).
 
-Nous accompagnons les professionnels et entrepreneurs du BTP en Côte d'Ivoire dans l'approvisionnement en préfabriqués béton :
+Nous fabriquons à Daloa, à la presse vibrante :
+${GAMME}
 
-🧱 *Nos produits :*
-• Agglos 15 et 20 (creux & pleins)
-• Pavés autobloquants et pavés décoratifs
-• Bordures de trottoir T2 et caniveaux
-• Hourdis de plancher
+🚚 Livraison par camion de 15 t, déchargement sur chantier compris ; offerte à Daloa et sa périphérie.
 
-🚚 *Livraison directe et déchargement sur vos chantiers.*
+📄 Catalogue avec cotes, poids et prix : ${URL_CATALOGUE_PDF}
 
-Souhaitez-vous recevoir notre catalogue B2B avec tarifs professionnels 2026 ?
+_${ENTREPRISE_INFO.directeurGeneral} — DG 2CGC Daloa_
+📞 ${ENTREPRISE_INFO.telephone1}
 
-_KEITA BOUBACAR — DG 2CGC Daloa_
-📞 +225 07 07 62 17 99
-
-_Repondez STOP si vous ne souhaitez plus recevoir nos messages._`,
+_Répondez STOP si vous ne souhaitez plus recevoir nos messages._`,
   bienvenue: `Bonjour {nom} 👋
 
-Merci pour votre intérêt pour nos produits 2CGC !
+Merci pour votre intérêt pour les produits 2CGC !
 
-Nous avons bien reçu votre demande concernant *{produit}*. 
+Nous avons bien reçu votre demande concernant *{produit}*.
 
-Notre équipe vous prépare un devis personnalisé. Avez-vous des questions ? Je suis à votre disposition 🏗️
+Un conseiller la précise avec vous et l'usine confirme le devis. Avez-vous des questions ? Je suis à votre disposition 🏗️
 
-_KEITA BOUBACAR — Directeur Général, 2CGC Daloa_`,
+_${ENTREPRISE_INFO.directeurGeneral} — Directeur Général, 2CGC Daloa_
+📞 ${ENTREPRISE_INFO.telephone1}`,
 
   relance: `Bonjour {nom} 👋
 
-Je me permets de vous relancer concernant votre demande de devis chez *2CGC*.
+Je me permets de vous relancer concernant votre demande de devis chez *2CGC* : {produit}.
 
-Avez-vous eu l'occasion d'y réfléchir ? 
+Avez-vous eu l'occasion d'y réfléchir ?
 
-💡 Nous pouvons organiser une visite de notre site de production gratuitement.
-
-📦 Stock disponible immédiatement. Livraison sous 48h à Daloa et environs.
+🏭 Vous pouvez passer voir la fabrication à l'usine : ${ENTREPRISE_INFO.adresseLigne}, Daloa, ${ENTREPRISE_INFO.horaires}.
+📝 Devis en ligne : ${URL_DEVIS}
+📞 ${ENTREPRISE_INFO.telephone1}
 
 Cordialement 🤝`,
-
-  promo: `🎁 Offre spéciale *2CGC* réservée à nos prospects !
-
-Bonjour {nom},
-
-Cette semaine : *-5% sur toute commande* supérieure à 500 000 FCFA.
-
-• Agglos, hourdis, pavés — tout est disponible
-• Livraison sur chantier incluse (Daloa & environs)
-
-Dites-moi si vous êtes intéressé 👇`,
 
   confirmation: `✅ *Confirmation de commande — 2CGC*
 
 Bonjour {nom},
 
-Votre commande est confirmée ! 🎉
+Votre commande est confirmée 🎉
 
-Nos équipes préparent votre livraison. Vous recevrez un message dès l'expédition.
+Nous vous appelons pour fixer la date de livraison ; un bordereau de livraison vous est remis au déchargement.
 
 Merci de votre confiance 🤝
-_2CGC — Quartier Commerce, Daloa_`,
+_2CGC — ${ENTREPRISE_INFO.adresseLigne}, Daloa_
+📞 ${ENTREPRISE_INFO.telephone1}`,
 };
 
 // =============================================
@@ -359,13 +341,13 @@ export function construireLeadDepuisDevis(params: {
     dateCreation: dateAuj,
     prochainContact: dateJ2,
     sequences: [
-      { id: `${id}-S1`, nom: 'Email proforma J+0', statut: 'envoyee', datePrevu: dateAuj, canal: 'email', template: 'proforma' },
+      { id: `${id}-S1`, nom: 'Email devis J+0', statut: 'envoyee', datePrevu: dateAuj, canal: 'email', template: 'devis' },
       { id: `${id}-S2`, nom: 'Relance email J+2', statut: 'en_attente', datePrevu: dateJ2, canal: 'email', template: 'relance_j2' },
       { id: `${id}-S3`, nom: 'Relance WhatsApp J+5', statut: 'en_attente', datePrevu: dateJ5, canal: 'whatsapp', template: 'relance' },
     ],
     activites: [
-      { date: dateAuj, action: `📄 Facture Proforma générée (${valeur.toLocaleString('fr-FR')} FCFA) — statut "Devis Envoyé"`, automatique: true, canal: 'systeme' },
-      { date: dateAuj, action: `📧 Facture proforma envoyée automatiquement par Email à ${email}`, automatique: true, canal: 'email' },
+      { date: dateAuj, action: `📄 Devis en ligne composé (${valeur.toLocaleString('fr-FR')} FCFA HT au catalogue) — statut "Devis Envoyé"`, automatique: true, canal: 'systeme' },
+      { date: dateAuj, action: `📧 Récapitulatif du devis envoyé automatiquement par Email à ${email}`, automatique: true, canal: 'email' },
       ...(telephone && telephone !== 'Non renseigné'
         ? [{ date: dateAuj, action: `💬 Notification automatique WhatsApp transmise au ${telephone}`, automatique: true, canal: 'whatsapp' as const }]
         : []),
@@ -400,11 +382,11 @@ export function construireLeadManuel(data: Partial<CRMLead>): CRMLead {
       { id: `${id}-S1`, nom: 'Email bienvenue J+0', statut: 'en_attente', datePrevu: dateAuj, canal: 'email', template: 'bienvenue' },
       { id: `${id}-S2`, nom: 'Relance email J+2', statut: 'en_attente', datePrevu: dateJ2, canal: 'email', template: 'relance_j2' },
       { id: `${id}-S3`, nom: 'WhatsApp relance J+5', statut: 'en_attente', datePrevu: dateJ5, canal: 'whatsapp', template: 'relance' },
-      { id: `${id}-S4`, nom: 'Offre spéciale J+7', statut: 'en_attente', datePrevu: dateJ7, canal: 'email', template: 'relance_j7' },
+      { id: `${id}-S4`, nom: 'Suivi email J+7', statut: 'en_attente', datePrevu: dateJ7, canal: 'email', template: 'relance_j7' },
     ],
     activites: [
       { date: dateAuj, action: '👤 Lead créé manuellement par le commercial', automatique: false, canal: 'systeme' },
-      { date: dateAuj, action: '📧 Séquences automatiques programmées : bienvenue J+0 · relance J+2 · WhatsApp J+5 · offre J+7', automatique: true, canal: 'systeme' },
+      { date: dateAuj, action: '📧 Séquences automatiques programmées : bienvenue J+0 · relance J+2 · WhatsApp J+5 · suivi J+7', automatique: true, canal: 'systeme' },
     ],
   };
 }
@@ -480,7 +462,7 @@ export function corrigerStatutIncoherent(lead: CRMLead): CRMLead | null {
 
   const aRecuUnDevis =
     lead.source === 'devis_auto' ||
-    lead.sequences.some((s) => s.statut === 'envoyee' && s.template === 'proforma') ||
+    lead.sequences.some((s) => s.statut === 'envoyee' && (s.template === 'devis' || s.template === 'proforma')) ||
     lead.activites.some((a) => /proforma|facture|devis/i.test(a.action));
 
   const aEteContacte =

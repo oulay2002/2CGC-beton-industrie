@@ -18,7 +18,7 @@ import SimulateurWhatsAppModal from '@/components/SimulateurWhatsAppModal';
 import { CRMAgenticCopilot } from '@/components/crm/CRMAgenticCopilot';
 import { CRMAgenticLogsModal } from '@/components/crm/CRMAgenticLogsModal';
 import { scoreLead, triggerAutonomousRelance, sendLeadToFactory } from '@/lib/crm-agent-engine';
-import { Banknote, BarChart3, Bot, CheckCircle2, Download, Gift, Loader, Mail, MessageCircle, Package, PartyPopper, Phone, Rocket, ScrollText, Search, TrendingUp, Zap } from 'lucide-react';
+import { Banknote, BarChart3, Bot, CheckCircle2, Download, Loader, Mail, MessageCircle, Package, PartyPopper, Phone, Rocket, ScrollText, Search, TrendingUp, Zap } from 'lucide-react';
 import { useFermetureModale, fermerSiFond } from '@/lib/use-fermeture-modale';
 
 const COLONNES: { id: CRMLead['statut']; label: string; couleur: string; bg: string; dot: string }[] = [
@@ -1003,7 +1003,7 @@ export default function CRMDashboard() {
                     { Icone: Mail, label: 'Email bienvenue', timing: 'Immédiatement (J+0)' },
                     { Icone: Mail, label: 'Relance email', timing: 'Dans 2 jours (J+2)' },
                     { Icone: MessageCircle, label: 'WhatsApp relance', timing: 'J+5 — à valider par vous' },
-                    { Icone: Gift, label: 'Offre spéciale', timing: 'Dans 7 jours (J+7)' },
+                    { Icone: Mail, label: 'Suivi email', timing: 'Dans 7 jours (J+7)' },
                   ].map((s, i) => (
                     <div key={i} className="bg-white/10 rounded-xl px-3 py-2">
                       <div className="text-xs font-bold flex items-center gap-1.5"><s.Icone className="w-3.5 h-3.5" />{s.label}</div>

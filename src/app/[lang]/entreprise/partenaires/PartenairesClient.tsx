@@ -40,8 +40,8 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
     {
       titre: isEn ? "Architects & Technical Control Bureaus" : "Architectes & Bureaux de Contrôle",
       description: isEn
-        ? "Prescription of our technical data sheets and compliance with Ivorian standards."
-        : "Prescription de nos fiches techniques et respect des normes ivoiriennes.",
+        ? "Catalogue with dimensions and weights for your specifications."
+        : "Un catalogue avec cotes et poids pour vos prescriptions.",
       Icone: Ruler,
       exemples: [
         {
@@ -124,10 +124,10 @@ export default function PartenairesClient({ lang }: PartenairesClientProps) {
         : "Modalités de règlement adaptées aux étapes de vos situations de travaux.",
     },
     {
-      titre: isEn ? "Technical Documentation" : "Support Technique & Fiches",
+      titre: isEn ? "Technical Documentation" : "Documentation technique",
       detail: isEn
-        ? "Delivery of technical data sheets for your As-Built Records (DOE)."
-        : "Remise des fiches de conformité pour constitution de vos dossiers d'ouvrage exécuté (DOE).",
+        ? "PDF catalogue with dimensions and weights for your as-built records (DOE)."
+        : "Catalogue PDF avec cotes et poids pour vos dossiers d'ouvrage exécuté (DOE).",
     },
   ];
 

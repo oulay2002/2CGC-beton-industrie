@@ -155,9 +155,17 @@ export default async function LangLayout({
     <AuthProvider>
       <JsonLd lang={locale} />
       <SyncLang lang={locale} />
+      {/* Premier element focalisable de la page : au clavier, un Tab puis
+          Entree saute la barre de navigation et ses menus. */}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-[#FFD700] focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-[#07162B] focus:outline-none focus:ring-4 focus:ring-[#07162B]/30"
+      >
+        {locale === "en" ? "Skip to content" : "Aller au contenu"}
+      </a>
       <Navigation lang={locale} dict={dict.nav} entrepriseLinks={dict.entrepriseLinks} />
       <Revelateur />
-      <div className="pt-20 pb-16 md:pb-0 min-h-screen flex flex-col justify-between">
+      <div id="contenu" tabIndex={-1} className="pt-20 pb-16 md:pb-0 min-h-screen flex flex-col justify-between outline-none">
         {/* D'une page a l'autre, le contenu se fond ; la barre de navigation
             et le pied de page, eux, ne bougent pas. */}
         <ViewTransition default="vt-page">
