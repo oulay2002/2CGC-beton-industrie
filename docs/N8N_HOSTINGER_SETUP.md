@@ -1,6 +1,10 @@
 # Guide de Déploiement : Workflow n8n & Agent IA WhatsApp 2CGC sur Hostinger
 
-Ce guide explique étape par étape comment déployer **n8n** sur un serveur Hostinger (ou VPS / n8n Cloud), connecter l'API WhatsApp Cloud officielle de Meta et relier le tout à la plateforme 2CGC (CRM & Chef d'Usine).
+Ce guide explique étape par étape comment déployer **n8n** sur un serveur Hostinger (ou VPS / n8n Cloud), connecter l'API WhatsApp Cloud officielle de Meta et relier le tout au CRM de la plateforme 2CGC.
+
+> **Ce que l'agent fait et ne fait pas.** Il répond avec une estimation d'après le catalogue (prix HT, transport par camion de 15 t selon la ville) et dit que l'usine confirme. Il n'émet ni proforma ni facture, ne confirme aucune commande et ne réserve rien : une demande de commande devient un prospect **à rappeler** dans le CRM, et seul l'appel d'un responsable engage l'usine. Aucune commande n'est créée automatiquement pour l'usine.
+>
+> **Secrets.** Les anciennes valeurs de clé et de jeton écrites dans ce dépôt public sont à considérer comme compromises : générez-en de nouvelles (32 caractères aléatoires au moins) et changez-les en même temps chez Meta, dans n8n et sur Vercel. Aucun secret ne doit figurer dans ce fichier ni dans `n8n/workflow_2cgc_whatsapp_agent.json`.
 
 ---
 
@@ -18,7 +22,7 @@ Ce guide explique étape par étape comment déployer **n8n** sur un serveur Hos
        └── ⚡ Relais HTTP vers 2CGC (`/api/whatsapp/n8n-relay`)
        │
        ▼
-[ CRM Dirigeant & Chef d'Usine 2CGC à Daloa ]
+[ CRM Dirigeant 2CGC : prospect à rappeler ]
 ```
 
 ---
@@ -64,7 +68,7 @@ docker compose up -d
 2. Créez ou sélectionnez votre application **WhatsApp Business API**.
 3. Dans la section **WhatsApp > Configuration Webhook** :
    - **URL de rappel :** `https://n8n.2cgc-industries.com/webhook/whatsapp-incoming`
-   - **Jeton de vérification (Verify Token) :** `2cgc_whatsapp_secret_token_2026`
+   - **Jeton de vérification (Verify Token) :** une valeur aléatoire que vous générez, la même que dans le nœud Webhook de n8n.
    - **Champs d'abonnement :** Cochez `messages`.
 
 ---
@@ -78,7 +82,8 @@ docker compose up -d
    - `GEMINI_API_KEY` : Votre clé API Google Gemini.
    - `WHATSAPP_PHONE_NUMBER_ID` : L'ID de numéro de téléphone Meta.
    - `WHATSAPP_META_ACCESS_TOKEN` : Le jeton d'accès permanent WhatsApp Meta.
-   - `N8N_RELAY_API_KEY` : `2cgc_n8n_secret_key_2026`.
+   - `N8N_RELAY_API_KEY` : la clé partagée que vous générez (32 caractères aléatoires au moins). Le nœud « Relais API 2CGC (CRM) » la lit avec `{{ $env.N8N_RELAY_API_KEY }}`.
+5. Le prompt de l'agent est composé depuis le catalogue du site (`src/lib/n8n-prompt.ts`). Après un changement de prix, relancez `node --conditions=react-server scripts/n8n-prompt.mjs` puis réimportez le fichier ; le test `tests/n8n-workflow.test.ts` vérifie qu'il est à jour.
 
 ---
 
@@ -87,8 +92,10 @@ docker compose up -d
 Dans le fichier `.env.local` ou dans les paramètres d'environnement Vercel de l'application 2CGC :
 
 ```env
-N8N_RELAY_API_KEY=2cgc_n8n_secret_key_2026
+N8N_RELAY_API_KEY=<la même clé que dans n8n, jamais commitée>
 ```
+
+La route refuse toute requête si la variable est absente ou fait moins de 16 caractères.
 
 ---
 
@@ -96,7 +103,7 @@ N8N_RELAY_API_KEY=2cgc_n8n_secret_key_2026
 
 1. Envoyez un message depuis n'importe quel téléphone sur le numéro officiel WhatsApp 2CGC :
    > *"Bonjour, pouvez-vous m'envoyer un devis pour 1500 briques de 15 et 300 hourdis de 15 à Daloa ?"*
-2. **L'Agent IA n8n (Hostinger)** génère la réponse et calcule la TVA 18%.
+2. **L'Agent IA n8n (Hostinger)** répond avec une estimation d'après le catalogue (HT, « TVA 18 % en sus »), la ligne transport de la ville et « cette estimation ne vaut pas devis : l'usine confirme ».
 3. **Le Relais 2CGC API (`/api/whatsapp/n8n-relay`)** reçoit la demande :
-   - Le prospect est enregistré en *"Devis envoyé"* dans le **CRM Dirigeant** (`/dirigeant/crm`).
-   - Si le client dit *"Je confirme la commande"*, la commande est immédiatement transmise au **Chef d'Usine** à Daloa (`/usine`).
+   - Le prospect apparaît dans le **CRM Dirigeant** (`/dirigeant/crm`) avec la ligne « Demande de prix reçue sur WhatsApp (agent n8n) » ; son statut n'est pas modifié.
+   - Si le client dit *"Je confirme la commande"*, l'agent répond qu'un responsable le rappelle et que rien n'est réservé ; le CRM reçoit « Demande de commande reçue, à rappeler ». Aucune commande n'est créée pour l'usine : c'est le responsable qui la saisit après l'appel.

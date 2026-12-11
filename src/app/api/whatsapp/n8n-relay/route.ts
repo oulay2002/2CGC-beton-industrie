@@ -2,8 +2,7 @@ import { SeverityNumber } from '@opentelemetry/api-logs';
 import { after, NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { enregistrerLeadWhatsApp } from '@/lib/crm-server';
-import { enregistrerCommandeWhatsApp } from '@/lib/commandes-server';
-import type { CommandeArticle } from '@/lib/commandes-store';
+import { descriptionProduits, lireDemandeN8n, texteJournal } from '@/lib/n8n-relay-payload';
 import { loggerProvider, posthogLogExporterLogger } from '@/instrumentation';
 
 // Clé d'API partagée entre le Workflow n8n (Hostinger) et la plateforme 2CGC.
@@ -29,89 +28,48 @@ function isKeyValid(providedKey: string | null): boolean {
   }
 }
 
-export interface N8NRelayPayload {
-  action: 'devis' | 'proforma' | 'commande' | 'information';
-  client: {
-    nom?: string;
-    telephone: string;
-    adresse?: string;
-  };
-  articles: CommandeArticle[];
-  totalHT: number;
-  tva?: number;
-  totalTTC: number;
-  notesAgentIA?: string;
-}
-
 /**
  * POST /api/whatsapp/n8n-relay
- * Reçoit les demandes qualifiées par l'Agent IA Conversationnel de n8n
- * et déclenche automatiquement l'intégration CRM + Chef d'Usine 2CGC.
+ * Recoit les demandes qualifiees par l'agent IA de n8n et les consigne au CRM.
+ *
+ * Cette route creait une commande pour le chef d'usine et passait le prospect
+ * « gagne » des que l'agent lisait « je confirme » dans un message libre. Elle
+ * ne fait plus que journaliser : une demande de commande est un prospect a
+ * rappeler, et seul l'appel d'un responsable engage l'usine.
  */
 export async function POST(req: NextRequest) {
   try {
     // 1. Vérification sécurisée à temps constant de la clé d'API
     const apiKey = req.headers.get('x-2cgc-api-key') || req.headers.get('authorization')?.replace('Bearer ', '') || null;
-    
+
     if (!isKeyValid(apiKey)) {
       console.warn('⚠️ Tentative d\'accès non autorisée à /api/whatsapp/n8n-relay');
       return NextResponse.json({ error: 'Accès non autorisé. Clé API invalide.' }, { status: 401 });
     }
 
-    const body: N8NRelayPayload = await req.json();
-
-    if (!body.client || !body.client.telephone) {
-      return NextResponse.json({ error: 'Le champ client.telephone est requis.' }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Corps de requête invalide.' }, { status: 400 });
     }
 
-    const telephone = body.client.telephone;
-    const clientNom = body.client.nom || `Client WA (${telephone.slice(-4)})`;
-    const action = body.action || 'devis';
-    const articles = body.articles || [];
-    const totalTTC = body.totalTTC || 0;
-    const descriptionProduits = articles.map(a => `${a.quantite}x ${a.nom}`).join(', ') || 'Matériaux BTP';
+    const demande = lireDemandeN8n(body);
+    if ('erreur' in demande) {
+      return NextResponse.json({ error: demande.erreur }, { status: 400 });
+    }
 
-    let leadId = '';
-    let commandeId = '';
-    let responseMessage = '';
-
-    if (action === 'commande') {
-      // 🏭 1. CREATION DE LA COMMANDE POUR LE CHEF D'USINE
-      const nouvelleCommande = await enregistrerCommandeWhatsApp({
-        clientNom,
-        telephone,
-        adresse: body.client.adresse,
-        total: totalTTC,
-        articles,
-      });
-      commandeId = nouvelleCommande.id;
-
-      // 📊 2. MISE A JOUR DU CRM DIRIGEANT (STATUT: GAGNÉ)
+    // Un simple echange d'information ne fait pas un prospect.
+    let leadId: string | null = null;
+    if (demande.action !== 'information') {
       const lead = await enregistrerLeadWhatsApp({
-        nom: clientNom,
-        telephone,
-        valeurEstimee: totalTTC,
-        produit: descriptionProduits,
-        statut: 'gagne',
-        action: `🤖 Agent IA n8n (Hostinger) : Commande directe passée sur WhatsApp (${commandeId}) — Montant : ${totalTTC.toLocaleString('fr-FR')} FCFA. Relayé au Chef d'Usine à Daloa.`,
+        nom: demande.nom,
+        telephone: demande.telephone,
+        valeurEstimee: demande.totalHT > 0 ? demande.totalHT : undefined,
+        produit: descriptionProduits(demande),
+        action: texteJournal(demande),
       });
       leadId = lead.id;
-
-      responseMessage = `Commande ${commandeId} enregistrée avec succès. Relayée au Chef d'Usine pour préparation.`;
-
-    } else {
-      // 📝 DEVIS OU PROFORMA (STATUT CRM: DEVIS ENVOYÉ)
-      const lead = await enregistrerLeadWhatsApp({
-        nom: clientNom,
-        telephone,
-        valeurEstimee: totalTTC,
-        produit: descriptionProduits,
-        statut: 'devis_envoye',
-        action: `📝 Agent IA n8n (Hostinger) : Proforma/Devis WhatsApp transmis au client pour un montant de ${totalTTC.toLocaleString('fr-FR')} FCFA.`,
-      });
-      leadId = lead.id;
-
-      responseMessage = `Lead CRM mis à jour pour ${clientNom} (${action.toUpperCase()}).`;
     }
 
     if (posthogLogExporterLogger) {
@@ -120,8 +78,8 @@ export async function POST(req: NextRequest) {
         severityNumber: SeverityNumber.INFO,
         attributes: {
           endpoint: '/api/whatsapp/n8n-relay',
-          is_order: action === 'commande',
-          article_count: articles.length,
+          intention: demande.action,
+          article_count: demande.articles.length,
         },
       });
       after(async () => {
@@ -129,12 +87,18 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const message =
+      demande.action === 'commande'
+        ? 'Demande de commande consignée au CRM : un responsable rappelle le client pour confirmer. Aucune commande n’est créée automatiquement.'
+        : demande.action === 'devis'
+          ? 'Demande de prix consignée au CRM ; l’usine confirme le devis.'
+          : 'Message d’information, rien à consigner.';
+
     return NextResponse.json({
       success: true,
-      actionProcessed: action,
+      actionProcessed: demande.action,
       leadId,
-      commandeId: commandeId || null,
-      message: responseMessage,
+      message,
       timestamp: new Date().toISOString(),
     }, { status: 200 });
 
