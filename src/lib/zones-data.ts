@@ -28,7 +28,7 @@ export interface ZoneData {
   localContent: { fr: string; en: string };
 }
 
-type ZoneBrute = Omit<ZoneData, "metaDescription">;
+type ZoneBrute = Omit<ZoneData, "metaTitle" | "metaDescription">;
 
 const fcfaFr = (n: number) => n.toLocaleString("fr-FR");
 const fcfaEn = (n: number) => n.toLocaleString("en-US");
@@ -49,6 +49,18 @@ export function phraseTransport(zone: Pick<ZoneData, "livraisonId">): { fr: stri
   return {
     fr: `Transport ${fcfaFr(l.tarifParCamion)} FCFA par camion de 15 t, déchargement compris`,
     en: `Transport ${fcfaEn(l.tarifParCamion)} FCFA per 15 t truck, unloading included`,
+  };
+}
+
+// Le gabarit du layout ajoute « | 2CGC BTP Daloa » : le titre ne nomme donc
+// pas l'entreprise une seconde fois.
+function metaTitle(z: ZoneBrute): { fr: string; en: string } {
+  if (z.distanceFromDaloa === 0) {
+    return { fr: "Agglos, hourdis et pavés fabriqués à Daloa", en: "Blocks, floor blocks and pavers made in Daloa" };
+  }
+  return {
+    fr: `Agglos, hourdis et pavés livrés à ${z.name}`,
+    en: `Blocks, floor blocks and pavers delivered to ${z.name}`,
   };
 }
 
@@ -75,10 +87,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Siège et usine de 2CGC au Quartier Commerce de Daloa. Livraison offerte en ville et dans sa périphérie, retrait possible à l’usine.",
       en: "2CGC head office and plant in the Commerce district of Daloa. Free delivery in town and its outskirts, pickup at the plant possible.",
     },
-    metaTitle: {
-      fr: "Préfabriqués béton à Daloa | Agglos, hourdis, pavés — 2CGC",
-      en: "Precast concrete in Daloa | Blocks, floor blocks, pavers — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés fabriqués à Daloa",
       en: "Blocks, floor blocks and pavers made in Daloa",
@@ -99,10 +107,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Capitale politique de la Côte d’Ivoire, à 130 km à l’est de Daloa par Bouaflé. Transport chiffré sur devis.",
       en: "Political capital of Ivory Coast, 130 km east of Daloa via Bouaflé. Transport priced on quote.",
-    },
-    metaTitle: {
-      fr: "Livraison agglos & béton à Yamoussoukro | 2CGC depuis Daloa",
-      en: "Block & concrete delivery to Yamoussoukro | 2CGC from Daloa",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Yamoussoukro",
@@ -125,10 +129,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Capitale économique, à 380 km de Daloa. Transport par camion de 15 t vers le District d’Abidjan au tarif affiché.",
       en: "Economic capital, 380 km from Daloa. 15 t truck transport to the District of Abidjan at the published rate.",
     },
-    metaTitle: {
-      fr: "Préfabriqués béton Abidjan | Livraison agglos & hourdis — 2CGC",
-      en: "Precast concrete Abidjan | Block & floor block delivery — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Abidjan depuis Daloa",
       en: "Blocks, floor blocks and pavers delivered to Abidjan from Daloa",
@@ -149,10 +149,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Chef-lieu de la Marahoué, sur la route Daloa–Yamoussoukro à 85 km de l’usine.",
       en: "Capital of the Marahoué region, on the Daloa–Yamoussoukro road 85 km from the plant.",
-    },
-    metaTitle: {
-      fr: "Agglos & matériaux béton à Bouaflé | 2CGC Daloa",
-      en: "Blocks & concrete materials in Bouaflé | 2CGC Daloa",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Bouaflé",
@@ -175,10 +171,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville du Haut-Sassandra à 45 km au sud de Daloa. Livraison par camion de 15 t au tarif de la zone proche.",
       en: "Haut-Sassandra town 45 km south of Daloa. 15 t truck delivery at the near-zone rate.",
     },
-    metaTitle: {
-      fr: "Préfabriqués béton à Issia | Livraison camion-grue — 2CGC",
-      en: "Precast concrete in Issia | Crane-truck delivery — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Issia",
       en: "Blocks, floor blocks and pavers delivered to Issia",
@@ -199,10 +191,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Ville du Haut-Sassandra à 60 km au nord de Daloa, sur la route de Séguéla.",
       en: "Haut-Sassandra town 60 km north of Daloa, on the Séguéla road.",
-    },
-    metaTitle: {
-      fr: "Matériaux béton à Vavoua | Livraison depuis Daloa — 2CGC",
-      en: "Concrete materials in Vavoua | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Vavoua",
@@ -225,10 +213,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Port du Bas-Sassandra, à 280 km au sud de Daloa. Transport par camion de 15 t au tarif de la zone éloignée.",
       en: "Port of Bas-Sassandra, 280 km south of Daloa. 15 t truck transport at the far-zone rate.",
     },
-    metaTitle: {
-      fr: "Agglos & béton à San Pedro | Livraison 2CGC depuis Daloa",
-      en: "Blocks & concrete in San Pedro | 2CGC delivery from Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à San Pedro",
       en: "Blocks, floor blocks and pavers delivered to San Pedro",
@@ -249,10 +233,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Deuxième ville du pays, dans le Gbêkê, à 200 km de Daloa. Transport chiffré sur devis.",
       en: "Second city of the country, in Gbêkê, 200 km from Daloa. Transport priced on quote.",
-    },
-    metaTitle: {
-      fr: "Préfabriqués béton à Bouaké | Livraison 2CGC depuis Daloa",
-      en: "Precast concrete in Bouaké | 2CGC delivery from Daloa",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Bouaké",
@@ -276,10 +256,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Chef-lieu du Cavally, à 135 km à l’ouest de Daloa par Duékoué.",
       en: "Capital of the Cavally region, 135 km west of Daloa via Duékoué.",
     },
-    metaTitle: {
-      fr: "Agglos & préfabriqués béton à Guiglo | 2CGC Daloa",
-      en: "Concrete blocks & precast in Guiglo | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Guiglo",
       en: "Blocks, floor blocks and pavers delivered to Guiglo",
@@ -300,10 +276,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Chef-lieu du Guémon, à 100 km à l’ouest de Daloa sur la route de Man.",
       en: "Capital of the Guémon region, 100 km west of Daloa on the Man road.",
-    },
-    metaTitle: {
-      fr: "Préfabriqués béton à Duékoué | Livraison depuis Daloa — 2CGC",
-      en: "Precast concrete in Duékoué | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Duékoué",
@@ -326,10 +298,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville frontalière du Tonkpi, à 270 km de Daloa par Man, aux portes du Libéria et de la Guinée.",
       en: "Border town of Tonkpi, 270 km from Daloa via Man, near Liberia and Guinea.",
     },
-    metaTitle: {
-      fr: "Agglos & matériaux béton à Danané | 2CGC Daloa",
-      en: "Concrete blocks & materials in Danané | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Danané",
       en: "Blocks, floor blocks and pavers delivered to Danané",
@@ -351,10 +319,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Chef-lieu du Tonkpi et du district des Montagnes, à 190 km à l’ouest de Daloa.",
       en: "Capital of Tonkpi and of the Montagnes district, 190 km west of Daloa.",
     },
-    metaTitle: {
-      fr: "Préfabriqués béton à Man | Agglos & hourdis — 2CGC",
-      en: "Precast concrete in Man | Blocks & floor blocks — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Man",
       en: "Blocks, floor blocks and pavers delivered to Man",
@@ -375,10 +339,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Ville du Cavally à l’ouest de Guiglo, à 195 km de Daloa.",
       en: "Cavally town west of Guiglo, 195 km from Daloa.",
-    },
-    metaTitle: {
-      fr: "Matériaux béton à Bloléquin | 2CGC depuis Daloa",
-      en: "Concrete materials in Bloléquin | 2CGC from Daloa",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Bloléquin",
@@ -402,10 +362,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville du Tonkpi au sud de Danané, à 300 km de Daloa. Transport chiffré sur devis.",
       en: "Tonkpi town south of Danané, 300 km from Daloa. Transport priced on quote.",
     },
-    metaTitle: {
-      fr: "Béton préfabriqué à Zouan-Hounien | 2CGC Daloa",
-      en: "Precast concrete in Zouan-Hounien | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Zouan-Hounien",
       en: "Blocks, floor blocks and pavers delivered to Zouan-Hounien",
@@ -427,10 +383,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville frontalière du Cavally, à 245 km à l’ouest de Daloa.",
       en: "Border town of Cavally, 245 km west of Daloa.",
     },
-    metaTitle: {
-      fr: "Livraison agglos & béton à Toulépleu | 2CGC Daloa",
-      en: "Concrete & block delivery to Toulépleu | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Toulépleu",
       en: "Blocks, floor blocks and pavers delivered to Toulépleu",
@@ -451,10 +403,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Chef-lieu du Worodougou, à 140 km au nord de Daloa par Vavoua.",
       en: "Capital of the Worodougou region, 140 km north of Daloa via Vavoua.",
-    },
-    metaTitle: {
-      fr: "Préfabriqués béton à Séguéla | 2CGC depuis Daloa",
-      en: "Precast concrete in Séguéla | 2CGC from Daloa",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Séguéla",
@@ -478,10 +426,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Sous-préfecture du Haut-Sassandra à 22 km de Daloa sur la route de Bouaflé.",
       en: "Haut-Sassandra sub-prefecture 22 km from Daloa on the Bouaflé road.",
     },
-    metaTitle: {
-      fr: "Agglos & béton à Gonaté | À 22 km de l’usine — 2CGC",
-      en: "Blocks & concrete in Gonaté | 22 km from the plant — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Gonaté",
       en: "Blocks, floor blocks and pavers delivered to Gonaté",
@@ -503,10 +447,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville de la Marahoué entre Daloa et Bouaflé, à 55 km de l’usine.",
       en: "Marahoué town between Daloa and Bouaflé, 55 km from the plant.",
     },
-    metaTitle: {
-      fr: "Agglos & matériaux béton à Bonon | 2CGC Daloa",
-      en: "Concrete blocks & materials in Bonon | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Bonon",
       en: "Blocks, floor blocks and pavers delivered to Bonon",
@@ -527,10 +467,6 @@ const BRUTES: ZoneBrute[] = [
     description: {
       fr: "Sous-préfecture du Haut-Sassandra à 40 km au nord-est de Daloa.",
       en: "Haut-Sassandra sub-prefecture 40 km north-east of Daloa.",
-    },
-    metaTitle: {
-      fr: "Préfabriqués béton à Bédiala | Livraison depuis Daloa — 2CGC",
-      en: "Precast concrete in Bédiala | Delivery from Daloa — 2CGC",
     },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Bédiala",
@@ -554,10 +490,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville de la Marahoué au nord de Bouaflé, à 100 km de Daloa.",
       en: "Marahoué town north of Bouaflé, 100 km from Daloa.",
     },
-    metaTitle: {
-      fr: "Agglos & béton à Zuénoula | 2CGC Daloa",
-      en: "Concrete & blocks in Zuénoula | 2CGC Daloa",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Zuénoula",
       en: "Blocks, floor blocks and pavers delivered to Zuénoula",
@@ -579,10 +511,6 @@ const BRUTES: ZoneBrute[] = [
       fr: "Ville du Worodougou au nord de Séguéla, à 200 km de Daloa.",
       en: "Worodougou town north of Séguéla, 200 km from Daloa.",
     },
-    metaTitle: {
-      fr: "Matériaux béton à Kani | Livraison depuis Daloa — 2CGC",
-      en: "Concrete materials in Kani | Delivery from Daloa — 2CGC",
-    },
     heroTitle: {
       fr: "Agglos, hourdis et pavés livrés à Kani",
       en: "Blocks, floor blocks and pavers delivered to Kani",
@@ -594,7 +522,7 @@ const BRUTES: ZoneBrute[] = [
   },
 ];
 
-export const ZONES: ZoneData[] = BRUTES.map((z) => ({ ...z, metaDescription: metaDescription(z) }));
+export const ZONES: ZoneData[] = BRUTES.map((z) => ({ ...z, metaTitle: metaTitle(z), metaDescription: metaDescription(z) }));
 
 export const getZoneBySlug = (slug: string): ZoneData | undefined => {
   const normalized = slug.toLowerCase().trim();

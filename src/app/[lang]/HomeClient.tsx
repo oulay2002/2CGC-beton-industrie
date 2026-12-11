@@ -442,13 +442,13 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             ))}
           </ul>
 
-          <a
-            href="#villes"
+          <Link
+            href={`/${lang}/zones`}
             className="group mt-8 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#002B5B] underline-offset-4 transition-colors hover:text-[#D97706] hover:underline"
           >
             <span>{dict.zonesToutes}</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </a>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 

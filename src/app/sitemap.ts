@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Ajouter les pages locales (zones géographiques de livraison)
-  const zonePaths = ZONES.map((z) => `/zones/${z.slug}`);
+  const zonePaths = ["/zones", ...ZONES.map((z) => `/zones/${z.slug}`)];
   const allPaths = [...subPaths, ...zonePaths];
 
   const languages = ["fr", "en"] as const;

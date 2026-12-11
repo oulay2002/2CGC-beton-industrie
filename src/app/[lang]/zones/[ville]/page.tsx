@@ -34,7 +34,7 @@ export async function generateMetadata({
 
   if (!zone) {
     return {
-      title: "Zone non trouvée | 2CGC",
+      title: "Zone non trouvée",
     };
   }
 
@@ -140,7 +140,7 @@ export default async function ZonePage({ params }: ZonePageProps) {
       <JsonLdBreadcrumb
         items={[
           { name: locale === "fr" ? "Accueil" : "Home", url: `${siteUrl}/${locale}` },
-          { name: locale === "fr" ? "Zones de livraison" : "Delivery Zones", url: `${siteUrl}/${locale}#zones` },
+          { name: locale === "fr" ? "Zones de livraison" : "Delivery zones", url: `${siteUrl}/${locale}/zones` },
           { name: zone.name, url: `${siteUrl}/${locale}/zones/${zone.slug}` },
         ]}
       />

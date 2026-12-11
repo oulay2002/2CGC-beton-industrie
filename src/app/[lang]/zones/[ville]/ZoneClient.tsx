@@ -121,7 +121,7 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
       <Breadcrumb
         lang={lang}
         items={[
-          { label: t("Zones de livraison", "Delivery zones"), href: `/${lang}#zones` },
+          { label: t("Zones de livraison", "Delivery zones"), href: `/${lang}/zones` },
           { label: zone.name },
         ]}
       />
