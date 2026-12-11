@@ -541,7 +541,7 @@ time {
 }
 .formats-scene > .formats-fond-suivant { opacity: var(--suivant, 0); }
 /* Le voile de nuit, sur la cour : plus dense a gauche sous le texte,
-   plus ouvert a droite et en bas pour laisser lire l'image d'arriere-plan. */
+   ouvert et lumineux sur la droite et le sol pour mettre en valeur la cour. */
 .formats-scene::after {
   content: "";
   position: absolute;
@@ -549,8 +549,9 @@ time {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(7, 22, 43, 0.84) 0%, rgba(7, 22, 43, 0.56) 52%, rgba(7, 22, 43, 0.34) 100%),
-    linear-gradient(180deg, rgba(7, 22, 43, 0.72) 0%, rgba(7, 22, 43, 0.25) 45%, rgba(7, 22, 43, 0.45) 100%);
+    radial-gradient(680px circle at 72% 58%, rgba(255, 215, 0, 0.14), transparent 65%),
+    linear-gradient(90deg, rgba(7, 22, 43, 0.80) 0%, rgba(7, 22, 43, 0.44) 50%, rgba(7, 22, 43, 0.22) 100%),
+    linear-gradient(180deg, rgba(7, 22, 43, 0.65) 0%, rgba(7, 22, 43, 0.18) 48%, rgba(7, 22, 43, 0.32) 100%);
 }
 .formats-scene > * { position: relative; z-index: 2; }
 

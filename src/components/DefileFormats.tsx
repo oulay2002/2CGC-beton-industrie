@@ -17,7 +17,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { ArrowRight, Boxes, Move, Pause, Play } from "lucide-react";
-import { AGGLOS_3D, AGGLOS_CATALOGUE, type GeometrieAgglo } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, type GeometrieAgglo } from "@/lib/catalogue-agglos";
 import {
   cadrage,
   etape,
@@ -25,6 +25,7 @@ import {
   interpolerCotes,
   melangerCouleur,
   ordonnerFormats,
+  photoSol,
   positionSur,
   trajetFini,
   trajetVers,
@@ -50,11 +51,8 @@ function hexVersRgb(hex: string): [number, number, number] {
   ];
 }
 
-const IMAGE_CATALOGUE_PAR_ID = new Map(AGGLOS_CATALOGUE.map((a) => [a.id, a.image]));
-
-/** Image d'arrière-plan exactement synchronisée avec la référence qui tourne en 3D. */
-const photo = (f: GeometrieAgglo) =>
-  `url("${IMAGE_CATALOGUE_PAR_ID.get(f.id) ?? `/images/produits-detoures/agglo-${f.id}.webp`}")`;
+/** Photo réelle de la cour de Daloa, bloc posé à même le sol. */
+const photo = (f: GeometrieAgglo) => `url("${photoSol(f)}")`;
 
 const MQ_REDUIT = "(prefers-reduced-motion: reduce)";
 const abonnerReduit = (cb: () => void) => {
@@ -332,14 +330,14 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       <div className="formats-scene grain">
         <div
           ref={fondA}
-          className="formats-fond scale-105 blur-[1px] brightness-95"
+          className="formats-fond brightness-110"
           aria-hidden="true"
           style={anime ? undefined : { backgroundImage: photo(format) }}
         />
         {anime && (
           <div
             ref={fondB}
-            className="formats-fond formats-fond-suivant scale-105 blur-[1px] brightness-95"
+            className="formats-fond formats-fond-suivant brightness-110"
             aria-hidden="true"
           />
         )}
