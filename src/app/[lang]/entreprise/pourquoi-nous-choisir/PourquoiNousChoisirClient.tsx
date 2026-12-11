@@ -1,8 +1,20 @@
 "use client";
 
+// Pourquoi nous choisir : six raisons, chacune verifiable ailleurs sur le
+// site ou dans le catalogue PDF. La version precedente promettait un
+// compactage « robotise », du ciment CPJ 42.5, un pesage electronique et des
+// livraisons « dans toutes les regions de Cote d'Ivoire » ; rien de tout cela
+// n'etait verifiable. Les chiffres viennent des modules catalogue, livraisons
+// et entreprise-info : un prix change ici quand il change partout.
+
 import Link from "next/link";
 import type { Locale } from "@/lib/dictionaries";
-import { Award, Calculator, Cog, FileText, FlaskConical, Gem, Phone, Timer, Trophy, Truck } from 'lucide-react';
+import { Calculator, Cog, FileText, Gem, LayoutGrid, Phone, Timer, Truck } from "lucide-react";
+import { AGGLOS_CATALOGUE, analyserCotes } from "@/lib/catalogue-agglos";
+import { HOURDIS_CATALOGUE, PRIX_HOURDIS } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE, PRIX_PAVES } from "@/lib/catalogue-paves";
+import { LIVRAISONS } from "@/lib/livraisons";
+import ENTREPRISE_INFO from "@/lib/entreprise-info";
 
 interface PourquoiNousChoisirClientProps {
   lang: Locale;
@@ -10,8 +22,28 @@ interface PourquoiNousChoisirClientProps {
 
 export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirClientProps) {
   const isEn = lang === "en";
+  const n = (v: number) => v.toLocaleString(isEn ? "en-US" : "fr-FR");
 
-  const atoutsTechniques = [
+  const prixAgglos = AGGLOS_CATALOGUE.map((a) => a.prix);
+  const cotes = analyserCotes(AGGLOS_CATALOGUE[0].specs.dimensions);
+  const epaisseurs = [...new Set(AGGLOS_CATALOGUE.map((a) => analyserCotes(a.specs.dimensions)?.epaisseurMm ?? 0))]
+    .filter(Boolean)
+    .sort((a, b) => a - b)
+    .map((mm) => mm / 10);
+  const proche = LIVRAISONS.find((l) => l.id === "zone_proche");
+  const abidjan = LIVRAISONS.find((l) => l.id === "abidjan");
+  const anneeRccm = ENTREPRISE_INFO.rccm.match(/\b(20\d\d)\b/)?.[1] ?? "2013";
+  const telephone = ENTREPRISE_INFO.telephone1.replace("+225 ", "");
+
+  const raisons = [
+    {
+      Icone: Cog,
+      titre: isEn ? "Pressed and vibrated, not hand-moulded" : "Pressés et vibrés, pas moulés à la main",
+      description: isEn
+        ? `Every block comes out of the same vibrating press, in the same mould: ${cotes?.longueurMm} × ${cotes?.hauteurMm} mm faces in ${epaisseurs.join(", ")} cm thicknesses.`
+        : `Chaque agglo sort de la même presse vibrante, dans le même moule : des faces de ${cotes?.longueurMm} × ${cotes?.hauteurMm} mm, en ${epaisseurs.join(", ")} cm d’épaisseur.`,
+      tag: isEn ? "Manufacturing" : "Fabrication",
+    },
     {
       Icone: Gem,
       titre: isEn ? "Constant mix, batch after batch" : "Dosage constant, d’une gâchée à l’autre",
@@ -21,212 +53,191 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
       tag: isEn ? "Manufacturing" : "Fabrication",
     },
     {
-      Icone: Cog,
-      titre: isEn ? "High-Pressure Hydraulic Press" : "Presse Industrielle Haute Pression",
-      description: isEn
-        ? "Robotic hydraulic compaction eliminating air pockets and microcracks. Razor-sharp, regular edges save significant time and mortar during wall elevation."
-        : "Compactage hydraulique robotisé éliminant les poches d'air et les microfissures. Les arêtes sont parfaitement nettes et régulières pour un gain de temps au montage.",
-      tag: isEn ? "Technology" : "Technologie",
-    },
-    {
-      Icone: FlaskConical,
-      titre: isEn ? "Selected & Screened Aggregates" : "Agrégats Sélectionnés & Tamisés",
-      description: isEn
-        ? "Washed river sand and calibrated gravels free of organic matter. Optimized batching formulation with high-grade CPJ 42.5 Portland cement."
-        : "Sables de rivière lavés et graviers calibrés sans matières organiques. Formulation optimisée avec ciment Portland de haute qualité CPJ 42.5.",
-      tag: isEn ? "Raw Materials" : "Matières premières",
-    },
-    {
       Icone: Timer,
-      titre: isEn ? "Controlled Curing & Drying" : "Cure & Séchage Contrôlés",
+      titre: isEn ? "Dried at the plant before delivery" : "Séchés à l’usine avant la livraison",
       description: isEn
-        ? "Sheltered watering and maturation process preventing rapid desiccation under the Ivorian tropical climate and maximizing ultimate structural strength."
-        : "Processus d'arrosage et de maturation sous abri pour éviter la dessiccation rapide sous le climat ivoirien et maximiser la résistance finale du matériau.",
-      tag: isEn ? "Continuous Quality" : "Qualité continue",
+        ? "Blocks cure at the plant, not on your site: the pallets that arrive are ready to lay."
+        : "Les blocs sèchent à l’usine, pas sur votre chantier : les palettes qui arrivent sont prêtes à poser.",
+      tag: isEn ? "Manufacturing" : "Fabrication",
+    },
+    {
+      Icone: LayoutGrid,
+      titre: isEn ? "One catalogue, with every dimension" : "Un catalogue, toutes les cotes",
+      description: isEn
+        ? `${AGGLOS_CATALOGUE.length} block formats (hollow, solid, double-cell), ${HOURDIS_CATALOGUE.length} floor blocks and ${PAVES_CATALOGUE.length} paver shapes in 6 or 8 cm, each with its dimensions, weight and price.`
+        : `${AGGLOS_CATALOGUE.length} formats d’agglos (creux, pleins, double alvéoles), ${HOURDIS_CATALOGUE.length} hourdis et ${PAVES_CATALOGUE.length} formes de pavés en 6 ou 8 cm, chacun avec ses cotes, son poids et son prix.`,
+      tag: isEn ? "Range" : "Gamme",
     },
     {
       Icone: Truck,
-      titre: isEn ? "Turnkey Site Delivery" : "Livraison Chantier Clé en Main",
+      titre: isEn ? "15 t truck, unloading included" : "Camion de 15 t, déchargement compris",
       description: isEn
-        ? "Operational truck fleet 6 days a week delivering directly to construction sites in Daloa and across Ivory Coast with careful crane unloading."
-        : "Flotte de camions opérationnelle 6j/7 pour livrer directement sur vos chantiers à Daloa et dans toutes les régions de Côte d'Ivoire avec déchargement soigné.",
-      tag: isEn ? "Logistics" : "Logistique",
+        ? `The crane truck sets the pallets down on site. Transport is priced per truck: free in Daloa and its outskirts, ${n(proche?.tarifParCamion ?? 0)} FCFA to Issia or Vavoua, ${n(abidjan?.tarifParCamion ?? 0)} FCFA to Abidjan. Pickup at the plant is possible.`
+        : `Le camion-grue pose les palettes sur le chantier. Le transport se compte par camion : offert à Daloa et sa périphérie, ${n(proche?.tarifParCamion ?? 0)} FCFA vers Issia ou Vavoua, ${n(abidjan?.tarifParCamion ?? 0)} FCFA jusqu’à Abidjan. Retrait à l’usine possible.`,
+      tag: isEn ? "Delivery" : "Livraison",
     },
     {
       Icone: FileText,
-      titre: isEn ? "Tax Compliance & 18% VAT" : "Transparence Fiscale & TVA 18%",
+      titre: isEn ? "Invoices with 18% VAT, delivery slip" : "Factures avec TVA 18 %, bordereau de livraison",
       description: isEn
-        ? "Company officially registered in the Daloa RCCM, providing valid proformas and invoices with 18% VAT for easy accounting recovery by construction firms."
-        : "Entreprise enregistrée au RCCM de Daloa, factures en règle avec mention de la TVA à 18% pour la récupération comptable des entreprises de BTP.",
-      tag: isEn ? "Legal Compliance" : "Conformité légale",
+        ? `Company registered with the Daloa trade register since ${anneeRccm} (RCCM ${ENTREPRISE_INFO.rccm}): invoices carry recoverable 18% VAT, and a delivery slip is handed over at unloading.`
+        : `Entreprise inscrite au registre du commerce de Daloa depuis ${anneeRccm} (RCCM ${ENTREPRISE_INFO.rccm}) : factures avec TVA 18 % récupérable, bordereau de livraison remis au déchargement.`,
+      tag: isEn ? "Paperwork" : "Papiers",
     },
   ];
 
-  const comparatif = [
+  const preuves = [
     {
-      critere: isEn ? "Manufacturing" : "Fabrication",
-      cgc: isEn ? "Vibrating press, constant mix, dried before delivery" : "Presse vibrante, dosage constant, séchage avant livraison",
-      artisanal: isEn ? "Hand moulding, variable mix, uncertain drying" : "Moulage manuel, dosage variable, séchage incertain",
+      critere: isEn ? "Formats" : "Formats",
+      fait: isEn
+        ? `${AGGLOS_CATALOGUE.length} blocks · ${HOURDIS_CATALOGUE.length} floor blocks · ${PAVES_CATALOGUE.length} paver shapes`
+        : `${AGGLOS_CATALOGUE.length} agglos · ${HOURDIS_CATALOGUE.length} hourdis · ${PAVES_CATALOGUE.length} formes de pavés`,
+      ou: isEn ? "PDF catalogue" : "Catalogue PDF",
+      href: "/catalogue-produits-2cgc.pdf",
     },
     {
-      critere: isEn ? "Dimensional regularity" : "Régularité des dimensions",
-      cgc: isEn ? "Millimetric tolerance (sharp straight edges)" : "Tolérance millimétrique (arêtes vives et rectilignes)",
-      artisanal: isEn ? "Frequent irregularities (excess mortar consumption)" : "Irrégularités fréquentes (surconsommation de mortier)",
+      critere: isEn ? "Prices (excl. VAT)" : "Prix (HT)",
+      fait: isEn
+        ? `Blocks ${n(Math.min(...prixAgglos))}–${n(Math.max(...prixAgglos))} FCFA · floor blocks ${n(PRIX_HOURDIS.min)}–${n(PRIX_HOURDIS.max)} FCFA · pavers ${n(PRIX_PAVES.nonColore)}–${n(PRIX_PAVES.colore)} FCFA/m²`
+        : `Agglos ${n(Math.min(...prixAgglos))} à ${n(Math.max(...prixAgglos))} FCFA · hourdis ${n(PRIX_HOURDIS.min)} à ${n(PRIX_HOURDIS.max)} FCFA · pavés ${n(PRIX_PAVES.nonColore)} à ${n(PRIX_PAVES.colore)} FCFA/m²`,
+      ou: isEn ? "Online catalogue" : "Catalogue en ligne",
+      href: `/${lang}/catalogue`,
     },
     {
-      critere: isEn ? "Sand quality & cement dosage" : "Qualité du sable & dosage ciment",
-      cgc: isEn ? "Electronic scale batching control" : "Dosage contrôlé par pesage électronique",
-      artisanal: isEn ? "Manual shovel dosing without precision" : "Dosage à la pelle sans contrôle précis",
+      critere: isEn ? "Transport" : "Transport",
+      fait: isEn
+        ? `Per 15 t truck, by zone: free in Daloa, ${n(proche?.tarifParCamion ?? 0)} to ${n(abidjan?.tarifParCamion ?? 0)} FCFA elsewhere, unloading included`
+        : `Par camion de 15 t, selon la zone : offert à Daloa, de ${n(proche?.tarifParCamion ?? 0)} à ${n(abidjan?.tarifParCamion ?? 0)} FCFA ailleurs, déchargement compris`,
+      ou: isEn ? "Online quote" : "Devis en ligne",
+      href: `/${lang}/devis`,
     },
     {
-      critere: isEn ? "Production capacity" : "Capacité de production",
-      cgc: isEn ? "Hydraulic press, permanent stock" : "Presse hydraulique, stock permanent",
-      artisanal: isEn ? "Slow manual output (uncertain delays)" : "Production manuelle lente (délais incertains)",
+      critere: isEn ? "Lead time" : "Délai",
+      fait: isEn ? "Confirmed by the plant in its reply to your quote, never promised on a web page" : "Confirmé par l’usine dans sa réponse au devis, jamais promis sur une page web",
+      ou: isEn ? "Online quote" : "Devis en ligne",
+      href: `/${lang}/devis`,
     },
     {
-      critere: isEn ? "Order tracking & delivery" : "Suivi de commande & livraison",
-      cgc: isEn ? "Dedicated fleet, tracking and official slip" : "Flotte dédiée, tracking et bordereau officiel",
-      artisanal: isEn ? "Informal transport at customer's expense" : "Transport informel à la charge du client",
+      critere: isEn ? "Legal identity" : "Identité légale",
+      fait: `${ENTREPRISE_INFO.raisonSociale} · RCCM ${ENTREPRISE_INFO.rccm} · CC ${ENTREPRISE_INFO.compteContribuable}`,
+      ou: isEn ? "Legal notice" : "Mentions légales",
+      href: "/cgu",
     },
     {
-      critere: isEn ? "Invoicing & Legal compliance" : "Facturation & Conformité",
-      cgc: isEn ? "Delivery slips + Invoices with 18% VAT" : "Bons de livraison + Factures avec TVA 18%",
-      artisanal: isEn ? "Informal receipts without tax validity" : "Reçus informels sans valeur fiscale",
+      critere: isEn ? "The plant" : "L’usine",
+      fait: isEn
+        ? `${ENTREPRISE_INFO.adresseLigne}, Daloa · Mon–Sat 7am–6pm · ${ENTREPRISE_INFO.telephone1}`
+        : `${ENTREPRISE_INFO.adresseLigne}, Daloa · ${ENTREPRISE_INFO.horaires} · ${ENTREPRISE_INFO.telephone1}`,
+      ou: isEn ? "Contact" : "Contact",
+      href: `/${lang}/contact`,
     },
   ];
 
   return (
     <main className="min-h-screen bg-[#F5F5F0]">
-      {/* Hero Premium */}
-      <section className="bg-brand-gradient text-white pt-32 pb-16 px-4 relative overflow-hidden">
+      <section className="bg-brand-gradient text-white pt-10 sm:pt-14 pb-16 px-4 relative overflow-hidden">
         <div className="absolute inset-0 grid-pattern opacity-10" />
         <div className="absolute top-10 right-10 w-96 h-96 bg-[#FFD700]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-6xl mx-auto relative z-10">
           <Link
             href={`/${lang}`}
-            className="inline-flex items-center gap-2 text-[#FFD700] hover:text-yellow-300 text-xs font-bold uppercase tracking-wider mb-6 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 text-[#FFD700] hover:text-yellow-300 text-xs font-bold uppercase tracking-wider mb-4 transition-colors"
           >
-            <span>←</span> {isEn ? "Back to home" : "Retour à l'accueil"}
+            <span aria-hidden="true">←</span> {isEn ? "Back to home" : "Retour à l’accueil"}
           </Link>
 
-          <div className="flex items-center gap-3.5 mb-4">
-            <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-              <img
-                src="/logo-2cgc.png"
-                alt="Logo 2CGC"
-                className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]"
-              />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-[#FFD700]">
-                <Award className="w-3.5 h-3.5" />{isEn ? "Competitive Advantages" : "Les Avantages Compétitifs"}
-              </div>
-              <div className="text-[11px] text-white/60 mt-0.5">
-                {isEn ? "Industrial Standards • Daloa Plant" : "Normes Industrielles • Usine de Daloa"}
-              </div>
-            </div>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
-            {isEn ? "Why Entrust Your Construction Sites " : "Pourquoi Confier vos Chantiers "}
-            <br />
-            <span className="text-[#FFD700]">
-              {isEn ? "to 2CGC CHEICKNA?" : "à 2CGC CHEICKNA ?"}
-            </span>
+          <h1 className="text-balance text-4xl sm:text-5xl md:text-6xl font-black mb-6 tracking-tight leading-tight">
+            {isEn ? "Why entrust your sites " : "Pourquoi confier vos chantiers "}
+            <span className="text-[#FFD700]">{isEn ? "to 2CGC?" : "à 2CGC ?"}</span>
           </h1>
 
-          <p className="text-white/70 text-base sm:text-xl max-w-3xl leading-relaxed">
+          <p className="text-pretty text-white/80 text-base sm:text-xl max-w-3xl leading-relaxed">
             {isEn
-              ? "In construction, the quality of precast elements dictates building longevity. Discover how our industrial standards safeguard your investments and accelerate execution."
-              : "Dans la construction, la qualité du matériau préfabriqué détermine la longévité de l'ouvrage. Découvrez comment notre rigueur industrielle protège vos investissements et accélère vos réalisations."}
+              ? `Not a promise: formats, prices and transport you can check in the catalogue and the online quote, and a plant you can visit in Daloa, open since ${anneeRccm}.`
+              : `Pas de promesse : des formats, des prix et un transport que vous pouvez vérifier dans le catalogue et le devis en ligne, et une usine que vous pouvez visiter à Daloa, en activité depuis ${anneeRccm}.`}
           </p>
         </div>
       </section>
 
       <div className="max-w-6xl mx-auto px-4 py-16 space-y-20">
-        {/* Grille des 6 atouts majeurs */}
-        <section className="space-y-10">
+        <section className="space-y-10" aria-labelledby="raisons-titre">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-xs font-black text-[#002B5B] uppercase tracking-widest bg-[#002B5B]/5 px-3 py-1.5 rounded-full">
-              {isEn ? "Industrial Rigor" : "Exigence Industrielle"}
-            </span>
-            <h2 className="sm:text-4xl font-black text-[#002B5B] tracking-tight mt-3">
-              {isEn ? "6 reasons to choose us" : "6 raisons de nous choisir"}
+            <h2 id="raisons-titre" className="text-balance text-3xl sm:text-4xl font-black text-[#002B5B] tracking-tight">
+              {isEn ? "Six reasons, each one checkable" : "Six raisons, chacune vérifiable"}
             </h2>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {atoutsTechniques.map((atout, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+            {raisons.map((raison) => (
+              <article
+                key={raison.titre}
+                className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-14 h-14 bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 rounded-2xl flex items-center justify-center text-3xl transition-all backdrop-blur-sm">
-                      <atout.Icone className="w-7 h-7 text-[#002B5B]" />
-                    </div>
-                    <span className="text-[11px] font-bold text-[#002B5B] bg-[#002B5B]/10 border border-[#002B5B]/15 px-2.5 py-1 rounded-full uppercase tracking-wider backdrop-blur-sm">
-                      {atout.tag}
-                    </span>
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-14 h-14 bg-[#002B5B]/10 border border-[#002B5B]/15 group-hover:bg-[#FFD700]/25 group-hover:border-[#FFD700]/50 rounded-2xl flex items-center justify-center transition-all">
+                    <raison.Icone className="w-7 h-7 text-[#002B5B]" aria-hidden="true" />
                   </div>
-                  <h3 className="text-xl font-black text-[#002B5B] mb-3 leading-snug">{atout.titre}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{atout.description}</p>
+                  <span className="text-[11px] font-bold text-[#002B5B] bg-[#002B5B]/10 border border-[#002B5B]/15 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                    {raison.tag}
+                  </span>
                 </div>
-              </div>
+                <h3 className="text-balance text-xl font-black text-[#002B5B] mb-3 leading-snug">{raison.titre}</h3>
+                <p className="text-pretty text-[#4B5563] text-sm leading-relaxed">{raison.description}</p>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* Tableau comparatif exclusif */}
-        <section className="bg-white rounded-2xl p-6 sm:p-10 border border-gray-100 shadow-xl overflow-hidden space-y-6">
+        <section className="bg-white rounded-2xl p-6 sm:p-10 border border-gray-100 shadow-xl overflow-hidden space-y-6" aria-labelledby="preuves-titre">
           <div className="border-b border-gray-100 pb-6">
-            <span className="text-xs font-black text-[#002B5B] uppercase tracking-widest bg-[#002B5B]/5 px-3 py-1.5 rounded-full">
-              {isEn ? "Objective Comparison" : "Comparatif Objectif"}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#002B5B] tracking-tight mt-3">
-              {isEn
-                ? "2CGC vs. Conventional Roadside Artisanal Blocks"
-                : "2CGC face à la fabrication artisanale de bord de route"}
+            <h2 id="preuves-titre" className="text-balance text-2xl sm:text-3xl font-black text-[#002B5B] tracking-tight">
+              {isEn ? "What we claim, and where to check it" : "Ce que nous affirmons, et où le vérifier"}
             </h2>
-            <p className="text-gray-500 text-sm mt-1">
+            <p className="text-pretty text-[#4B5563] text-sm mt-2">
               {isEn
-                ? "Why the apparent discount on artisanal blocks costs more in reality (excess mortar, breakage, and wall cracking)."
-                : "Pourquoi l'économie apparente de briques artisanales coûte plus cher en réalité (surconsommation de ciment de ragréage, casse et fissures)."}
+                ? "Every line below has a page, a document or a register behind it."
+                : "Chaque ligne ci-dessous a une page, un document ou un registre derrière elle."}
             </p>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Sous 768 px, trois colonnes s'ecrasent : la meme matiere en liste. */}
+          <ul className="md:hidden divide-y divide-gray-100">
+            {preuves.map((p) => (
+              <li key={p.critere} className="py-4 space-y-1.5">
+                <div className="text-xs font-black uppercase tracking-wider text-[#002B5B]">{p.critere}</div>
+                <p className="text-pretty text-sm text-[#1F2937] tabular-nums">{p.fait}</p>
+                <Link
+                  href={p.href}
+                  className="inline-flex min-h-[44px] items-center text-sm font-bold text-[#002B5B] underline decoration-[#FFD700] decoration-2 underline-offset-4 hover:decoration-[#002B5B]"
+                >
+                  {isEn ? "Check it: " : "Vérifier : "}{p.ou}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden md:block">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b-2 border-gray-100 text-xs font-black uppercase tracking-wider">
-                  <th className="py-4 px-4 text-gray-500 w-1/3">
-                    {isEn ? "Selection Criterion" : "Critère de sélection"}
-                  </th>
-                  <th className="py-4 px-4 text-[#002B5B] bg-[#FFD700]/10 rounded-t-xl w-1/3">
-                    <span className="flex items-center gap-1.5 text-sm font-black">
-                      <Trophy className="w-4 h-4" /> {isEn ? "2CGC Industrial Production" : "Production Industrielle 2CGC"}
-                    </span>
-                  </th>
-                  <th className="py-4 px-4 text-gray-400 w-1/3">
-                    {isEn ? "Standard Artisanal Blocks" : "Fabrication artisanale classique"}
-                  </th>
+                  <th scope="col" className="py-4 px-4 text-[#4B5563] w-1/5">{isEn ? "Criterion" : "Critère"}</th>
+                  <th scope="col" className="py-4 px-4 text-[#002B5B] bg-[#FFD700]/10 rounded-t-xl">{isEn ? "At 2CGC" : "Chez 2CGC"}</th>
+                  <th scope="col" className="py-4 px-4 text-[#4B5563] w-1/5">{isEn ? "Check it" : "Où le vérifier"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {comparatif.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-4 px-4 font-bold text-[#002B5B]">{item.critere}</td>
-                    <td className="py-4 px-4 font-semibold text-emerald-800 bg-[#FFD700]/5">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="text-emerald-600 font-bold">✓</span> {item.cgc}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 text-gray-500">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="text-red-400">✗</span> {item.artisanal}
-                      </span>
+                {preuves.map((p) => (
+                  <tr key={p.critere} className="hover:bg-gray-50 transition-colors">
+                    <th scope="row" className="py-4 px-4 font-bold text-[#002B5B] align-top">{p.critere}</th>
+                    <td className="py-4 px-4 text-[#1F2937] bg-[#FFD700]/5 tabular-nums align-top">{p.fait}</td>
+                    <td className="py-4 px-4 align-top">
+                      <Link
+                        href={p.href}
+                        className="inline-flex min-h-[44px] items-center font-bold text-[#002B5B] underline decoration-[#FFD700] decoration-2 underline-offset-4 hover:decoration-[#002B5B]"
+                      >
+                        {p.ou}
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -235,38 +246,32 @@ export default function PourquoiNousChoisirClient({ lang }: PourquoiNousChoisirC
           </div>
         </section>
 
-        {/* CTA Devis & Contact */}
         <section className="bg-[#002B5B] rounded-2xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden text-center sm:text-left">
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="space-y-3 max-w-xl">
-              <span className="text-xs font-bold text-[#FFD700] uppercase tracking-widest">
-                {isEn ? "Next Step" : "Passez à l'étape suivante"}
-              </span>
-              <h2 className="text-3xl font-black text-white">
-                {isEn
-                  ? "Ready to secure the supply for your construction site?"
-                  : "Prêt à sécuriser l'approvisionnement de votre chantier ?"}
+              <h2 className="text-balance text-3xl font-black text-white">
+                {isEn ? "Ready to price your site?" : "Prêt à chiffrer votre chantier ?"}
               </h2>
-              <p className="text-white/70 text-sm leading-relaxed">
+              <p className="text-pretty text-white/80 text-sm leading-relaxed">
                 {isEn
-                  ? "Request a quote online or contact our management directly."
-                  : "Demandez un devis en ligne ou contactez directement nos dirigeants."}
+                  ? `The online quote shows catalogue prices and transport per truck; the plant confirms. Or call ${telephone}.`
+                  : `Le devis en ligne affiche les prix catalogue et le transport par camion ; l’usine confirme. Ou appelez le ${telephone}.`}
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0 w-full sm:w-auto">
               <Link
                 href={`/${lang}/devis`}
-                className="bg-brand-gold text-[#002B5B] px-8 py-4 rounded-2xl font-black text-sm text-center shadow-xl hover:shadow-[#FFD700]/30 hover:-translate-y-0.5 transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-brand-gold text-[#002B5B] px-8 py-4 rounded-2xl font-black text-sm shadow-xl hover:shadow-[#FFD700]/30 hover:-translate-y-0.5 transition-all"
               >
-                <Calculator className="w-4 h-4" />{isEn ? "Get my online quotation" : "Obtenir mon devis en ligne"}
+                <Calculator className="w-4 h-4" aria-hidden="true" />{isEn ? "Get my online quote" : "Obtenir mon devis en ligne"}
               </Link>
-              <Link
-                href={`/${lang}/contact`}
-                className="border-2 border-white/30 hover:bg-white/10 text-white px-6 py-4 rounded-2xl font-bold text-sm text-center transition-colors"
+              <a
+                href={`tel:${ENTREPRISE_INFO.telephone1.replace(/\s/g, "")}`}
+                className="inline-flex items-center justify-center gap-2 border-2 border-white/30 hover:bg-white/10 text-white px-6 py-4 rounded-2xl font-bold text-sm transition-colors"
               >
-                <Phone className="w-4 h-4" />{isEn ? "Contact our team" : "Contacter nos équipes"}
-              </Link>
+                <Phone className="w-4 h-4" aria-hidden="true" />{isEn ? "Call the plant" : "Appeler l’usine"}
+              </a>
             </div>
           </div>
         </section>
