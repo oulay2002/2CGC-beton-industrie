@@ -32,6 +32,9 @@ export async function POST(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Authentification requise.' }, { status: 401 });
   }
+  if (session.mdp) {
+    return NextResponse.json({ error: 'Changement de mot de passe requis avant tout acces.' }, { status: 403 });
+  }
 
   let body: { commandes?: Commande[] };
   try {
@@ -69,6 +72,144 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const ids = commandes.map((c) => texte(c.id, 40)).filter(Boolean);
+  if (ids.length === 0) {
+    return NextResponse.json({ error: 'Identifiant de commande requis.' }, { status: 400 });
+  }
+
+  // Cloisonnement strict par role :
+  // - Un client ne peut QUE creer une nouvelle commande (jamais ecraser un ID
+  //   existant, meme le sien, ni falsifier le statut, le chauffeur ou le total).
+  // - Un chauffeur ne peut QUE mettre a jour le statut de livraison, la date
+  //   effective et la signature d'une commande qui lui est deja affectee.
+  if (session.role === 'client') {
+    const { data: existantes, error: errExist } = await admin
+      .from('commandes')
+      .select('id')
+      .in('id', ids);
+
+    if (errExist) {
+      console.error('[api/commandes] verification id client', errExist.message);
+      return NextResponse.json({ error: 'Echec de l enregistrement des commandes.' }, { status: 500 });
+    }
+    if (existantes && existantes.length > 0) {
+      return NextResponse.json(
+        { error: 'Modification interdite : une commande avec cet identifiant existe deja.' },
+        { status: 409 }
+      );
+    }
+
+    const lignesClient = [];
+    for (const c of commandes) {
+      const id = texte(c.id, 40);
+      if (!id) continue;
+      if (!Array.isArray(c.articles) || c.articles.length === 0) {
+        return NextResponse.json({ error: 'Une commande doit contenir au moins un article.' }, { status: 400 });
+      }
+      let totalHT = 0;
+      for (const a of c.articles.slice(0, 100)) {
+        const q = Math.round(Number(a.quantite));
+        const p = Number(a.prix);
+        if (!Number.isFinite(q) || q <= 0 || q > 1_000_000 || !Number.isFinite(p) || p <= 0 || p > 10_000_000) {
+          return NextResponse.json({ error: 'Quantite ou prix article invalide.' }, { status: 400 });
+        }
+        totalHT += q * p;
+      }
+      const totalTTC = Math.round(totalHT * 1.18);
+
+      lignesClient.push({
+        id,
+        date: new Date().toISOString().split('T')[0],
+        statut: 'nouvelle',
+        statut_production: 'a_preparer',
+        total: totalTTC,
+        client_nom: texte(c.client?.nom) || session.nom || '',
+        client_entreprise: texte(c.client?.entreprise),
+        client_email: session.email.toLowerCase(),
+        client_telephone: texte(c.client?.telephone, 40),
+        client_adresse: texte(c.client?.adresse, 400),
+        chauffeur: null,
+        chauffeur_email: null,
+        signature: null,
+        date_livraison_effective: null,
+      });
+    }
+
+    const { error: errIns } = await admin.from('commandes').insert(lignesClient);
+    if (errIns) {
+      console.error('[api/commandes] insert client', errIns.message);
+      return NextResponse.json({ error: 'Echec de l enregistrement des commandes.' }, { status: 500 });
+    }
+
+    for (const cmd of commandes) {
+      const id = texte(cmd.id, 40);
+      if (!id || !Array.isArray(cmd.articles) || cmd.articles.length === 0) continue;
+      const { error: errArt } = await admin.from('commande_articles').insert(
+        cmd.articles.slice(0, 100).map((a) => ({
+          commande_id: id,
+          produit_id: texte(a.produitId, 40) || null,
+          nom: texte(a.nom),
+          quantite: Math.round(Number(a.quantite)),
+          prix: Number(a.prix),
+        }))
+      );
+      if (errArt) console.error('[api/commandes] articles client', id, errArt.message);
+    }
+
+    return NextResponse.json({ success: true, enregistrees: lignesClient.length });
+  }
+
+  if (session.role === 'chauffeur') {
+    const { data: existantes, error: errExist } = await admin
+      .from('commandes')
+      .select('id, chauffeur, chauffeur_email')
+      .in('id', ids);
+
+    if (errExist) {
+      console.error('[api/commandes] verification chauffeur', errExist.message);
+      return NextResponse.json({ error: 'Echec de la mise a jour.' }, { status: 500 });
+    }
+
+    const parId = new Map((existantes ?? []).map((e) => [e.id, e]));
+    const emailChauffeur = session.email.toLowerCase();
+    let maj = 0;
+
+    for (const c of commandes) {
+      const id = texte(c.id, 40);
+      const existante = parId.get(id);
+      if (!existante) {
+        return NextResponse.json({ error: 'Commande introuvable.' }, { status: 404 });
+      }
+      const affectee =
+        (existante.chauffeur_email ?? '').toLowerCase() === emailChauffeur ||
+        (!existante.chauffeur_email && existante.chauffeur === session.nom);
+      if (!affectee) {
+        return NextResponse.json({ error: 'Livraison non affectee a ce chauffeur.' }, { status: 403 });
+      }
+
+      const statutAutorise = c.statut === 'en_cours' || c.statut === 'livree' ? c.statut : undefined;
+      const champs: Record<string, unknown> = {};
+      if (statutAutorise) champs.statut = statutAutorise;
+      if (typeof c.signature === 'string' && c.signature.startsWith('data:image/') && c.signature.length <= 400_000) {
+        champs.signature = c.signature;
+      }
+      if (typeof c.dateLivraisonEffective === 'string' && c.dateLivraisonEffective.length <= 40) {
+        champs.date_livraison_effective = c.dateLivraisonEffective;
+      }
+      if (Object.keys(champs).length === 0) continue;
+
+      const { error: errUpd } = await admin.from('commandes').update(champs).eq('id', id);
+      if (errUpd) {
+        console.error('[api/commandes] update chauffeur', id, errUpd.message);
+        return NextResponse.json({ error: 'Echec de la mise a jour.' }, { status: 500 });
+      }
+      maj += 1;
+    }
+
+    return NextResponse.json({ success: true, enregistrees: maj });
+  }
+
+  // Dirigeant et chef_usine : gestion complete du carnet de commandes.
   const lignes = commandes
     .filter((c) => texte(c.id))
     .map((c) => ({
@@ -124,6 +265,9 @@ export async function GET(req: NextRequest) {
   const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session) {
     return NextResponse.json({ error: 'Authentification requise.' }, { status: 401 });
+  }
+  if (session.mdp) {
+    return NextResponse.json({ error: 'Changement de mot de passe requis avant tout acces.' }, { status: 403 });
   }
 
   const admin = getAdminClient();

@@ -17,7 +17,7 @@
 //    mises en cache. Elles contiennent des données clients et pouvaient être
 //    resservies après déconnexion.
 
-const CACHE_NAME = '2cgc-pwa-v3';
+const CACHE_NAME = '2cgc-pwa-v4';
 
 // Uniquement des ressources statiques servies directement, sans redirection.
 // Les pages publiques sont mises en cache à la volée, à la navigation.
@@ -26,7 +26,7 @@ const PRECACHE_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
   '/favicon-32x32.png',
-  '/logo-2cgc.jpg',
+  '/logo-2cgc.png',
 ];
 
 // Espaces authentifiés : jamais mis en cache.

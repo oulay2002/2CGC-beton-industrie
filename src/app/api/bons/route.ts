@@ -14,7 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const ROLES_EMISSION = ['dirigeant', 'chef_usine'];
@@ -31,7 +31,7 @@ const texte = (v: unknown, max = 200) =>
 
 /** GET /api/bons?commande=CMD-xxx — archive, filtrable par commande. */
 export async function GET(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session) {
     return NextResponse.json({ error: 'Authentification requise.' }, { status: 401 });
   }
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Trop de requetes.' }, { status: 429 });
   }
 
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session || !ROLES_EMISSION.includes(session.role)) {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }
@@ -197,7 +197,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Trop de requetes.' }, { status: 429 });
   }
 
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session || !['chauffeur', 'chef_usine', 'dirigeant'].includes(session.role)) {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }

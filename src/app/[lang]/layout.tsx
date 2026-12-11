@@ -11,6 +11,8 @@ import SyncLang from "@/components/SyncLang";
 import JsonLd from "@/components/JsonLd";
 import ReviewPrompt from "@/components/ReviewPrompt";
 import Revelateur from "@/components/Revelateur";
+import ConsentBanner from "@/components/ConsentBanner";
+import ScrollProgress from "@/components/ScrollProgress";
 import { locales, type Locale, getDictionary, hasLocale } from "@/lib/dictionaries";
 
 export async function generateMetadata({
@@ -155,6 +157,7 @@ export default async function LangLayout({
     <AuthProvider>
       <JsonLd lang={locale} />
       <SyncLang lang={locale} />
+      <ScrollProgress />
       {/* Premier element focalisable de la page : au clavier, un Tab puis
           Entree saute la barre de navigation et ses menus. */}
       <a
@@ -175,6 +178,7 @@ export default async function LangLayout({
       </div>
       <ChatBot />
       <ReviewPrompt delayMs={45000} />
+      <ConsentBanner lang={locale} />
       <MobileBottomNav />
       <PwaRegister />
       <AnalyticsScripts />

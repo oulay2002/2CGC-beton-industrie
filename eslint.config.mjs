@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Service worker : script navigateur hors TypeScript, servi tel quel.
     "public/sw.js",
+    "scratch/**",
   ]),
   {
     rules: {

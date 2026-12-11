@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { traiterMessageWhatsAppEntrant, WhatsAppIncomingMessage } from '@/lib/whatsapp-service';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 
 // Token de vérification configuré dans Meta Developer Portal.
 // Aucun repli en dur : un token publié dans le dépôt ne prouve rien.
@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
     // Chemin « appel direct » : utilisé par le simulateur interne. Ce n'est pas
     // un webhook Meta, il n'est donc pas signé — il exige une session dirigeant.
     if (body.from && body.text) {
-      const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+      const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
       if (session?.role !== 'dirigeant') {
         return NextResponse.json(
           { error: 'Injection directe réservée au simulateur interne authentifié.' },

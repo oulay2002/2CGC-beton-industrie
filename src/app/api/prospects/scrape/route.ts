@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 
 export interface ProspectScrape {
   id: string;
@@ -220,7 +220,7 @@ const BASE_PROSPECTS_BTP: ProspectScrape[] = [
 
 export async function GET(request: NextRequest) {
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  const session = await verifySessionToken(token);
+  const session = await verifyActiveSessionToken(token);
   if (!session || session.role !== 'dirigeant') {
     return NextResponse.json({ error: 'Accès non autorisé. Réservé à la direction.' }, { status: 401 });
   }
@@ -274,7 +274,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  const session = await verifySessionToken(token);
+  const session = await verifyActiveSessionToken(token);
   if (!session || session.role !== 'dirigeant') {
     return NextResponse.json({ error: 'Accès non autorisé. Réservé à la direction.' }, { status: 401 });
   }

@@ -3,13 +3,13 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const ROLES_PRODUCTION = ['dirigeant', 'chef_usine'];
 
 export async function GET(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session || !ROLES_PRODUCTION.includes(session.role)) {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }
@@ -45,7 +45,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Trop de requetes.' }, { status: 429 });
   }
 
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (!session || !ROLES_PRODUCTION.includes(session.role)) {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }

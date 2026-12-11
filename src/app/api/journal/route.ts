@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const STATUTS = ['success', 'pending_approval', 'failed'];
@@ -18,7 +18,7 @@ const texte = (v: unknown, max = 400) =>
   typeof v === 'string' ? v.trim().slice(0, max) : '';
 
 async function exigerDirigeant(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   return session?.role === 'dirigeant' ? session : null;
 }
 

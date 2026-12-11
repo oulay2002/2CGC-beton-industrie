@@ -6,7 +6,7 @@
 // par le cookie de session.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const N8N_WEBHOOK_URL = process.env.N8N_WEBHOOK_URL;
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Trop de relances. Veuillez patienter.' }, { status: 429 });
   }
 
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (session?.role !== 'dirigeant') {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }

@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminClient } from '@/lib/supabase/admin';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { deciderEcritureProfil, exigerChangementMotDePasse } from '@/lib/autorisation-profil';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { hacherMotDePasse, motifRejetMotDePasse } from '@/lib/password';
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Trop de requetes.' }, { status: 429 });
   }
 
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
 
   let body: ProfilPayload;
   try {
@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
  * a aucun compte : aucun chauffeur ne voyait jamais ses livraisons.
  */
 export async function GET(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   const roleDemande = req.nextUrl.searchParams.get('role');
   const estDirigeant = session?.role === 'dirigeant';
   const listeChauffeurs = roleDemande === 'chauffeur' && session?.role === 'chef_usine';
@@ -223,7 +223,7 @@ export async function GET(req: NextRequest) {
  * DELETE /api/profiles?email=... — supprime un profil. Reserve au dirigeant.
  */
 export async function DELETE(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   if (session?.role !== 'dirigeant') {
     return NextResponse.json({ error: 'Acces non autorise.' }, { status: 403 });
   }

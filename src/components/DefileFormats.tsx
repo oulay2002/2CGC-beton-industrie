@@ -1,95 +1,37 @@
 "use client";
 
-// src/components/DefileFormats.tsx — Les formats du catalogue, l'un apres l'autre.
+// src/components/DefileFormats.tsx — Les formats du catalogue, en photos réelles.
 //
-// Sous le hero, un seul bloc en volume, au centre, passe en revue les dix
-// formats d'agglos de lui-meme : toutes les quelques secondes, il change de
-// cotes, d'alveoles et de teinte pour devenir le suivant, et sa fiche change
-// avec lui — nom, cotes, poids, prix, usage. Derriere lui, sous un voile de
-// nuit, une photo de la cour ou un bloc reel de la meme famille est pose au
-// sol ; elle change avec le format, fondue dans la suivante au passage.
-// Un rail liste les formats et permet d'y aller d'un clic ; le defile
-// reprend ensuite tout seul.
-//
-// Le bloc est un volume CSS en millimetres, habille de faces tirees d'une
-// photo reelle de la cour (scripts/redresser-faces.py) et teintees de la
-// couleur relevee sur chaque reference. L'ordre des formats, le rythme du
-// defile et la camera viennent de `defile-formats` ; ce composant ne fait
-// que les montrer, image par image, et seulement quand la section est a
-// l'ecran. Sans script, ou si le visiteur a demande moins d'animation, rien
-// ne bouge : le rail choisit le format, et le bloc se pose.
+// Sous le hero, chaque format d'agglo du catalogue défile en photo réelle
+// détourée (issues du catalogue de l'usine de Daloa), posée au-dessus de la
+// cour de nuit. Le visiteur peut incliner et inspecter la photo au pointeur
+// ou au toucher sans jamais faire disparaître une face, ou choisir directement
+// un format dans le rail.
 
 import Link from "next/link";
 import {
-  memo,
   useCallback,
   useEffect,
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
-  type RefObject,
 } from "react";
 import { ArrowRight, Boxes, Pause, Play } from "lucide-react";
-import { AGGLOS_3D, type GeometrieAgglo, type TeinteBeton } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, type GeometrieAgglo } from "@/lib/catalogue-agglos";
 import {
-  cadrage,
-  etape,
-  formatAffiche,
-  interpolerCotes,
-  melangerCouleur,
   ordonnerFormats,
   photoSol,
-  positionSur,
-  trajetFini,
-  trajetVers,
   DUREE_TENUE_MS,
   REPIT_APRES_CHOIX_MS,
-  type Cadrage,
-  type Cotes,
-  type Trajet,
 } from "@/lib/defile-formats";
 import type { Locale } from "@/lib/dictionaries";
 
 const FORMATS = ordonnerFormats(AGGLOS_3D);
 const N = FORMATS.length;
-const FACES = "/images/produits-detoures/faces";
-/** La camera quand rien ne bouge. */
-const CAMERA_FIXE: Cadrage = { rx: -15, ry: 24 };
 
-/** Une longueur en millimetres de bloc, dans l'unite du cadre. */
-const mm = (n: number) => `calc(var(--u) * ${Number(n.toFixed(1))})`;
-
-function textureDessus(f: GeometrieAgglo): string {
-  const nom =
-    f.type === "double"
-      ? "dessus-double"
-      : f.type === "plein"
-        ? "dessus-plein"
-        : `dessus-creux-${f.epaisseurMm}`;
-  return `url("${FACES}/agglo-${nom}.webp")`;
-}
-
-const photo = (f: GeometrieAgglo) => `url("${photoSol(f)}")`;
-
-/** Les variables CSS qui dessinent un bloc : ses cotes et ses teintes. */
-function variables(c: Cotes, teinte: TeinteBeton): CSSProperties {
-  return {
-    ["--L" as string]: c.longueurMm.toFixed(1),
-    ["--H" as string]: c.hauteurMm.toFixed(1),
-    ["--EP" as string]: c.epaisseurMm.toFixed(1),
-    ["--teinte-dessus" as string]: teinte.dessus,
-    ["--teinte-avant" as string]: teinte.avant,
-    ["--teinte-cote" as string]: teinte.cote,
-  };
-}
-
-/** La camera, et le bloc ramene au centre de la scene. */
-function transformMonde(c: Cotes, cam: Cadrage): string {
-  return (
-    `rotateX(${cam.rx.toFixed(2)}deg) rotateY(${cam.ry.toFixed(2)}deg) ` +
-    `translate3d(${mm(-c.longueurMm / 2)}, ${mm(-c.hauteurMm / 2)}, ${mm(-c.epaisseurMm / 2)})`
-  );
+/** Photo réelle détourée du catalogue pour chaque format d'agglo. */
+function photoProduitCatalogue(f: GeometrieAgglo): string {
+  return `/images/produits-detoures/agglo-${f.id}.webp`;
 }
 
 const MQ_REDUIT = "(prefers-reduced-motion: reduce)";
@@ -118,84 +60,14 @@ interface DefileFormatsProps {
   labels: Labels;
 }
 
-/**
- * Le bloc en volume. Memoise : il ne change que par ses variables CSS, que
- * la boucle du defile ecrit directement ; seules ses cotes ecrites, et la
- * texture du dessus en mode statique, suivent le format affiche.
- */
-const Bloc3D = memo(function Bloc3D({
-  format,
-  anime,
-  cotes,
-  mondeRef,
-  dessusRef,
-  suivantRef,
-}: {
-  format: GeometrieAgglo;
-  anime: boolean;
-  cotes: Labels["cotes"];
-  mondeRef: RefObject<HTMLDivElement | null>;
-  dessusRef: RefObject<HTMLDivElement | null>;
-  suivantRef: RefObject<HTMLDivElement | null>;
-}) {
-  return (
-    <div className="formats-cadre" aria-hidden="true">
-      <div className="formats-camera">
-        <div
-          ref={mondeRef}
-          className="formats-monde"
-          style={anime ? undefined : { transform: transformMonde(format, CAMERA_FIXE) }}
-        >
-          <div className="formats-ombre" />
-          <div className="bloc3d">
-            <div className="bloc3d-face face-avant" />
-            <div
-              ref={dessusRef}
-              className="bloc3d-face face-dessus"
-              style={anime ? undefined : { backgroundImage: textureDessus(format) }}
-            />
-            <div ref={suivantRef} className="bloc3d-face face-dessus face-dessus-suivant" />
-            <div className="bloc3d-face face-bout" />
-
-            {/* Les cotes, posees sur les aretes. */}
-            <div className="formats-cote3d cote-l">
-              <span className="formats-cote">
-                {cotes.longueur} {format.longueurMm} mm
-              </span>
-            </div>
-            <div className="formats-cote3d cote-h">
-              <span className="formats-cote">
-                {cotes.hauteur} {format.hauteurMm} mm
-              </span>
-            </div>
-            <div className="formats-cote3d cote-e" />
-            <div className="formats-cote3d cote-e-etiquette">
-              <span className="formats-cote">
-                {cotes.epaisseur} {format.epaisseurMm} mm
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-});
-
 export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   const section = useRef<HTMLElement>(null);
-  const monde = useRef<HTMLDivElement>(null);
-  const dessus = useRef<HTMLDivElement>(null);
-  const suivant = useRef<HTMLDivElement>(null);
-  const fondA = useRef<HTMLDivElement>(null);
-  const fondB = useRef<HTMLDivElement>(null);
-  /** Le trajet en cours, partage avec le rail, qui en donne de nouveaux. */
-  const trajet = useRef<Trajet>({ depart: 0, arrivee: 0, debutMs: 0, dureeMs: 0 });
-  /** Avant cet instant, le defile automatique n'avance pas : on a choisi. */
+  const sceneRef = useRef<HTMLDivElement>(null);
   const repitJusqua = useRef(0);
-  /** Le visiteur a demande l'arret : le bloc finit son trajet et reste la. */
   const enPauseRef = useRef(false);
   const [enPause, setEnPause] = useState(false);
   const [affiche, setAffiche] = useState(0);
+  const [inclinaison, setInclinaison] = useState({ rx: 0, ry: 0 });
 
   const montee = useSyncExternalStore(abonnerRien, () => true, () => false);
   const reduit = useSyncExternalStore(
@@ -205,119 +77,61 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
   );
   const anime = montee && !reduit;
 
+  // Défilement automatique uniquement lorsque la section est visible à l'écran
   useEffect(() => {
     if (!anime) return;
     const el = section.current;
-    const scene = monde.current;
-    const faceA = dessus.current;
-    const faceB = suivant.current;
-    const photoA = fondA.current;
-    const photoB = fondB.current;
-    if (!el || !scene || !faceA || !faceB || !photoA || !photoB) return;
+    if (!el) return;
 
-    let raf = 0;
     let visible = false;
-    let dernierAffiche = -1;
-    let texturesPosees = "";
-    /** L'instant ou le bloc s'est pose sur son format : la tenue court depuis. */
-    let poseDepuis = performance.now();
-
-    const appliquer = (position: number, maintenant: number) => {
-      const e = etape(position, N);
-      const a = FORMATS[e.index];
-      const b = FORMATS[e.suivant];
-      const c = interpolerCotes(a, b, e.t);
-      const vars = variables(c, {
-        dessus: melangerCouleur(a.teinte.dessus, b.teinte.dessus, e.t),
-        avant: melangerCouleur(a.teinte.avant, b.teinte.avant, e.t),
-        cote: melangerCouleur(a.teinte.cote, b.teinte.cote, e.t),
-      }) as Record<string, string>;
-      for (const [nom, valeur] of Object.entries(vars)) el.style.setProperty(nom, valeur);
-      el.style.setProperty("--suivant", e.t.toFixed(3));
-      // Les textures du dessus et les photos de la cour ne changent qu'au
-      // changement de format.
-      const cle = `${a.id}/${b.id}`;
-      if (cle !== texturesPosees) {
-        texturesPosees = cle;
-        faceA.style.backgroundImage = textureDessus(a);
-        faceB.style.backgroundImage = textureDessus(b);
-        photoA.style.backgroundImage = photo(a);
-        photoB.style.backgroundImage = photo(b);
-      }
-      scene.style.transform = transformMonde(c, cadrage(maintenant, e.t));
-      const lu = formatAffiche(e);
-      if (lu !== dernierAffiche) {
-        dernierAffiche = lu;
-        setAffiche(lu);
-      }
-    };
-
-    const boucle = (maintenant: number) => {
-      raf = 0;
-      if (!visible) return;
-      let t = trajet.current;
-      if (trajetFini(t, maintenant)) {
-        if (poseDepuis < t.debutMs + t.dureeMs) poseDepuis = t.debutMs + t.dureeMs;
-        // Le format a tenu assez longtemps : au suivant.
-        if (
-          !enPauseRef.current &&
-          maintenant - poseDepuis >= DUREE_TENUE_MS &&
-          maintenant >= repitJusqua.current
-        ) {
-          const prochain = (etape(t.arrivee, N).index + 1) % N;
-          t = trajetVers(t.arrivee, prochain, N, maintenant);
-          trajet.current = t;
-        }
-      }
-      appliquer(positionSur(t, maintenant), maintenant);
-      raf = requestAnimationFrame(boucle);
-    };
-
-    const relancer = () => {
-      if (visible && !document.hidden) {
-        // Au retour, le format en place reprend sa tenue depuis le debut.
-        poseDepuis = performance.now();
-        if (!raf) raf = requestAnimationFrame(boucle);
-      }
-    };
-
-    // Rien ne tourne quand la section n'est pas a l'ecran, ni quand l'onglet
-    // est cache : ni calcul, ni batterie.
     const observateur = new IntersectionObserver(
       ([entree]) => {
         visible = entree.isIntersecting;
-        relancer();
       },
-      { threshold: 0.15 },
+      { threshold: 0.2 },
     );
     observateur.observe(el);
-    document.addEventListener("visibilitychange", relancer);
-    appliquer(positionSur(trajet.current, performance.now()), performance.now());
+
+    const timer = window.setInterval(() => {
+      if (!visible || document.hidden || enPauseRef.current) return;
+      if (performance.now() < repitJusqua.current) return;
+      setAffiche((prev) => (prev + 1) % N);
+    }, DUREE_TENUE_MS);
 
     return () => {
-      cancelAnimationFrame(raf);
+      window.clearInterval(timer);
       observateur.disconnect();
-      document.removeEventListener("visibilitychange", relancer);
     };
   }, [anime]);
 
-  const aller = useCallback(
-    (i: number) => {
-      if (!anime) {
-        setAffiche(i);
-        return;
-      }
-      const maintenant = performance.now();
-      const position = positionSur(trajet.current, maintenant);
-      trajet.current = trajetVers(position, i, N, maintenant);
-      repitJusqua.current = maintenant + REPIT_APRES_CHOIX_MS;
-    },
-    [anime],
-  );
+  const aller = useCallback((i: number) => {
+    setAffiche(i);
+    repitJusqua.current = performance.now() + REPIT_APRES_CHOIX_MS;
+  }, []);
 
   const basculerPause = useCallback(() => {
     enPauseRef.current = !enPauseRef.current;
     setEnPause(enPauseRef.current);
+  }, []);
+
+  // Inclinaison 3D douce au pointeur (bornée à ±14° pour garder 100 % du bloc visible)
+  const survolerBloc = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!anime) return;
+      const box = sceneRef.current?.getBoundingClientRect();
+      if (!box) return;
+      const nx = ((e.clientX - box.left) / box.width - 0.5) * 2;
+      const ny = ((e.clientY - box.top) / box.height - 0.5) * 2;
+      setInclinaison({
+        rx: Math.max(-12, Math.min(12, -ny * 12)),
+        ry: Math.max(-16, Math.min(16, nx * 16)),
+      });
+    },
+    [anime],
+  );
+
+  const reinitialiserInclinaison = useCallback(() => {
+    setInclinaison({ rx: 0, ry: 0 });
   }, []);
 
   const format = FORMATS[affiche];
@@ -332,19 +146,16 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       id="nos-formats"
       aria-labelledby="nos-formats-titre"
       className={`formats-section ${anime ? "formats-anime" : "formats-statique"}`}
-      style={anime ? undefined : variables(format, format.teinte)}
     >
       <div className="formats-scene grain">
-        {/* La cour, derriere : la photo du format en place, et celle du suivant. */}
+        {/* La cour de Daloa en arrière-plan, adaptée à la famille du format */}
         <div
-          ref={fondA}
-          className="formats-fond"
+          className="formats-fond transition-all duration-700"
           aria-hidden="true"
-          style={anime ? undefined : { backgroundImage: photo(format) }}
+          style={{ backgroundImage: `url("${photoSol(format)}")` }}
         />
-        {anime && <div ref={fondB} className="formats-fond formats-fond-suivant" aria-hidden="true" />}
 
-        <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-4 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-20">
+        <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-8 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-20">
           {/* ── La fiche du format en place ── */}
           <div className="relative z-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFD700]/80">
@@ -373,7 +184,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
               <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">{usage}</p>
             </div>
 
-            {/* Le rail : tous les formats, celui en place marque. */}
+            {/* Le rail : tous les formats, celui en place marqué. */}
             <div className="mt-6 flex flex-wrap items-center gap-1.5 lg:mt-8">
               <ol className="formats-rail flex flex-wrap gap-1.5" aria-label={labels.titre}>
                 {FORMATS.map((f, i) => (
@@ -414,7 +225,7 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
                 <span>{labels.ctaCatalogue}</span>
               </Link>
               <Link
-                href={`/${lang}/devis`}
+                href={`/${lang}/devis?produit=${encodeURIComponent(format.id)}`}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-white/25 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-white/60 hover:bg-white/10"
               >
                 <span>{labels.ctaDevis}</span>
@@ -423,16 +234,56 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
             </div>
           </div>
 
-          {/* ── Le bloc, en volume ── */}
-          <div className="relative flex h-full min-h-0 items-center justify-center">
-            <Bloc3D
-              format={format}
-              anime={anime}
-              cotes={labels.cotes}
-              mondeRef={monde}
-              dessusRef={dessus}
-              suivantRef={suivant}
+          {/* ── Photo réelle du catalogue sur scène « Heure bleue » ── */}
+          <div
+            ref={sceneRef}
+            onPointerMove={survolerBloc}
+            onPointerLeave={reinitialiserInclinaison}
+            className="relative flex min-h-[320px] items-center justify-center py-6 sm:min-h-[400px] lg:min-h-[460px]"
+            style={{ perspective: "1100px" }}
+          >
+            {/* Halo projecteur or + ombre au sol */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-10 bottom-8 h-24 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.75)_0%,rgba(255,215,0,0.12)_50%,transparent_75%)] blur-xl"
             />
+
+            <div
+              className="relative flex w-full max-w-[460px] flex-col items-center transition-transform duration-300 ease-out will-change-transform"
+              style={{
+                transform: anime
+                  ? `rotateX(${inclinaison.rx.toFixed(1)}deg) rotateY(${inclinaison.ry.toFixed(1)}deg)`
+                  : undefined,
+                transformStyle: "preserve-3d",
+              }}
+            >
+              {/* Étiquettes de cotes réelles en or */}
+              <div className="mb-4 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] font-bold text-[#FFD700]">
+                <span className="rounded-full border border-[#FFD700]/40 bg-[#07162B]/80 px-2.5 py-1 backdrop-blur-sm">
+                  {labels.cotes.longueur} {format.longueurMm} mm
+                </span>
+                <span className="rounded-full border border-[#FFD700]/40 bg-[#07162B]/80 px-2.5 py-1 backdrop-blur-sm">
+                  {labels.cotes.epaisseur} {format.epaisseurMm} mm
+                </span>
+                <span className="rounded-full border border-[#FFD700]/40 bg-[#07162B]/80 px-2.5 py-1 backdrop-blur-sm">
+                  {labels.cotes.hauteur} {format.hauteurMm} mm
+                </span>
+              </div>
+
+              {/* Photo authentique du catalogue (100 % réelle, zéro face générée) */}
+              <div key={format.id} className="formats-fiche relative flex h-64 w-full items-center justify-center sm:h-72 lg:h-80">
+                <img
+                  src={photoProduitCatalogue(format)}
+                  alt={nom}
+                  className="max-h-full max-w-[90%] object-contain drop-shadow-[0_28px_28px_rgba(0,0,0,0.65)] select-none"
+                  draggable={false}
+                />
+              </div>
+
+              <p className="mt-4 font-mono text-[11px] text-white/55">
+                {lang === "en" ? "Real Daloa plant catalogue photo" : "Photo réelle du catalogue usine de Daloa"}
+              </p>
+            </div>
           </div>
         </div>
       </div>

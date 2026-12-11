@@ -9,7 +9,7 @@ process.env.AUTH_SECRET ??= 'secret-de-test-suffisamment-long-pour-etre-valide-1
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { createSessionToken, verifySessionToken, isSessionSecretConfigured } = await import(
+const { createSessionToken, verifySessionToken, verifyActiveSessionToken, isSessionSecretConfigured } = await import(
   '../src/lib/session.ts'
 );
 
@@ -76,6 +76,15 @@ describe('createSessionToken / verifySessionToken', () => {
 
   test('accepte un jeton encore valide a la seconde pres', async () => {
     const session = await verifySessionToken(await createSessionToken(DIRIGEANT, 5));
+    assert.equal(session?.email, DIRIGEANT.email);
+  });
+
+  test('verifyActiveSessionToken rejette un jeton a mot de passe provisoire', async () => {
+    const provisoire = await createSessionToken({ ...DIRIGEANT, mdp: true });
+    assert.equal(await verifyActiveSessionToken(provisoire), null);
+
+    const actif = await createSessionToken(DIRIGEANT);
+    const session = await verifyActiveSessionToken(actif);
     assert.equal(session?.email, DIRIGEANT.email);
   });
 });

@@ -18,14 +18,24 @@ interface EmailPayload {
   timestamp?: number;    // Anti-soumission instantanée
 }
 
+/** Échappe les caractères actifs en HTML pour empêcher toute injection dans les emails. */
+function e(valeur: unknown): string {
+  return String(valeur ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Templates HTML email brandés 2CGC
-function genererHTML(corps: string, nomDestinataire?: string, htmlContent?: string): string {
+function genererHTML(corps: string, htmlContent?: string): string {
   const content = htmlContent
     ? htmlContent
     : corps
         .split('\n')
         .map(l => l.trim())
-        .map(l => l ? `<p style="margin:0 0 12px 0;color:#374151;line-height:1.6">${l}</p>` : '<br>')
+        .map(l => l ? `<p style="margin:0 0 12px 0;color:#374151;line-height:1.6">${e(l)}</p>` : '<br>')
         .join('');
 
   return `<!DOCTYPE html>
@@ -72,8 +82,8 @@ function genererHTML(corps: string, nomDestinataire?: string, htmlContent?: stri
       </p>
 
       <p style="margin:12px 0 0 0;font-size:11px;color:#D1D5DB">
-        Vous recevez cet email car vous avez interagi avec notre site web.
-        <a href="#" style="color:#D1D5DB">Se désabonner</a>
+        Vous recevez cet email suite à un échange avec 2CGC.
+        <a href="mailto:cheicknaconstruction@gmail.com?subject=D%C3%A9sabonnement" style="color:#9CA3AF">Se désabonner</a>
       </p>
     </div>
   </div>
@@ -94,7 +104,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body: EmailPayload = await request.json();
-    const { to, sujet, corps, html, nomDestinataire, hp, website_url, timestamp } = body;
+    const { to, sujet, corps, html, hp, website_url, timestamp } = body;
 
     // 2. Détection Honeypot (piège à robots : si le champ caché est rempli, rejeter silencieusement)
     if (hp || website_url) {
@@ -121,31 +131,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Adresse email destinataire invalide' }, { status: 400 });
     }
 
-    // 4. Protection contre le relais de spam ouvert (Anti-Open Mail Relay)
-    // Seul un dirigeant authentifié peut envoyer à une adresse quelconque.
-    // Les requêtes anonymes ne peuvent envoyer qu'à l'entreprise ou recevoir un accusé de réception légitime.
+    // 4. Protection stricte contre le relais de spam ouvert (Anti-Open Mail Relay)
+    // Seul un dirigeant authentifié (sans mot de passe provisoire) peut envoyer
+    // à une adresse quelconque ou fournir du HTML personnalisé.
+    // Un appelant anonyme ne peut écrire qu'à l'adresse officielle de l'entreprise.
     const token = request.cookies.get(COOKIE_NAME)?.value;
     const session = await verifySessionToken(token);
-    const isDirigeant = session && session.role === 'dirigeant';
+    const isDirigeant = Boolean(session && session.role === 'dirigeant' && !session.mdp);
 
     const cleanTo = to.trim().toLowerCase();
     const isToCompany = cleanTo === ENTREPRISE_OFFICIAL_EMAIL;
-    const sujetLower = sujet.toLowerCase();
-    const isReceipt =
-      sujetLower.includes('confirmation') ||
-      sujetLower.includes('reçu') ||
-      sujetLower.includes('receipt') ||
-      sujetLower.includes('devis') ||
-      sujetLower.includes('proforma') ||
-      sujetLower.includes('facture') ||
-      sujetLower.includes('bienvenue');
 
-    if (!isDirigeant && !isToCompany && !isReceipt) {
+    if (!isDirigeant && !isToCompany) {
       console.warn(`[Anti-Spam] Tentative d'envoi non autorisé vers : ${to} depuis IP : ${clientIp}`);
       return NextResponse.json({
         error: 'Destination non autorisée. Les messages publics doivent être adressés au service client officiel.',
       }, { status: 403 });
     }
+
+    // Le HTML brut n'est accepté que d'un dirigeant authentifié.
+    const htmlAutorise = isDirigeant ? html : undefined;
 
     // Limites de taille pour éviter les abus / buffer overflow
     if (sujet.length > 250) {
@@ -200,7 +205,7 @@ export async function POST(request: NextRequest) {
         from: `${FROM_NAME} <${fromEmail}>`,
         to: [realTo],
         subject: finalSujet,
-        html: genererHTML(corps, nomDestinataire, html),
+        html: genererHTML(corps, htmlAutorise),
         text: corps,
       }),
     });
@@ -226,13 +231,18 @@ export async function POST(request: NextRequest) {
 }
 
 
-// GET — Statut de l'API email
-export async function GET() {
-  const configured = RESEND_API_KEY && RESEND_API_KEY !== 're_VOTRE_CLE_ICI';
+// GET — Statut de l'API email (réservé au dirigeant)
+export async function GET(request: NextRequest) {
+  const token = request.cookies.get(COOKIE_NAME)?.value;
+  const session = await verifySessionToken(token);
+  if (!session || session.role !== 'dirigeant' || session.mdp) {
+    return NextResponse.json({ error: 'Accès non autorisé.' }, { status: 403 });
+  }
+
+  const configured = Boolean(RESEND_API_KEY && RESEND_API_KEY !== 're_VOTRE_CLE_ICI');
   return NextResponse.json({
     status: 'ok',
     mode: configured ? 'reel' : 'simulation',
     from: configured ? FROM_EMAIL : 'simulation (pas de clé Resend)',
-    instructions: configured ? null : 'Ajoutez RESEND_API_KEY dans .env.local pour activer les envois réels',
   });
 }

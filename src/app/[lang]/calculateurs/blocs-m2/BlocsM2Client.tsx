@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/dictionaries";
 import posthog from "posthog-js";
 import { AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos";
+import ApercuMurChantier from "@/components/ApercuMurChantier";
 
 interface BlocsM2ClientProps {
   lang: Locale;
@@ -29,18 +30,30 @@ const PRODUITS_CONFIG = [
     nomFr: `${a.nom} (${a.usage})`,
     nomEn: `${a.nomEn} (${a.usageEn})`,
     ratio: Math.round(agglosParM2(a) * 10) / 10,
+    mode: "mur" as const,
+    teinteBloc: a.teinte.avant,
+    teinteOmbre: a.teinte.cote,
+    poidsKg: a.poidsKg,
   })),
   {
     id: "16",
     nomFr: "Pavé Z-7 Gris (Terrasse / Voirie)",
     nomEn: "Z-7 Grey Paver (Terrace / Roadway)",
     ratio: 50,
+    mode: "paves" as const,
+    teinteBloc: "#b8bdc2",
+    teinteOmbre: "#8c939a",
+    poidsKg: null as number | null,
   },
   {
     id: "12",
     nomFr: "Pavé Z-7 Rouge (Allée / Parking)",
     nomEn: "Z-7 Red Paver (Driveway / Parking)",
     ratio: 50,
+    mode: "paves" as const,
+    teinteBloc: "#b95344",
+    teinteOmbre: "#823328",
+    poidsKg: null as number | null,
   },
 ];
 
@@ -52,25 +65,35 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
   const [produitId, setProduitId] = useState(PRODUITS_CONFIG[0].id);
   const [margeCasse, setMargeCasse] = useState(5); // 5% par défaut
 
+  const produitActif = useMemo(
+    () => PRODUITS_CONFIG.find((p) => p.id === produitId) ?? PRODUITS_CONFIG[0],
+    [produitId],
+  );
+
   const resultat = useMemo(() => {
     const L = parseFloat(longueur) || 0;
     const H = parseFloat(hauteur) || 0;
     const surface = L * H;
 
-    const produit = PRODUITS_CONFIG.find((p) => p.id === produitId);
-    const ratio = produit ? produit.ratio : 0;
+    const ratio = produitActif.ratio;
 
     const blocsNets = surface * ratio;
     const marge = blocsNets * (margeCasse / 100);
     const blocsTotaux = Math.ceil(blocsNets + marge);
+    const poidsTotalKg = produitActif.poidsKg ? blocsTotaux * produitActif.poidsKg : null;
+    const camions15t = poidsTotalKg !== null && poidsTotalKg > 0 ? Math.max(1, Math.ceil(poidsTotalKg / 15000)) : null;
 
     return {
+      L,
+      H,
       surface: surface.toFixed(2),
       blocsNets: Math.ceil(blocsNets),
       marge: Math.ceil(marge),
       blocsTotaux,
+      poidsTotalKg,
+      camions15t,
     };
-  }, [longueur, hauteur, produitId, margeCasse]);
+  }, [longueur, hauteur, produitActif, margeCasse]);
 
   return (
     <main className="min-h-screen bg-[#F5F5F0]">
@@ -116,6 +139,21 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
       </section>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Visualiseur temps réel du mur / dallage */}
+        <ApercuMurChantier
+          lang={lang}
+          longueurM={resultat.L}
+          hauteurM={resultat.H}
+          mode={produitActif.mode}
+          teinteBloc={produitActif.teinteBloc}
+          teinteOmbre={produitActif.teinteOmbre}
+          margePct={margeCasse}
+          blocsNets={resultat.blocsNets}
+          blocsMarge={resultat.marge}
+          poidsTotalKg={resultat.poidsTotalKg}
+          camions15t={resultat.camions15t}
+        />
+
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Formulaire */}
           <div className="lg:col-span-7 bg-white rounded-2xl p-6 md:p-8 border border-slate-100 shadow-sm">
@@ -142,11 +180,21 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   className="w-full border border-slate-200 rounded-xl px-4 py-3 text-base text-slate-800 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 focus:outline-none min-h-[44px]"
                   placeholder={isEn ? "E.g. 10" : "Ex: 10"}
                 />
+                <input
+                  type="range"
+                  min="1"
+                  max="50"
+                  step="0.5"
+                  aria-label={isEn ? "Adjust length" : "Ajuster la longueur"}
+                  value={Math.min(50, Math.max(1, resultat.L))}
+                  onChange={(e) => setLongueur(e.target.value)}
+                  className="mt-2.5 w-full accent-[#002B5B] cursor-pointer"
+                />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  {isEn ? "Height / Thickness (in meters)" : "Hauteur / Épaisseur (en mètres)"}
+                  {isEn ? "Height / Width (in meters)" : "Hauteur / Largeur (en mètres)"}
                 </label>
                 <input
                   type="number"
@@ -156,6 +204,16 @@ export default function BlocsM2Client({ lang }: BlocsM2ClientProps) {
                   onChange={(e) => setHauteur(e.target.value)}
                   className="w-full border border-slate-200 rounded-xl px-4 py-3 text-base text-slate-800 focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10 focus:outline-none min-h-[44px]"
                   placeholder={isEn ? "E.g. 2.5" : "Ex: 2.5"}
+                />
+                <input
+                  type="range"
+                  min="0.5"
+                  max="12"
+                  step="0.1"
+                  aria-label={isEn ? "Adjust height" : "Ajuster la hauteur"}
+                  value={Math.min(12, Math.max(0.5, resultat.H))}
+                  onChange={(e) => setHauteur(e.target.value)}
+                  className="mt-2.5 w-full accent-[#002B5B] cursor-pointer"
                 />
               </div>
 

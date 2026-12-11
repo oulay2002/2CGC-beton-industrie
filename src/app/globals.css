@@ -650,6 +650,14 @@ time {
   background-image: url("/images/produits-detoures/faces/agglo-avant.webp");
   background-color: var(--teinte-avant, #c9c5b8);
 }
+.face-arriere {
+  width: calc(var(--u) * var(--L));
+  height: calc(var(--u) * var(--H));
+  transform: translateX(calc(var(--u) * var(--L))) rotateY(180deg);
+  background-image: url("/images/produits-detoures/faces/agglo-avant.webp");
+  background-color: var(--teinte-cote, #aeaa9d);
+  filter: brightness(0.9);
+}
 .face-dessus {
   width: calc(var(--u) * var(--L));
   height: calc(var(--u) * var(--EP));
@@ -658,12 +666,28 @@ time {
 }
 /* Le dessus du format suivant, fondu par-dessus pendant le passage. */
 .face-dessus-suivant { opacity: var(--suivant, 0); }
+.face-dessous {
+  width: calc(var(--u) * var(--L));
+  height: calc(var(--u) * var(--EP));
+  transform: translateY(calc(var(--u) * var(--H))) rotateX(90deg);
+  background-image: url("/images/produits-detoures/faces/agglo-avant.webp");
+  background-color: var(--teinte-cote, #aeaa9d);
+  filter: brightness(0.72);
+}
 .face-bout {
   width: calc(var(--u) * var(--EP));
   height: calc(var(--u) * var(--H));
   transform: translateZ(calc(var(--u) * var(--EP))) rotateY(90deg);
   background-image: url("/images/produits-detoures/faces/agglo-bout.webp");
   background-color: var(--teinte-cote, #aeaa9d);
+}
+.face-bout-droit {
+  width: calc(var(--u) * var(--EP));
+  height: calc(var(--u) * var(--H));
+  transform: translate3d(calc(var(--u) * var(--L)), 0, calc(var(--u) * var(--EP))) rotateY(90deg);
+  background-image: url("/images/produits-detoures/faces/agglo-bout.webp");
+  background-color: var(--teinte-avant, #c9c5b8);
+  filter: brightness(0.94);
 }
 
 /* Le sol, couche a plat sous le bloc : un halo de terre eclairee, et
@@ -768,5 +792,25 @@ time {
     scale: none !important;
     filter: none !important;
     transition: none !important;
+  }
+}
+
+
+/* ==========================================
+   CARTE LIVRAISON CI — AXE ACTIF ANIMÉ
+   ========================================== */
+@keyframes carte-flux {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.carte-axe-actif {
+  animation: carte-flux 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte-axe-actif {
+    animation: none;
   }
 }

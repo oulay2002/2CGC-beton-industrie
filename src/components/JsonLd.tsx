@@ -1,5 +1,6 @@
 import { Locale } from "@/lib/dictionaries";
 import { ZONES } from "@/lib/zones-data";
+import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
 import { HOURDIS_CATALOGUE } from "@/lib/catalogue-hourdis";
 import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 
@@ -21,8 +22,32 @@ export default function JsonLd({ lang }: JsonLdProps) {
         "alternateName": "2CGC BTP Daloa",
         "legalName": "Cheickna Construction et Génie Civil SARL Unipersonnel",
         "url": siteUrl,
-        "logo": `${siteUrl}/logo-2cgc.png`,
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${siteUrl}/logo-2cgc.png`,
+          "width": 800,
+          "height": 600
+        },
         "image": `${siteUrl}/images/produits/photos-site/bloc-10.jpg`,
+        "sameAs": [
+          "https://wa.me/2250707621799"
+        ],
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+2250707621799",
+            "contactType": "customer service",
+            "areaServed": "CI",
+            "availableLanguage": ["French", "English"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+2250707857629",
+            "contactType": "sales",
+            "areaServed": "CI",
+            "availableLanguage": ["French"]
+          }
+        ],
         "description": isFr
           ? "Fabricant de préfabriqués béton à Daloa, Côte d'Ivoire : agglos pleins et creux, hourdis de plancher, pavés autobloquants, livrés par camion-grue."
           : "Precast concrete manufacturer in Daloa, Côte d'Ivoire: solid and hollow blocks, floor blocks, interlocking pavers, delivered by crane truck.",
@@ -70,47 +95,19 @@ export default function JsonLd({ lang }: JsonLdProps) {
             {
               "@type": "OfferCatalog",
               "name": isFr ? "Agglos béton" : "Concrete blocks",
-              "itemListElement": [
-                {
-                  "@type": "Product",
-                  "name": "Agglo 20 Plein",
-                  "image": `${siteUrl}/images/produits/page_0_img_12.jpeg`,
-                  "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Agglo plein 450x200x200 mm pour murs porteurs et fondations",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "570",
-                    "priceCurrency": "XOF",
-                    "priceValidUntil": "2027-12-31"
-                  }
-                },
-                {
-                  "@type": "Product",
-                  "name": "Agglo 20 Creux",
-                  "image": `${siteUrl}/images/produits/page_0_img_13.jpeg`,
-                  "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Agglo creux 450x200x200 mm pour murs d'élévation",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "470",
-                    "priceCurrency": "XOF",
-                    "priceValidUntil": "2027-12-31"
-                  }
-                },
-                {
-                  "@type": "Product",
-                  "name": "Agglo 15 Creux",
-                  "image": `${siteUrl}/images/produits/page_0_img_15.jpeg`,
-                  "brand": { "@type": "Brand", "name": "2CGC" },
-                  "description": "Agglo creux 450x150x200 mm, léger",
-                  "offers": {
-                    "@type": "Offer",
-                    "price": "330",
-                    "priceCurrency": "XOF",
-                    "priceValidUntil": "2027-12-31"
-                  }
+              "itemListElement": AGGLOS_CATALOGUE.map((a) => ({
+                "@type": "Product",
+                "name": a.nom,
+                "image": `${siteUrl}${a.image}`,
+                "brand": { "@type": "Brand", "name": "2CGC" },
+                "description": `${a.description} ${a.specs.dimensions.replace("mm", " mm")}, ${a.specs.poids}.`,
+                "offers": {
+                  "@type": "Offer",
+                  "price": String(a.prix),
+                  "priceCurrency": "XOF",
+                  "priceValidUntil": "2027-12-31"
                 }
-              ]
+              }))
             },
             {
               "@type": "OfferCatalog",
@@ -162,39 +159,6 @@ export default function JsonLd({ lang }: JsonLdProps) {
         "inLanguage": [
           { "@type": "Language", "name": "French", "alternateName": "fr" },
           { "@type": "Language", "name": "English", "alternateName": "en" }
-        ]
-      },
-      {
-        "@type": "Organization",
-        "@id": `${siteUrl}/#organization`,
-        "name": "2CGC - Cheickna Construction et Génie Civil",
-        "url": siteUrl,
-        "logo": {
-          "@type": "ImageObject",
-          "url": `${siteUrl}/logo-2cgc.png`,
-          "width": 800,
-          "height": 600
-        },
-        "sameAs": [
-          "https://wa.me/2250707621799",
-          "https://facebook.com",
-          "https://tiktok.com"
-        ],
-        "contactPoint": [
-          {
-            "@type": "ContactPoint",
-            "telephone": "+2250707621799",
-            "contactType": "customer service",
-            "areaServed": "CI",
-            "availableLanguage": ["French", "English"]
-          },
-          {
-            "@type": "ContactPoint",
-            "telephone": "+2250707857629",
-            "contactType": "sales",
-            "areaServed": "CI",
-            "availableLanguage": ["French"]
-          }
         ]
       }
     ]

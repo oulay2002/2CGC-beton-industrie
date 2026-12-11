@@ -158,4 +158,17 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   }
 }
 
+/**
+ * Vérifie la session ET rejette les jetons portant un mot de passe provisoire
+ * (`mdp: true`). À utiliser sur toutes les routes API métier pour empêcher le
+ * contournement de l'écran de changement de mot de passe via des appels API directs.
+ */
+export async function verifyActiveSessionToken(
+  token: string | undefined | null
+): Promise<SessionPayload | null> {
+  const session = await verifySessionToken(token);
+  if (!session || session.mdp) return null;
+  return session;
+}
+
 export { COOKIE_NAME };

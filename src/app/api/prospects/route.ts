@@ -6,7 +6,7 @@
 // service_role, après vérification du cookie de session.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import {
   listerLeads,
@@ -27,7 +27,7 @@ const SOURCES: CRMLead['source'][] = [
 ];
 
 async function exigerDirigeant(req: NextRequest) {
-  const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+  const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
   return session?.role === 'dirigeant' ? session : null;
 }
 

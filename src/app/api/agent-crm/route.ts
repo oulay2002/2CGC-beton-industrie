@@ -13,7 +13,7 @@
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { after, NextRequest, NextResponse } from 'next/server';
 import { loggerProvider, posthogLogExporterLogger } from '@/instrumentation';
-import { verifySessionToken, COOKIE_NAME } from '@/lib/session';
+import { verifyActiveSessionToken, COOKIE_NAME } from '@/lib/session';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { listerLeads, enregistrerLead, marquerSequenceEnvoyee } from '@/lib/crm-server';
 import { scorerLeads, getPipelineAnalytics } from '@/lib/crm-agent-engine';
@@ -109,7 +109,7 @@ async function relancerDevisStagnants(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     // Réservé au dirigeant.
-    const session = await verifySessionToken(req.cookies.get(COOKIE_NAME)?.value);
+    const session = await verifyActiveSessionToken(req.cookies.get(COOKIE_NAME)?.value);
     if (!session || session.role !== 'dirigeant') {
       return NextResponse.json(
         { error: "Accès non autorisé. Seul le Dirigeant peut piloter l'Agent CRM." },

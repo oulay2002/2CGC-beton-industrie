@@ -15,9 +15,11 @@ import type { NextConfig } from "next";
 const POSTHOG_HOSTS = 'https://*.posthog.com https://*.i.posthog.com';
 const ANALYTICS_HOSTS = 'https://www.googletagmanager.com https://www.google-analytics.com';
 
+const isDev = process.env.NODE_ENV !== 'production';
+
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${ANALYTICS_HOSTS} ${POSTHOG_HOSTS}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} ${ANALYTICS_HOSTS} ${POSTHOG_HOSTS}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
@@ -48,10 +50,6 @@ const nextConfig: NextConfig = {
           {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin", // Protège les fuites d'URL référentes
-          },
-          {
-            key: "X-XSS-Protection",
-            value: "1; mode=block", // Active le filtre anti-XSS des navigateurs
           },
           {
             key: "Permissions-Policy",

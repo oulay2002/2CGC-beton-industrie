@@ -8,7 +8,13 @@ import { AGGLOS_CATALOGUE, AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos
 import { HOURDIS_CATALOGUE } from "@/lib/catalogue-hourdis";
 import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 import { ENTREPRISE_INFO } from "@/lib/entreprise-info";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Check, Download, Eye, Scale } from "lucide-react";
+import {
+  BarreComparateur,
+  ModalApercuProduit,
+  ModalComparateur,
+  type FicheProduitCatalogue,
+} from "@/components/CatalogueInspecteur";
 
 // ─── Données produits ─────────────────────────────────────────────────────────
 
@@ -94,7 +100,20 @@ function LecteurFiltre({ onFiltre }: { onFiltre: (f: Filtre) => void }) {
 export default function CatalogueClient({ lang }: { lang: Locale }) {
   const isFr = lang === "fr";
   const [filtre, setFiltre] = useState<Filtre>("tous");
+  const [apercu, setApercu] = useState<FicheProduitCatalogue | null>(null);
+  const [comparateur, setComparateur] = useState<FicheProduitCatalogue[]>([]);
+  const [comparateurOuvert, setComparateurOuvert] = useState(false);
   const grilleRef = useRef<HTMLDivElement>(null);
+
+  const basculerComparateur = useCallback((fiche: FicheProduitCatalogue) => {
+    setComparateur((prev) => {
+      if (prev.some((p) => p.id === fiche.id)) {
+        return prev.filter((p) => p.id !== fiche.id);
+      }
+      if (prev.length >= 3) return prev;
+      return [...prev, fiche];
+    });
+  }, []);
 
   const agglosVisibles = filtre === "tous" || filtre === "agglos" ? AGGLOS : [];
   const hourdisVisibles = filtre === "tous" || filtre === "hourdis" ? HOURDIS : [];
@@ -226,19 +245,60 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
             {agglosVisibles.map((produit) => {
               const nom = isFr ? produit.nom : NOMS_EN[produit.nom] ?? produit.nom;
               const description = isFr ? produit.description : DESCRIPTIONS_EN[produit.id] ?? produit.description;
+              const poidsNum = Number.parseFloat(produit.specs.poids.replace(",", "."));
+              const fiche: FicheProduitCatalogue = {
+                id: produit.id,
+                famille: "agglos",
+                nom,
+                description,
+                image: produit.image,
+                cotes: formaterCotes(produit.specs.dimensions, isFr),
+                poidsKg: Number.isFinite(poidsNum) ? poidsNum : null,
+                parM2: PAR_M2.get(produit.id) ?? null,
+                prixHT: produit.prix,
+                unite: "unité",
+                devisHref: `/${lang}/devis?produit=${encodeURIComponent(produit.id)}`,
+              };
+              const dansComparateur = comparateur.some((p) => p.id === fiche.id);
               return (
                 <article
                   key={produit.id}
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="h-44 bg-slate-50 p-4 flex items-center justify-center">
+                  <div className="relative h-44 bg-slate-50 p-4 flex items-center justify-center">
                     <img
                       src={produit.image}
                       alt={nom}
                       loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      onClick={() => setApercu(fiche)}
                     />
+                    <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setApercu(fiche)}
+                        title={isFr ? "Aperçu & simulateur" : "Quick preview & estimator"}
+                        aria-label={`${isFr ? "Aperçu & simulateur" : "Quick preview"} : ${nom}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-[#002B5B] shadow-sm transition-colors hover:border-[#002B5B] hover:bg-[#002B5B] hover:text-white"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => basculerComparateur(fiche)}
+                        aria-pressed={dansComparateur}
+                        title={isFr ? "Comparer" : "Compare"}
+                        aria-label={`${isFr ? "Comparer" : "Compare"} : ${nom}`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-colors ${
+                          dansComparateur
+                            ? "border-[#FFD700] bg-[#FFD700] text-[#002B5B]"
+                            : "border-slate-200 bg-white/95 text-[#002B5B] hover:border-[#002B5B]"
+                        }`}
+                      >
+                        {dansComparateur ? <Check className="h-4 w-4" /> : <Scale className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
@@ -296,19 +356,59 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
 
             {hourdisVisibles.map((h) => {
               const nom = isFr ? h.nom : h.nomEn;
+              const fiche: FicheProduitCatalogue = {
+                id: h.id,
+                famille: "hourdis",
+                nom,
+                description: isFr ? h.description : h.descriptionEn,
+                image: h.image,
+                cotes: formaterCotes(h.dimensions, isFr),
+                poidsKg: h.poidsKg,
+                parM2: null,
+                prixHT: h.prix,
+                unite: "unité",
+                devisHref: `/${lang}/devis?produit=${encodeURIComponent(h.id)}`,
+              };
+              const dansComparateur = comparateur.some((p) => p.id === fiche.id);
               return (
                 <article
                   key={h.id}
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="h-44 bg-slate-50 p-4 flex items-center justify-center">
+                  <div className="relative h-44 bg-slate-50 p-4 flex items-center justify-center">
                     <img
                       src={h.image}
                       alt={nom}
                       loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      onClick={() => setApercu(fiche)}
                     />
+                    <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setApercu(fiche)}
+                        title={isFr ? "Aperçu & simulateur" : "Quick preview & estimator"}
+                        aria-label={`${isFr ? "Aperçu & simulateur" : "Quick preview"} : ${nom}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-[#002B5B] shadow-sm transition-colors hover:border-[#002B5B] hover:bg-[#002B5B] hover:text-white"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => basculerComparateur(fiche)}
+                        aria-pressed={dansComparateur}
+                        title={isFr ? "Comparer" : "Compare"}
+                        aria-label={`${isFr ? "Comparer" : "Compare"} : ${nom}`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-colors ${
+                          dansComparateur
+                            ? "border-[#FFD700] bg-[#FFD700] text-[#002B5B]"
+                            : "border-slate-200 bg-white/95 text-[#002B5B] hover:border-[#002B5B]"
+                        }`}
+                      >
+                        {dansComparateur ? <Check className="h-4 w-4" /> : <Scale className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
@@ -358,19 +458,60 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
 
             {pavesVisibles.map((forme) => {
               const nom = isFr ? forme.nom : forme.nomEn;
+              const fiche: FicheProduitCatalogue = {
+                id: `pave-${forme.id}`,
+                famille: "paves",
+                nom,
+                description: isFr ? forme.description : forme.descriptionEn,
+                image: forme.image,
+                cotes: formaterCotes(forme.dimensions, isFr),
+                poidsKg: null,
+                parM2: null,
+                prixHT: forme.prixColore,
+                prixHTAlt: forme.prixNonColore,
+                unite: "m²",
+                devisHref: `/${lang}/devis?categorie=paves`,
+              };
+              const dansComparateur = comparateur.some((p) => p.id === fiche.id);
               return (
                 <article
                   key={forme.id}
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="h-44 bg-slate-50 overflow-hidden">
+                  <div className="relative h-44 bg-slate-50 overflow-hidden">
                     <img
                       src={forme.image}
                       alt={nom}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      onClick={() => setApercu(fiche)}
                     />
+                    <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setApercu(fiche)}
+                        title={isFr ? "Aperçu & simulateur" : "Quick preview & estimator"}
+                        aria-label={`${isFr ? "Aperçu & simulateur" : "Quick preview"} : ${nom}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-[#002B5B] shadow-sm transition-colors hover:border-[#002B5B] hover:bg-[#002B5B] hover:text-white"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => basculerComparateur(fiche)}
+                        aria-pressed={dansComparateur}
+                        title={isFr ? "Comparer" : "Compare"}
+                        aria-label={`${isFr ? "Comparer" : "Compare"} : ${nom}`}
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border shadow-sm transition-colors ${
+                          dansComparateur
+                            ? "border-[#FFD700] bg-[#FFD700] text-[#002B5B]"
+                            : "border-slate-200 bg-white/95 text-[#002B5B] hover:border-[#002B5B]"
+                        }`}
+                      >
+                        {dansComparateur ? <Check className="h-4 w-4" /> : <Scale className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
@@ -465,6 +606,28 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
           </div>
         </div>
       </section>
+      {apercu && (
+        <ModalApercuProduit produit={apercu} lang={lang} onClose={() => setApercu(null)} />
+      )}
+
+      <BarreComparateur
+        selection={comparateur}
+        lang={lang}
+        onRetirer={(id) => setComparateur((prev) => prev.filter((p) => p.id !== id))}
+        onVider={() => {
+          setComparateur([]);
+          setComparateurOuvert(false);
+        }}
+        onOuvrir={() => setComparateurOuvert(true)}
+      />
+
+      {comparateurOuvert && comparateur.length >= 2 && (
+        <ModalComparateur
+          selection={comparateur}
+          lang={lang}
+          onClose={() => setComparateurOuvert(false)}
+        />
+      )}
     </main>
   );
 }

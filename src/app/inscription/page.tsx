@@ -32,8 +32,8 @@ export default function InscriptionPage() {
     e.preventDefault();
     setError('');
 
-    if (form.motDePasse.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caractères.');
+    if (form.motDePasse.length < 10 || !/[a-zA-Z]/.test(form.motDePasse) || !/[0-9]/.test(form.motDePasse)) {
+      setError('Le mot de passe doit contenir au moins 10 caractères, avec au moins une lettre et un chiffre.');
       return;
     }
     if (form.motDePasse !== form.motDePasseConfirm) {
@@ -63,7 +63,7 @@ export default function InscriptionPage() {
       return;
     }
 
-    // Envoyer les identifiants par email (simulation si pas de clé Resend)
+    // Envoyer l'email de bienvenue (sans transmettre le mot de passe en clair)
     try {
       await fetch('/api/creer-compte', {
         method: 'POST',
@@ -74,7 +74,6 @@ export default function InscriptionPage() {
           telephone: form.telephone,
           entreprise: form.entreprise || 'Particulier',
           role: 'client',
-          motDePasse: form.motDePasse,
           envoyerEmail: true,
         }),
       });

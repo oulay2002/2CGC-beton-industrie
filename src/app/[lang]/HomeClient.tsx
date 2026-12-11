@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
@@ -10,6 +11,7 @@ import { PRIX_PAVES } from "@/lib/catalogue-paves";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
 import DefileFormats from "@/components/DefileFormats";
 import Inclinable from "@/components/Inclinable";
+import CarteLivraisonCI from "@/components/CarteLivraisonCI";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -74,6 +76,44 @@ function tarifVille(zone: (typeof ZONES)[number], lang: Locale): string {
 // ─── Composant client ─────────────────────────────────────────────────────────
 
 export default function HomeClient({ lang, dict }: HomePageProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const heroFondRef = useRef<HTMLDivElement>(null);
+
+  // Projecteur de chantier or au pointeur + parallaxe douce au défilement dans le hero.
+  useEffect(() => {
+    const hero = heroRef.current;
+    const fond = heroFondRef.current;
+    if (!hero || !fond) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    const majParallaxe = () => {
+      raf = 0;
+      const y = Math.min(window.scrollY, hero.offsetHeight);
+      fond.style.transform = `translate3d(0, ${(y * 0.16).toFixed(1)}px, 0) scale(1.06)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(majParallaxe);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = hero.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      hero.style.setProperty("--mx", `${x.toFixed(1)}%`);
+      hero.style.setProperty("--my", `${y.toFixed(1)}%`);
+    };
+
+    majParallaxe();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    hero.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      hero.removeEventListener("pointermove", onPointerMove);
+    };
+  }, []);
+
   const ENGAGEMENTS_HREFS = [
     `/${lang}/entreprise/pourquoi-nous-choisir`,
     `/${lang}/catalogue`,
@@ -87,15 +127,28 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
     // du mur ne collerait plus. Le html et le body coupent deja en largeur.
     <main className="min-h-screen bg-[#F5F5F0]">
       {/* ========== HERO : LA COUR, A L'HEURE BLEUE ========== */}
-      <section className="grain relative flex min-h-[92svh] items-center overflow-hidden bg-[#07162B] px-4 pb-16 pt-28 text-white md:px-6 md:pb-24 md:pt-32">
+      <section
+        ref={heroRef}
+        className="grain hero-projecteur relative flex min-h-[92svh] items-center overflow-hidden bg-[#07162B] px-4 pb-16 pt-28 text-white md:px-6 md:pb-24 md:pt-32"
+      >
         <div
-          className="hero-fond absolute inset-0 bg-cover bg-no-repeat"
+          ref={heroFondRef}
+          className="hero-fond absolute inset-0 bg-cover bg-no-repeat will-change-transform"
           style={{ backgroundImage: `url('${PHOTO_COUR}')`, backgroundPosition: "center 62%" }}
           aria-hidden="true"
         />
         {/* Le voile de nuit : opaque en haut, la cour reparait vers le bas. */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#07162B_0%,rgba(7,22,43,0.88)_45%,rgba(7,22,43,0.6)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07162B]/90 via-[#07162B]/45 to-transparent" />
+        {/* Lumière or douce de projecteur de chantier suivant le curseur */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-80 transition-opacity duration-500"
+          style={{
+            background:
+              "radial-gradient(620px circle at var(--mx, 68%) var(--my, 38%), rgba(255, 215, 0, 0.13), transparent 65%)",
+          }}
+        />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <div className="max-w-3xl">
@@ -365,7 +418,9 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
             <p className="mt-4 text-sm leading-relaxed text-[#4B5563] sm:text-base">{dict.zonesDesc}</p>
           </div>
 
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-groupe>
+          <CarteLivraisonCI lang={lang} siegeLabel={dict.zonesSiege} />
+
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-groupe>
             {ZONES_ACCUEIL.map((zone) => (
               <li key={zone.slug} data-reveal>
                 <Link
