@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ArrowRight, Check, Download, FileSpreadsheet, MessageCircle, Phone } from "lucide-react";
 import { ZONES, livraisonDeZone } from "@/lib/zones-data";
@@ -133,10 +134,20 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
       >
         <div
           ref={heroFondRef}
-          className="hero-fond absolute inset-0 bg-cover bg-no-repeat will-change-transform"
-          style={{ backgroundImage: `url('${PHOTO_COUR}')`, backgroundPosition: "center 62%" }}
+          className="hero-fond absolute inset-0 will-change-transform"
           aria-hidden="true"
-        />
+        >
+          {/* Image reelle plutot que fond CSS : prechargee, servie en WebP a la largeur de l'ecran. */}
+          <Image
+            src={PHOTO_COUR}
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: "center 62%" }}
+          />
+        </div>
         {/* Le voile de nuit : opaque en haut, la cour reparait vers le bas. */}
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#07162B_0%,rgba(7,22,43,0.88)_45%,rgba(7,22,43,0.6)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07162B]/90 via-[#07162B]/45 to-transparent" />
@@ -270,21 +281,19 @@ export default function HomeClient({ lang, dict }: HomePageProps) {
                   >
                     <span className="reflet" aria-hidden="true" />
                     <div
-                      className={`relative h-56 overflow-hidden ${
-                        v.cadre === "plein" ? "bg-slate-50" : "flex items-center justify-center bg-white p-6"
-                      }`}
+                      className={`relative h-56 overflow-hidden ${v.cadre === "plein" ? "bg-slate-50" : "bg-white"}`}
                     >
-                      <img
+                      <Image
                         src={v.src}
                         alt={p.title}
-                        loading="lazy"
-                        decoding="async"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className={
                           v.cadre === "plein"
-                            ? "h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            ? "object-cover transition-transform duration-700 group-hover:scale-105"
                             : v.cadre === "detoure"
-                              ? "h-[86%] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_12px_rgba(0,10,30,0.18)] transition-transform duration-700 group-hover:scale-[1.04]"
-                              : "h-full w-auto max-w-full object-contain transition-transform duration-700 group-hover:scale-105"
+                              ? "object-contain p-8 drop-shadow-[0_10px_12px_rgba(0,10,30,0.18)] transition-transform duration-700 group-hover:scale-[1.04]"
+                              : "object-contain p-6 transition-transform duration-700 group-hover:scale-105"
                         }
                       />
                       <span className="absolute bottom-3 right-3 rounded-md bg-[#001D3D]/85 px-2.5 py-1 font-mono text-[11px] text-white">

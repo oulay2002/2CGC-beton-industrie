@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
@@ -151,9 +152,13 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
           {/* Logo & Identité */}
           <Link href={`/${lang}`} className="flex items-center gap-3 group flex-shrink-0">
             <div className="h-10 sm:h-11 px-2.5 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl shadow-lg flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:bg-white/15 group-hover:border-[#FFD700]/40">
-              <img
+              <Image
                 src="/logo-2cgc.png"
                 alt="Logo officiel 2CGC BTP Daloa"
+                width={140}
+                height={94}
+                unoptimized
+                loading="eager"
                 className="h-8 sm:h-9 w-auto object-contain filter drop-shadow-[0_2px_10px_rgba(255,215,0,0.4)]"
               />
             </div>
@@ -359,9 +364,12 @@ export default function Navigation({ lang, dict, entrepriseLinks }: NavigationPr
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#002B5B]/50">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-auto px-2 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl flex items-center justify-center">
-                  <img
+                  <Image
                     src="/logo-2cgc.png"
                     alt="Logo 2CGC"
+                    width={140}
+                    height={94}
+                    unoptimized
                     className="h-7 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.35)]"
                   />
                 </div>

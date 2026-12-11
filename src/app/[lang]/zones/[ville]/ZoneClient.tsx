@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   MapPin,
   Truck,
@@ -307,12 +308,12 @@ export default function ZoneClient({ zone, lang }: ZoneClientProps) {
               className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#EEF1F5]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={f.image}
                   alt={f.alt}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 640px) 100vw, 33vw"
+                  className="object-cover"
                 />
               </div>
               <div className="p-5 flex flex-col flex-1 gap-2">

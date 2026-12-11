@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Check, Scale, Truck, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
 
@@ -94,15 +95,13 @@ export function ModalApercuProduit({ produit, lang, onClose }: ModalApercuProdui
         <div className="grid gap-6 p-6 sm:grid-cols-5">
           {/* Photo + fiche */}
           <div className="sm:col-span-2 flex flex-col gap-3">
-            <div className="flex h-48 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <img
+            <div className="relative h-48 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+              <Image
                 src={produit.image}
                 alt={produit.nom}
-                className={
-                  produit.famille === "paves"
-                    ? "h-full w-full rounded-xl object-cover"
-                    : "h-full w-full object-contain"
-                }
+                fill
+                sizes="(max-width: 640px) 100vw, 320px"
+                className={produit.famille === "paves" ? "object-cover" : "object-contain p-3"}
               />
             </div>
             <p className="text-xs leading-relaxed text-[#4B5563]">{produit.description}</p>
@@ -347,8 +346,8 @@ export function ModalComparateur({ selection, lang, onClose }: ModalComparateurP
                 </th>
                 {selection.map((p) => (
                   <th key={p.id} className="min-w-[180px] px-3 py-3 align-bottom">
-                    <div className="mb-2 flex h-24 items-center justify-center rounded-xl bg-slate-50 p-2">
-                      <img src={p.image} alt={p.nom} className="h-full w-auto object-contain" />
+                    <div className="relative mb-2 h-24 overflow-hidden rounded-xl bg-slate-50">
+                      <Image src={p.image} alt={p.nom} fill sizes="180px" className="object-contain p-2" />
                     </div>
                     <div className="font-black text-[#002B5B]">{p.nom}</div>
                   </th>

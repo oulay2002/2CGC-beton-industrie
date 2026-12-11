@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import type { Locale } from "@/lib/dictionaries";
 import { Blocks, Rocket, Timer } from 'lucide-react';
 
@@ -95,9 +96,12 @@ export default function CalculateursClient({ lang }: CalculateursClientProps) {
 
           <div className="flex items-center gap-3.5 mb-4">
             <div className="h-12 w-auto flex items-center justify-center flex-shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-              <img
+              <Image
                 src="/logo-2cgc.png"
                 alt="Logo 2CGC"
+                width={140}
+                height={94}
+                unoptimized
                 className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.25)]"
               />
             </div>

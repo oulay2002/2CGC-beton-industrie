@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Dictionary, Locale } from "@/lib/dictionaries";
 import { ZONES } from "@/lib/zones-data";
 import ENTREPRISE_INFO from "@/lib/entreprise-info";
@@ -30,9 +31,12 @@ export default function Footer({ lang, dict }: FooterProps) {
           <div className="space-y-3.5">
             <Link href={`/${lang}`} className="flex items-center gap-2.5 group inline-flex">
               <div className="h-10 w-auto flex items-center justify-center flex-shrink-0 opacity-90 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105">
-                <img
+                <Image
                   src="/logo-2cgc.png"
                   alt="Logo 2CGC"
+                  width={140}
+                  height={94}
+                  unoptimized
                   className="h-10 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(255,215,0,0.15)]"
                 />
               </div>

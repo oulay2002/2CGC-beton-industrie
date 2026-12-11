@@ -8,6 +8,7 @@
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { CheckCircle2, Download, Loader2, Lock, MessageCircle, Plus, X } from "lucide-react";
 import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_3D, AGGLOS_CATALOGUE, agglosParM2, analyserCotes } from "@/lib/catalogue-agglos";
@@ -150,7 +151,7 @@ function Vignette({ produit }: { produit: Produit }) {
       </span>
     );
   }
-  return <img src={produit.image} alt="" width={56} height={56} loading="lazy" className={`${classes} object-contain`} />;
+  return <Image src={produit.image} alt="" width={56} height={56} className={`${classes} object-contain`} />;
 }
 
 const CATEGORIES: { id: Categorie; fr: string; en: string }[] = [

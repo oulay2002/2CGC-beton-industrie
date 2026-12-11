@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Locale } from "@/lib/dictionaries";
 import { ajouterLeadManuellement } from "@/lib/crm-data";
 import posthog from "posthog-js";
@@ -189,9 +190,12 @@ Quartier Commerce (non loin de la Pharmacie Appaul), BP 129 Daloa (Côte d'Ivoir
             <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200/80">
               <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-100">
                 <div className="h-12 w-auto flex items-center justify-center flex-shrink-0">
-                  <img
+                  <Image
                     src="/logo-2cgc.png"
                     alt="Logo 2CGC"
+                    width={140}
+                    height={94}
+                    unoptimized
                     className="h-10 w-auto object-contain opacity-90 transition-opacity hover:opacity-100"
                   />
                 </div>

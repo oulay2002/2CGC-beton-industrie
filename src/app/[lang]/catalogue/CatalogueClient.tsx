@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import type { Locale } from "@/lib/dictionaries";
 import { AGGLOS_CATALOGUE, AGGLOS_3D, agglosParM2 } from "@/lib/catalogue-agglos";
@@ -266,12 +267,13 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="relative h-44 bg-slate-50 p-4 flex items-center justify-center">
-                    <img
+                  <div className="relative h-44 bg-slate-50">
+                    <Image
                       src={produit.image}
                       alt={nom}
-                      loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-contain p-4 transition-transform duration-500 group-hover:scale-105 cursor-pointer"
                       onClick={() => setApercu(fiche)}
                     />
                     <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
@@ -376,12 +378,13 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                   data-reveal
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
-                  <div className="relative h-44 bg-slate-50 p-4 flex items-center justify-center">
-                    <img
+                  <div className="relative h-44 bg-slate-50">
+                    <Image
                       src={h.image}
                       alt={nom}
-                      loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-contain p-4 transition-transform duration-500 group-hover:scale-105 cursor-pointer"
                       onClick={() => setApercu(fiche)}
                     />
                     <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
@@ -480,11 +483,12 @@ export default function CatalogueClient({ lang }: { lang: Locale }) {
                   className="card-hover bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col group"
                 >
                   <div className="relative h-44 bg-slate-50 overflow-hidden">
-                    <img
+                    <Image
                       src={forme.image}
                       alt={nom}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105 cursor-pointer"
                       onClick={() => setApercu(fiche)}
                     />
                     <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
