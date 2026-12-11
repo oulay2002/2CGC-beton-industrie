@@ -17,7 +17,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { ArrowRight, Boxes, Move, Pause, Play } from "lucide-react";
-import { AGGLOS_3D, type GeometrieAgglo } from "@/lib/catalogue-agglos";
+import { AGGLOS_3D, AGGLOS_CATALOGUE, type GeometrieAgglo } from "@/lib/catalogue-agglos";
 import {
   cadrage,
   etape,
@@ -25,7 +25,6 @@ import {
   interpolerCotes,
   melangerCouleur,
   ordonnerFormats,
-  photoSol,
   positionSur,
   trajetFini,
   trajetVers,
@@ -51,7 +50,11 @@ function hexVersRgb(hex: string): [number, number, number] {
   ];
 }
 
-const photo = (f: GeometrieAgglo) => `url("${photoSol(f)}")`;
+const IMAGE_CATALOGUE_PAR_ID = new Map(AGGLOS_CATALOGUE.map((a) => [a.id, a.image]));
+
+/** Image d'arrière-plan exactement synchronisée avec la référence qui tourne en 3D. */
+const photo = (f: GeometrieAgglo) =>
+  `url("${IMAGE_CATALOGUE_PAR_ID.get(f.id) ?? `/images/produits-detoures/agglo-${f.id}.webp`}")`;
 
 const MQ_REDUIT = "(prefers-reduced-motion: reduce)";
 const abonnerReduit = (cb: () => void) => {
@@ -329,11 +332,17 @@ export default function DefileFormats({ lang, labels }: DefileFormatsProps) {
       <div className="formats-scene grain">
         <div
           ref={fondA}
-          className="formats-fond"
+          className="formats-fond scale-105 blur-[2px] brightness-[0.38] contrast-125"
           aria-hidden="true"
           style={anime ? undefined : { backgroundImage: photo(format) }}
         />
-        {anime && <div ref={fondB} className="formats-fond formats-fond-suivant" aria-hidden="true" />}
+        {anime && (
+          <div
+            ref={fondB}
+            className="formats-fond formats-fond-suivant scale-105 blur-[2px] brightness-[0.38] contrast-125"
+            aria-hidden="true"
+          />
+        )}
 
         <div className="mx-auto grid min-h-[92svh] w-full max-w-7xl grid-rows-[auto_1fr] items-start gap-6 px-4 pt-24 pb-16 md:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-1 lg:items-center lg:gap-12 lg:py-20">
           {/* ── La fiche du format en place ── */}

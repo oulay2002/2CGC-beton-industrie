@@ -108,8 +108,9 @@ float sdAgglo(vec3 p) {
   // Centre du bloc a y = halfDims.y (pose sur y = 0)
   vec3 q = p - vec3(0.0, halfDims.y, 0.0);
 
-  // Corps principal avec chanfrein industriel realiste (4.5 mm)
-  float d = sdRoundBox(q, halfDims, 0.0045);
+  // Corps principal avec chanfrein industriel légèrement granuleux (vrai béton pressé)
+  float edgeRough = (noise3(p * 110.0) - 0.5) * 0.0014;
+  float d = sdRoundBox(q, halfDims, 0.0052) + edgeRough;
 
   // Deux petites rainures verticales de jointement sur les bouts (x = +-L/2)
   vec3 rg = vec3(abs(q.x) - halfDims.x, q.y, abs(q.z) - halfDims.z * 0.36);
@@ -177,17 +178,18 @@ vec3 calcNormal(vec3 p, float matId) {
     e.xxx * mapScene(p + e.xxx).x
   );
   if (matId < 1.5) {
-    // Micro-bump beton haute frequence en espace 3D (sans couture)
-    float s = 68.0;
-    float eps = 0.0018;
-    float b0 = concreteFbm(p * s);
-    float bx = concreteFbm((p + vec3(eps, 0.0, 0.0)) * s) - b0;
-    float by = concreteFbm((p + vec3(0.0, eps, 0.0)) * s) - b0;
-    float bz = concreteFbm((p + vec3(0.0, 0.0, eps)) * s) - b0;
-    // Pores plus marques
-    float pore = smoothstep(0.68, 0.86, noise3(p * 140.0)) * 0.35;
-    vec3 bump = vec3(bx, by, bz) * (1.35 + pore);
-    n = normalize(n - bump * 0.42);
+    // Micro-relief beton presse haute definition : granulats, sable, pores et stries de demoulage
+    float eps = 0.0014;
+    float s1 = 95.0;
+    float s2 = 240.0;
+    float b0 = concreteFbm(p * s1) * 0.65 + noise3(p * s2) * 0.35;
+    float bx = (concreteFbm((p + vec3(eps, 0.0, 0.0)) * s1) * 0.65 + noise3((p + vec3(eps, 0.0, 0.0)) * s2) * 0.35) - b0;
+    float by = (concreteFbm((p + vec3(0.0, eps, 0.0)) * s1) * 0.65 + noise3((p + vec3(0.0, eps, 0.0)) * s2) * 0.35) - b0;
+    float bz = (concreteFbm((p + vec3(0.0, 0.0, eps)) * s1) * 0.65 + noise3((p + vec3(0.0, 0.0, eps)) * s2) * 0.35) - b0;
+    // Pores creuses dans le mortier
+    float pore = smoothstep(0.66, 0.85, noise3(p * 175.0)) * 0.65;
+    vec3 bump = vec3(bx, by, bz) * (2.1 + pore);
+    n = normalize(n - bump * 0.58);
   }
   return n;
 }
@@ -291,43 +293,53 @@ void main() {
     return;
   }
 
-  // ─── Materiau Beton Vibre PBR ───
-  float macro = concreteFbm(p * 18.0);
-  float grain = noise3(p * 115.0);
-  float micro = noise3(p * 260.0);
-  float pores = smoothstep(0.74, 0.9, noise3(p * 150.0));
+  // ─── Materiau Beton Vibre PBR (brut, mat, granuleux, zero effet plastique) ───
+  float macro = concreteFbm(p * 16.0);
+  float midGrain = concreteFbm(p * 78.0);
+  float fineSand = noise3(p * 210.0);
+  float microGrit = noise3(p * 390.0);
+  float pores = smoothstep(0.68, 0.88, noise3(p * 165.0));
+  // Legere strie verticale de demoulage sur la presse a parpaings
+  float pressBands = sin(p.y * 260.0 + macro * 4.0) * 0.03 * (1.0 - abs(n.y));
 
-  // Variation naturelle de teinte du ciment + petits granulats + pores sombres
-  vec3 albedo = u_color * (0.86 + 0.24 * macro);
-  albedo = mix(albedo, albedo * 1.18, smoothstep(0.72, 0.92, grain) * 0.4);
-  albedo *= (1.0 - pores * 0.36);
+  // Teinte ciment brut (densifiee pour eviter le blanc crame)
+  vec3 rawCement = u_color * 0.58;
+  vec3 albedo = rawCement * (0.78 + 0.30 * macro + 0.16 * (midGrain - 0.5) + pressBands);
+  // Grains de sable / quartz clairs et gravillons sombres
+  albedo = mix(albedo, rawCement * 1.28, smoothstep(0.76, 0.94, fineSand) * 0.45);
+  albedo = mix(albedo, rawCement * 0.62, smoothstep(0.78, 0.95, microGrit) * 0.35);
+  // Pores sombres marques dans la matiere
+  albedo *= (1.0 - pores * 0.48);
 
-  // Legere humidite/poussiere sombre pres de la base du bloc
-  float baseDirt = smoothstep(0.07, 0.0, p.y);
-  albedo *= (1.0 - baseDirt * 0.2);
+  // Humidite / poussiere sombre a la base du bloc
+  float baseDirt = smoothstep(0.075, 0.0, p.y);
+  albedo *= (1.0 - baseDirt * 0.24);
 
-  // Eclairage diffus + ombres douces
-  float shKey = softShadow(p + n * 0.0025, keyDir, 0.006, 0.9, 10.0);
+  // Eclairage studio 3 points equilibre (projecteur or chaud + ombre charbon neutre)
+  float shKey = softShadow(p + n * 0.0025, keyDir, 0.006, 0.95, 11.0);
   float ndlKey = max(dot(n, keyDir), 0.0);
   float ndlRim = max(dot(n, rimDir), 0.0);
   float ndlFill = max(dot(n, fillDir), 0.0);
 
-  // Speculaire micro-granulats (beton mat rugueux : roughness ~0.82)
+  // Occlusion renforcee dans les alveoles pour un vrai volume profond
+  float aoDeep = pow(ao, 1.55);
+
+  // Tres subtil eclat mineral sur les micro-grains de sable (beton mat)
   vec3 hKey = normalize(keyDir + v);
-  float spec = pow(max(dot(n, hKey), 0.0), 26.0) * (0.14 + 0.2 * micro) * shKey;
+  float spec = pow(max(dot(n, hKey), 0.0), 18.0) * (0.05 + 0.14 * microGrit) * shKey * aoDeep;
 
-  // Fresnel subtil sur les aretes chanfreinees
-  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.2);
+  // Lisere discret sur les aretes chanfreinees (jamais bleu plastique dans les creux)
+  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0) * smoothstep(0.55, 0.95, ao);
 
-  vec3 keyLight = vec3(1.18, 1.07, 0.86) * ndlKey * shKey * 1.12;
-  vec3 rimLight = vec3(0.24, 0.48, 0.88) * ndlRim * 0.42;
-  vec3 skyAmbient = mix(vec3(0.06, 0.11, 0.2), vec3(0.16, 0.24, 0.38), n.y * 0.5 + 0.5) * 0.52;
-  vec3 bounceWarm = vec3(0.28, 0.22, 0.14) * max(-n.y, 0.0) * 0.35;
-  vec3 fillLight = vec3(0.22, 0.24, 0.28) * ndlFill * 0.18;
+  vec3 keyLight = vec3(1.16, 1.04, 0.84) * ndlKey * shKey * 1.02;
+  vec3 rimLight = vec3(0.32, 0.46, 0.68) * ndlRim * 0.24 * aoDeep;
+  vec3 skyAmbient = mix(vec3(0.05, 0.06, 0.08), vec3(0.14, 0.16, 0.20), n.y * 0.5 + 0.5) * 0.55;
+  vec3 bounceWarm = vec3(0.24, 0.19, 0.13) * max(-n.y, 0.0) * 0.30;
+  vec3 fillLight = vec3(0.20, 0.20, 0.21) * ndlFill * 0.16;
 
-  vec3 col = albedo * (keyLight + rimLight + fillLight + (skyAmbient + bounceWarm) * ao);
-  col += vec3(1.0, 0.92, 0.72) * spec * ao;
-  col += vec3(0.32, 0.52, 0.85) * fresnel * 0.14 * ao;
+  vec3 col = albedo * (keyLight + rimLight + fillLight + (skyAmbient + bounceWarm) * aoDeep);
+  col += vec3(1.0, 0.91, 0.72) * spec;
+  col += vec3(0.45, 0.56, 0.72) * fresnel * 0.08;
 
   // Tone mapping ACES filmique + gamma sRGB
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
