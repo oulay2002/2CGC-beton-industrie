@@ -112,10 +112,12 @@ float sdAgglo(vec3 p) {
   float edgeRough = (noise3(p * 110.0) - 0.5) * 0.0014;
   float d = sdRoundBox(q, halfDims, 0.0052) + edgeRough;
 
-  // Deux petites rainures verticales de jointement sur les bouts (x = +-L/2)
-  vec3 rg = vec3(abs(q.x) - halfDims.x, q.y, abs(q.z) - halfDims.z * 0.36);
-  float groove = sdRoundBox(rg, vec3(0.0055, halfDims.y + 0.02, 0.009), 0.003);
-  d = opSmoothSub(groove, d, 0.003);
+  // Large rainure centrale de jointement sur chaque bout (x = +-L/2),
+  // fidèle au moule 2CGC (bloc-10/11/12) : un seul creux central large
+  // (~56 % de l'épaisseur, ~11 mm de profondeur) encadré par deux joues nettes.
+  vec3 rg = vec3(abs(q.x) - halfDims.x, q.y, q.z);
+  float groove = sdRoundBox(rg, vec3(0.011, halfDims.y + 0.02, halfDims.z * 0.56), 0.004);
+  d = opSmoothSub(groove, d, 0.0035);
 
   // Alveoles creusees en 3D (traversantes depuis le dessus jusqu'au fond)
   if (u_rangees > 0.05) {
