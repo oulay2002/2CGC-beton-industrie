@@ -14,11 +14,11 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://2cgc-industrie.com";
 
   const title = isFr
-    ? "FAQ Béton & Construction | Questions Fréquentes — 2CGC Daloa"
-    : "Concrete & Construction FAQ | Frequently Asked Questions — 2CGC Daloa";
+    ? "Questions fréquentes : livraison, paiement, devis et TVA"
+    : "Frequently asked questions: delivery, payment, quotes and VAT";
   const description = isFr
-    ? "Toutes les réponses à vos questions techniques sur les préfabriqués béton 2CGC : délais de livraison, paiement B2B, demande de devis et TVA 18%."
-    : "All answers to your technical questions on 2CGC precast concrete: delivery times, B2B payment terms, quote requests and 18% VAT.";
+    ? "Les réponses de l’usine de Daloa : zones et tarif du camion de 15 t, délai confirmé avec le devis, paiement, TVA 18 %, retrait à l’usine."
+    : "Answers from the Daloa plant: zones and 15 t truck rate, lead time confirmed with the quote, payment, 18% VAT, pickup at the plant.";
 
   return {
     title,

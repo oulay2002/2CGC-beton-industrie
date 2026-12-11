@@ -14,11 +14,11 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://2cgc-industrie.com";
 
   const title = isFr
-    ? "Demande de devis en ligne | Agglos, hourdis, pavés — 2CGC"
-    : "Online quote request | Blocks, floor blocks, pavers — 2CGC";
+    ? "Devis en ligne : agglos, hourdis, pavés et transport par camion"
+    : "Online quote: blocks, floor blocks, pavers and truck transport";
   const description = isFr
-    ? "Choisissez vos agglos, hourdis et pavés, vos quantités et votre lieu de livraison : 2CGC vous répond avec un prix ferme et le transport."
-    : "Choose your blocks, floor blocks and pavers, your quantities and delivery place: 2CGC gets back to you with a firm price and transport.";
+    ? "Choisissez vos agglos, hourdis et pavés, vos quantités et votre zone de livraison : le devis affiche le prix catalogue et le transport par camion de 15 t. L’usine confirme le prix et le délai dans sa réponse."
+    : "Choose your blocks, floor blocks and pavers, your quantities and delivery zone: the quote shows the catalogue price and the transport per 15 t truck. The plant confirms the price and lead time in its reply.";
 
   return {
     title,

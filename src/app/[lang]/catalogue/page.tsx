@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import CatalogueClient from "./CatalogueClient";
 import { type Locale, hasLocale } from "@/lib/dictionaries";
 import JsonLdService from "@/components/JsonLdService";
+import { AGGLOS_CATALOGUE } from "@/lib/catalogue-agglos";
+import { HOURDIS_CATALOGUE } from "@/lib/catalogue-hourdis";
+import { PAVES_CATALOGUE } from "@/lib/catalogue-paves";
 
 export async function generateMetadata({
   params,
@@ -14,11 +17,11 @@ export async function generateMetadata({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://2cgc-industrie.com";
 
   const title = isFr
-    ? "Catalogue Préfabriqués Béton | Agglos, Hourdis, Pavés — 2CGC Daloa"
-    : "Precast Concrete Catalog | Blocks, Floor Beams, Pavers — 2CGC Daloa";
+    ? "Catalogue : agglos, hourdis et pavés, prix de l’usine de Daloa"
+    : "Catalogue: blocks, floor blocks and pavers, Daloa plant prices";
   const description = isFr
-    ? "Consultez notre catalogue complet de préfabriqués béton à Daloa : agglos pleins 15/20, agglos creux, hourdis de plancher et pavés autobloquants. Cotes, poids et prix."
-    : "Explore our complete precast concrete catalog in Daloa: solid blocks 15/20, hollow blocks, floor blocks, and interlocking pavers. Dimensions, weights and prices.";
+    ? `${AGGLOS_CATALOGUE.length} formats d’agglos pleins et creux, ${HOURDIS_CATALOGUE.length} hourdis français et américains, ${PAVES_CATALOGUE.length} formes de pavés autobloquants : cotes, poids et prix hors taxes de l’usine de Daloa, catalogue PDF à télécharger.`
+    : `${AGGLOS_CATALOGUE.length} solid and hollow block formats, ${HOURDIS_CATALOGUE.length} French and American floor blocks, ${PAVES_CATALOGUE.length} interlocking paver shapes: dimensions, weights and pre-tax prices from the Daloa plant, catalogue PDF to download.`;
 
   return {
     title,
